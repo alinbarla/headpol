@@ -229,6 +229,46 @@ export async function notifyPaymentLink(
   await sendToCustomer(notice, copy);
 }
 
+export async function notifyBookingConfirmed(
+  notice: CustomerNotice & { amountOre: number; address: string }
+): Promise<void> {
+  const locale = localeOf(notice);
+  const amount = escapeHtml(formatOre(notice.amountOre));
+  const address = escapeHtml(notice.address);
+  const service = escapeHtml(productName(notice.serviceId, locale));
+
+  const copy =
+    locale === "en"
+      ? {
+          subject: `Booking confirmed — ${BRAND} ${notice.date} ${notice.time}`,
+          html: `
+        <p>Hi ${escapeHtml(notice.name)},</p>
+        <p>Thank you, your slot is booked.</p>
+        <p>Service: <strong>${service}</strong></p>
+        <p><strong>${whenLine(notice)}</strong></p>
+        <p>Price: <strong>${amount}</strong> incl. VAT</p>
+        <p>You pay nothing now. Payment is made after we have finished the job, once you have seen the result.</p>
+        <p>We come to you at:<br/>${address}</p>
+        ${signature()}
+      `,
+        }
+      : {
+          subject: `Bokning bekräftad — ${BRAND} ${notice.date} ${notice.time}`,
+          html: `
+        <p>Hej ${escapeHtml(notice.name)},</p>
+        <p>Tack! Din tid är bokad.</p>
+        <p>Tjänst: <strong>${service}</strong></p>
+        <p><strong>${whenLine(notice)}</strong></p>
+        <p>Pris: <strong>${amount}</strong> inkl. moms</p>
+        <p>Du betalar ingenting nu. Betalningen sker när vi är klara med jobbet och du har sett resultatet.</p>
+        <p>Vi kommer till dig på:<br/>${address}</p>
+        ${signature()}
+      `,
+        };
+
+  await sendToCustomer(notice, copy);
+}
+
 export async function notifyPaymentReceipt(
   notice: CustomerNotice & { amountOre: number; address: string }
 ): Promise<void> {
@@ -402,7 +442,7 @@ export async function notifyOwnerBooking(notice: {
   const mailbox = process.env.GMAIL_USER ?? BOOKING_MAILBOX;
   const heading =
     notice.source === "web"
-      ? "Ny betald bokning via webbplatsen."
+      ? "Ny bokning via webbplatsen. Kunden betalar efter utfört jobb."
       : "Bokning inlagd från admin.";
   const title = notice.source === "web" ? "Ny bokning" : "Manuell bokning";
 
@@ -413,7 +453,7 @@ export async function notifyOwnerBooking(notice: {
     notice.email ? `E-post: ${escapeHtml(notice.email)}` : null,
     `Adress: ${escapeHtml(notice.address)}`,
     typeof notice.amountOre === "number"
-      ? `Betalt: ${escapeHtml(formatOre(notice.amountOre))}`
+      ? `Pris: ${escapeHtml(formatOre(notice.amountOre))}`
       : null,
   ].filter(Boolean);
 

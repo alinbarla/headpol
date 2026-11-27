@@ -106,7 +106,7 @@ function PrivacySv() {
       <ul>
         <li>
           <strong>Stripe Payments Europe, Ltd.</strong> hanterar
-          kortbetalningar och Swish när du väljer att betala i förväg. Stripe
+          kortbetalningar och Swish om du betalar via en betallänk efter utfört jobb. Stripe
           tar emot namn, e-postadress och betalningsuppgifter direkt från dig
           och är självständigt personuppgiftsansvarig för själva betalningen. Vi
           får aldrig se dina fullständiga kortuppgifter. Se{" "}
@@ -128,8 +128,8 @@ function PrivacySv() {
         </li>
         <li>
           <strong>Google</strong> används för bekräftelsemejl (Gmail) samt
-          Google Tag Manager och Google Ads, som mäter när en bokning blir
-          betald.
+          Google Tag Manager och Google Ads, som mäter när en bokning
+          görs.
         </li>
       </ul>
 
@@ -164,8 +164,9 @@ function PrivacySv() {
         — kryssrutan <strong>Analys</strong> styr endast tredjeparts-mätning via
         Google Consent Mode, inte våra egna beacons. Trafikkälla sparas även
         lokalt i webbläsaren upp till 30 dagar och kopplas till bokningen när du
-        slutför den. Ditt språkval kan sparas lokalt. Betalsidan hos Stripe
-        sätter egna kakor som krävs för att betalningen ska fungera säkert.
+        slutför den. Ditt språkval kan sparas lokalt. Betalar du via en
+        betallänk sätter Stripes betalsida egna kakor som krävs för att
+        betalningen ska fungera säkert.
       </p>
 
       <p>
@@ -231,7 +232,7 @@ function PrivacyEn() {
       <ul>
         <li>
           <strong>Stripe Payments Europe, Ltd.</strong> handles card payments
-          and Swish when you choose to pay in advance. Stripe receives your
+          and Swish if you pay through a payment link after the job is done. Stripe receives your
           name, email address and payment details directly from you and is an
           independent controller for the payment itself. We never see your full
           card details. See{" "}
@@ -250,7 +251,7 @@ function PrivacyEn() {
         <li>
           <strong>Google</strong> is used for confirmation email (Gmail) and
           for Google Tag Manager and Google Ads, which measure when a booking
-          is paid.
+          is made.
         </li>
       </ul>
 
@@ -286,7 +287,7 @@ function PrivacyEn() {
         measurement via Google Consent Mode, not our own beacons. Traffic source
         is also kept locally in the browser for up to 30 days and attached to
         the booking when you complete it. Your language preference may be stored
-        locally. Stripe&apos;s checkout page sets its own cookies that are
+        locally. If you pay through a payment link, Stripe&apos;s checkout page sets its own cookies that are
         necessary for the payment to work securely.
       </p>
 

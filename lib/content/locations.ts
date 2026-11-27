@@ -526,7 +526,7 @@ export const LOCATION_PAGES: ClusterDoc[] = [
     faqs: [
       {
         question: "Tar ni Järna?",
-        answer: "Ofta ja om postnumret går igenom i bokningen. Osäker — mejla adressen eller ring innan ni betalar.",
+        answer: "Ofta ja om postnumret går igenom i bokningen. Osäker — mejla adressen eller ring innan ni bokar.",
       },
       {
         question: "Kan ni göra flera tjänstebilar samma kväll?",

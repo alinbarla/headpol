@@ -45,8 +45,10 @@ export async function BookingConfirmationView({
     description: string;
   }>;
 
-  const paid = confirmation?.paid === true;
-  const pending = Boolean(confirmation && !confirmation.paid);
+  const payLater = confirmation?.payLater === true;
+  // A pay-after-the-job booking is as settled as a paid one.
+  const paid = confirmation?.paid === true || payLater;
+  const pending = Boolean(confirmation && !paid);
 
   const title = !confirmation
     ? t("titleMissing")
@@ -58,7 +60,9 @@ export async function BookingConfirmationView({
 
   const lead = !confirmation
     ? t("leadMissing")
-    : paid
+    : payLater
+      ? t("leadBooked", { email: confirmation.email })
+      : paid
       ? t("leadPaid", { email: confirmation.email })
       : t("leadPending", { email: confirmation.email });
 
@@ -88,7 +92,11 @@ export async function BookingConfirmationView({
                   paid ? "text-success" : "text-beam"
                 }`}
               >
-                {paid ? t("badgePaid") : t("badgePending")}
+                {payLater
+                  ? t("badgeBooked")
+                  : paid
+                    ? t("badgePaid")
+                    : t("badgePending")}
               </p>
             ) : null}
             <h1 className="headline-display mt-2 text-3xl font-bold text-text-primary sm:text-5xl">
@@ -149,9 +157,15 @@ export async function BookingConfirmationView({
               />
               <Detail
                 icon={ReceiptIcon}
-                label={paid ? t("paidLabel") : t("pendingAmountLabel")}
+                label={
+                  payLater
+                    ? t("payAfterLabel")
+                    : paid
+                      ? t("paidLabel")
+                      : t("pendingAmountLabel")
+                }
                 value={formatOre(confirmation.amountOre)}
-                hint={t("vatNote", {
+                hint={t(payLater ? "payAfterNote" : "vatNote", {
                   vat: formatOre(Math.round(confirmation.amountOre * 0.2)),
                 })}
                 emphasize
@@ -174,7 +188,10 @@ export async function BookingConfirmationView({
               {t("nextTitle")}
             </h2>
             <ol className="mt-5 grid gap-3">
-              {steps.map((step, index) => (
+              {(payLater
+                ? (t.raw("nextStepsPayLater") as typeof steps)
+                : steps
+              ).map((step, index) => (
                 <li
                   key={step.title}
                   className="flex gap-4 rounded-2xl border border-white/5 bg-void-elevated px-4 py-4"

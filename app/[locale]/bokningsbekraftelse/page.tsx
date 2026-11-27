@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookingConfirmationView } from "@/components/booking/BookingConfirmationView";
-import { getConfirmationBySession } from "@/lib/bookingConfirmation";
+import {
+  getConfirmationByBooking,
+  getConfirmationBySession,
+} from "@/lib/bookingConfirmation";
 import { routing, type Locale } from "@/lib/i18n";
 import { BRAND } from "@/lib/seo";
 
@@ -26,7 +29,10 @@ const noIndex: Metadata["robots"] = {
 
 type PageProps = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ session_id?: string | string[] }>;
+  searchParams: Promise<{
+    session_id?: string | string[];
+    booking?: string | string[];
+  }>;
 };
 
 export function generateStaticParams() {

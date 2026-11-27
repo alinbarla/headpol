@@ -13,9 +13,13 @@ import {
 } from "@/lib/availability";
 import { fromDbTime, slotKey, toDbTime, SLOT_OCCUPYING_STATUSES } from "@/lib/booking";
 import { getAvailabilityOverrides, getBookingRules } from "@/lib/bookingRules";
-import { parseBookingContact } from "@/lib/bookingNotify";
+import {
+  notifyBookingConfirmed,
+  notifyOwnerBooking,
+  parseBookingContact,
+} from "@/lib/bookingNotify";
 import { getProduct } from "@/lib/products";
-import { createBookingCheckoutSession, isStripeConfigured } from "@/lib/stripe";
+import { bookingConfirmationPath } from "@/lib/routes";
 import { addDaysToDateKey, stockholmDateKey } from "@/lib/time";
 import { clientIpFromRequest } from "@/lib/analytics/rateLimit";
 import { visitorGeo, type VisitorGeo } from "@/lib/geo";
@@ -26,14 +30,6 @@ import {
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
-
-/**
- * How long a slot is held while the customer completes Stripe Checkout. A
- * Checkout Session cannot live less than 30 minutes, and releasing the slot
- * while the session is still payable would let a second customer book a time
- * the first one can still pay for, so the hold has to outlast the session.
- */
-const CHECKOUT_HOLD_MINUTES = 31;
 
 export type BookingsGetResponse = {
   /** Slot keys already taken, in `YYYY-MM-DDTHH:MM` form. */
@@ -173,15 +169,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Web bookings are prepaid, so there is no path through here without
-    // Stripe. Failing loudly beats silently accepting an unpaid booking.
-    if (!isStripeConfigured()) {
-      return NextResponse.json(
-        { error: "PAYMENTS_UNAVAILABLE" },
-        { status: 503 }
-      );
-    }
-
     // Swedish distance selling rules: starting a service inside the 14-day
     // withdrawal window requires the customer's explicit consent.
     if (body.withdrawalConsent !== true) {
@@ -221,37 +208,38 @@ export async function POST(request: Request) {
       );
     }
 
-    const checkout = await createBookingCheckoutSession({
-      bookingId: booking.data.id,
-      amountOre: priceOre,
-      dateKey: date,
-      time,
-      email: contact.email,
-      locale: contact.locale,
-      holdMinutes: CHECKOUT_HOLD_MINUTES,
-      serviceId: product.id,
-    });
-
-    if (!checkout) {
-      // Do not strand a slot behind a checkout that never opened.
-      await releaseBooking(booking.data.id);
-      return NextResponse.json(
-        { error: "Could not start payment" },
-        { status: 502 }
-      );
-    }
-
-    // The payment record is created up front so the webhook can find the
-    // session by id and the admin ledger shows the attempt even if it lapses.
-    await recordCheckoutAttempt({
-      bookingId: booking.data.id,
-      sessionId: checkout.id,
-      checkoutUrl: checkout.url,
-      amountOre: priceOre,
-    });
+    // No upfront payment: the booking is confirmed now and the customer pays
+    // once the job is done. Emails are best-effort and never fail the booking.
+    const address = `${contact.address}, ${contact.postalCode}`;
+    await Promise.allSettled([
+      notifyBookingConfirmed({
+        date,
+        time,
+        name: contact.name,
+        email: contact.email,
+        locale: contact.locale,
+        amountOre: priceOre,
+        address,
+        serviceId: product.id,
+      }),
+      notifyOwnerBooking({
+        date,
+        time,
+        name: contact.name,
+        phone: contact.phone,
+        address,
+        email: contact.email,
+        amountOre: priceOre,
+        source: "web",
+        serviceId: product.id,
+      }),
+    ]);
 
     return NextResponse.json(
-      { booking: booking.data, checkoutUrl: checkout.url },
+      {
+        booking: booking.data,
+        confirmationUrl: bookingConfirmationPath(booking.data.id),
+      },
       { status: 201 }
     );
   } catch (error) {
@@ -304,15 +292,12 @@ async function insertBooking(input: {
   const row = {
     booking_date: input.date,
     booking_time: toDbTime(input.time),
-    status: "pending" as const,
-    payment_status: "awaiting_payment" as const,
+    status: "confirmed" as const,
+    payment_status: "unpaid" as const,
     price_ore: input.priceOre,
     service_id: input.serviceId,
     source: "web" as const,
-    // The partial unique index holds the slot for exactly as long as this.
-    hold_expires_at: new Date(
-      Date.now() + CHECKOUT_HOLD_MINUTES * 60_000
-    ).toISOString(),
+    hold_expires_at: null,
     customer_name: input.contact.name,
     customer_email: input.contact.email,
     customer_phone: input.contact.phone,
@@ -410,44 +395,6 @@ async function expireLapsedHold(
     return (data ?? []).length > 0;
   } catch {
     return false;
-  }
-}
-
-async function releaseBooking(bookingId: string): Promise<void> {
-  try {
-    const supabase = getSupabaseAdminClient();
-    await withSupabaseTimeout(
-      supabase.from("bookings").update({ status: "expired" }).eq("id", bookingId)
-    );
-  } catch {
-    // The hold expires on its own within CHECKOUT_HOLD_MINUTES regardless.
-  }
-}
-
-/**
- * `payments` has RLS enabled with no policies, so this needs the service role
- * key rather than the shared public client.
- */
-async function recordCheckoutAttempt(input: {
-  bookingId: string;
-  sessionId: string;
-  checkoutUrl: string;
-  amountOre: number;
-}): Promise<void> {
-  try {
-    const supabase = getSupabaseAdminClient();
-    await supabase.from("payments").insert({
-      booking_id: input.bookingId,
-      provider: "stripe",
-      stripe_checkout_session_id: input.sessionId,
-      amount_ore: input.amountOre,
-      status: "awaiting_payment",
-      checkout_url: input.checkoutUrl,
-    });
-  } catch (error) {
-    // The customer can still pay; the webhook will not find a row to update,
-    // so log loudly rather than failing the booking they already started.
-    console.error("[bookings] could not record checkout attempt", error);
   }
 }
 

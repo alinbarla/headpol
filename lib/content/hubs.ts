@@ -316,7 +316,7 @@ export const HUB_PAGES: ClusterDoc[] = [
       {
         heading: "Betalning",
         paragraphs: [
-          "Du betalar vid bokning med kort eller Swish via Stripe. Avbokning senast 24 timmar före tiden ger pengarna tillbaka. Villkoren står på villkorssidan.",
+          "Du betalar ingenting när du bokar. Betalningen sker efter att vi har gjort jobbet och du har sett resultatet. Avbokning senast 24 timmar före tiden är kostnadsfri. Villkoren står på villkorssidan.",
         ],
       },
     ],

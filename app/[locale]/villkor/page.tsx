@@ -77,7 +77,7 @@ function TermsSv() {
       <ul>
         <li>
           Avbokning eller ombokning senast 24 timmar före bokad tid är
-          kostnadsfri. Har du betalat i förväg återbetalas hela beloppet.
+          kostnadsfri.
         </li>
         <li>
           Vid avbokning senare än 24 timmar före besöket, eller om vi inte
@@ -87,7 +87,7 @@ function TermsSv() {
         <li>
           Om vi behöver flytta din tid, till exempel på grund av väder eller
           sjukdom, hör vi av oss så snart vi kan och erbjuder en ny tid eller
-          full återbetalning.
+          att avboka utan kostnad.
         </li>
       </ul>
       <p>
@@ -97,13 +97,13 @@ function TermsSv() {
 
       <h2>Ångerrätt vid distansköp</h2>
       <p>
-        När du bokar och betalar via webbplatsen har du enligt lagen om
+        När du bokar via webbplatsen har du enligt lagen om
         distansavtal och avtal utanför affärslokaler (2005:59) rätt att ångra
         köpet inom 14 dagar från det att avtalet ingicks.
       </p>
       <p>
         Om du vill att arbetet ska utföras före ångerfristens slut behöver du
-        uttryckligen godkänna det, vilket du gör med kryssrutan i kassan.
+        uttryckligen godkänna det, vilket du gör med kryssrutan i bokningsformuläret.
         Ångerrätten upphör när tjänsten är fullgjord. Om du ångrar dig efter att
         arbetet påbörjats men innan det är klart, får vi ta betalt för den del
         som redan utförts.
@@ -115,11 +115,9 @@ function TermsSv() {
 
       <h2>Betalning</h2>
       <p>
-        Bokningar via webbplatsen betalas i förväg med kort eller Swish via vår
-        betalpartner Stripe. Din tid hålls i 20 minuter medan du slutför
-        betalningen, och bokningen bekräftas först när betalningen är genomförd.
-        Bokar du per telefon skickar vi en betallänk. Alla priser är inklusive
-        25 % moms.
+        Du betalar ingenting när du bokar. Bokningen bekräftas direkt via
+        e-post, och betalningen sker först efter att vi har utfört jobbet och du
+        har sett resultatet. Alla priser är inklusive 25 % moms.
       </p>
 
       <h2>Reklamation</h2>
@@ -174,7 +172,7 @@ function TermsEn() {
       <ul>
         <li>
           Cancelling or rescheduling at least 24 hours before the booked time is
-          free. If you paid in advance, you get a full refund.
+          free.
         </li>
         <li>
           For cancellations later than 24 hours before the visit, or if we
@@ -194,13 +192,13 @@ function TermsEn() {
 
       <h2>Right of withdrawal for distance purchases</h2>
       <p>
-        When you book and pay through the website, the Swedish Distance
+        When you book through the website, the Swedish Distance
         Contracts Act (2005:59) gives you 14 days from the day the contract was
         entered into to withdraw from the purchase.
       </p>
       <p>
         If you want the work carried out before that period ends, you must
-        explicitly agree to it, which you do with the checkbox at checkout. The
+        explicitly agree to it, which you do with the checkbox in the booking form. The
         right of withdrawal lapses once the service has been fully performed. If
         you withdraw after the work has started but before it is finished, we
         may charge for the part already carried out.
@@ -212,11 +210,9 @@ function TermsEn() {
 
       <h2>Payment</h2>
       <p>
-        Bookings made through the website are paid in advance by card or Swish
-        through our payment provider Stripe. Your slot is held for 20 minutes
-        while you complete the payment, and the booking is confirmed only once
-        the payment goes through. If you book by phone we send you a payment
-        link. All prices include 25% Swedish VAT.
+        You pay nothing when you book. The booking is confirmed straight away by
+        email, and payment is made only after we have done the job and you have
+        seen the result. All prices include 25% Swedish VAT.
       </p>
 
       <h2>Complaints</h2>

@@ -12,6 +12,11 @@ export const SMOOTHERLY_PATH = "smootherly";
 /** Partner price for Smootherly bookings (799 kr incl. VAT). */
 export const SMOOTHERLY_PRICE_ORE = 79900;
 
+/** Public confirmation page for a pay-after-the-job web booking. */
+export function bookingConfirmationPath(bookingId: string): string {
+  return `/${CONFIRMATION_PATH}?booking=${encodeURIComponent(bookingId)}`;
+}
+
 /** Public confirmation page for a Checkout Session, relative to the site origin. */
 export function confirmationPath(_locale: string, sessionId: string): string {
   return `/${CONFIRMATION_PATH}?session_id=${encodeURIComponent(sessionId)}`;

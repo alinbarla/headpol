@@ -367,15 +367,15 @@
     "slotTaken": "Den här tiden hann bokas av någon annan. Välj en annan tid.",
     "loadingSlots": "Hämtar tillgängliga tider…",
     "submitting": "Bokar…",
-    "bookingSuccess": "Betalningen är klar och din tid är bokad. Kvitto och bekräftelse har skickats till din e-post.",
+    "bookingSuccess": "Din tid är bokad. En bekräftelse har skickats till din e-post.",
     "bookingError": "Kunde inte slutföra bokningen. Försök igen eller kontakta oss.",
-    "paymentCancelled": "Betalningen avbröts, så ingen tid bokades. Du kan välja en tid och försöka igen.",
+    "paymentCancelled": "Bokningen slutfördes inte. Välj en tid och försök igen.",
     "loadError": "Kunde inte hämta bokningar just nu.",
     "paymentTitle": "Betalning",
-    "payNow": "Betala vid bokning · {price}",
-    "payNowHint": "Kort, Apple Pay eller Google Pay. Tiden hålls i 20 minuter medan du betalar.",
-    "continueToPayment": "Gå vidare till betalning",
-    "withdrawalConsent": "Jag förstår att jag kan få pengarna tillbaka endast om jag avbokar senast 24 timmar före den bokade tiden.",
+    "payNow": "Betala efter jobbet · {price}",
+    "payNowHint": "Ingen betalning vid bokning. Du betalar när vi är klara och du har sett resultatet.",
+    "continueToPayment": "Boka tid",
+    "withdrawalConsent": "Jag vill att jobbet utförs på den bokade tiden, även om den infaller inom ångerfristen på 14 dagar. Avbokning sker senast 24 timmar innan.",
     "message": "Meddelande",
     "messageOptional": "Meddelande (valfritt)",
     "messagePlaceholder": "T.ex. portkod, bilmodell eller andra önskemål",
@@ -383,11 +383,12 @@
     "smootherlyPayHint": "Ingen onlinebetalning. Du får en bekräftelse på e-post från Smootherly.se.",
     "smootherlyPriceNote": "Pris · {price}",
     "smootherlySubmit": "Boka tid",
-    "smootherlySuccess": "Din tid är bokad. En bekräftelse har skickats till din e-post från Smootherly.se."
+    "smootherlySuccess": "Din tid är bokad. En bekräftelse har skickats till din e-post från Smootherly.se.",
+    "confirmBooking": "Boka tid"
   },
   "bookingConfirmation": {
     "metaTitle": "Bokningsbekräftelse",
-    "metaDescription": "Kvitto och detaljer för din bokade strålkastarpolering.",
+    "metaDescription": "Detaljer för din bokade strålkastarpolering.",
     "back": "Till startsidan",
     "badgePaid": "Betalning genomförd",
     "badgePending": "Betalningen behandlas",
@@ -397,7 +398,7 @@
     "titlePending": "Vi väntar in din betalning",
     "leadPending": "Betalningen har inte landat hos oss ännu. Tiden är reserverad, och så fort betalningen går igenom skickar vi en bekräftelse till {email}.",
     "titleMissing": "Vi hittar ingen bokning på den här länken",
-    "leadMissing": "Länken kan ha gått ut. Har du betalat utan att få en bekräftelse på mejlen, ring oss så reder vi ut det direkt.",
+    "leadMissing": "Länken kan vara fel. Har du bokat utan att få en bekräftelse på mejlen, ring oss så reder vi ut det direkt.",
     "detailsTitle": "Din bokning",
     "serviceLabel": "Tjänst",
     "serviceValuePolering": "Slipning, polering och UV-keramiskt skydd, båda strålkastarna",
@@ -431,7 +432,29 @@
     "changeBody": "Ring {phone} eller mejla {email}, så flyttar vi tiden. Avbokningsregler och ångerrätt står i våra villkor.",
     "termsLink": "Läs villkoren",
     "callCta": "Ring {phone}",
-    "homeCta": "Till startsidan"
+    "homeCta": "Till startsidan",
+    "badgeBooked": "Bokning bekräftad",
+    "leadBooked": "Vi har skickat en bekräftelse till {email}. Du betalar ingenting nu, betalningen sker efter att vi har gjort jobbet. Dyker inget mejl upp inom några minuter, titta i skräpposten.",
+    "payAfterLabel": "Att betala efter utfört jobb",
+    "payAfterNote": "Ingen betalning nu. Du betalar när jobbet är klart · varav moms 25 %: {vat}",
+    "nextStepsPayLater": [
+      {
+        "title": "Bekräftelse på mejl",
+        "description": "Alla uppgifter om bokningen finns i mejlet vi skickat till dig."
+      },
+      {
+        "title": "Påminnelse dagen innan",
+        "description": "Vi hör av oss dagen före besöket så att tiden fortfarande passar."
+      },
+      {
+        "title": "Vi polerar på plats",
+        "description": "Se till att bilen står tillgänglig utomhus vid din adress när vi kommer."
+      },
+      {
+        "title": "Du betalar efteråt",
+        "description": "Först när jobbet är klart och du har sett resultatet betalar du."
+      }
+    ]
   },
   "contact": {
     "title": "Kontakt",

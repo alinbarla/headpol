@@ -316,7 +316,7 @@ export function BookingPicker({
 
       const data = (await response.json()) as {
         error?: string;
-        checkoutUrl?: string;
+        confirmationUrl?: string;
         ok?: boolean;
       };
 
@@ -352,13 +352,11 @@ export function BookingPicker({
         return;
       }
 
-      if (!data.checkoutUrl) {
+      if (!data.confirmationUrl) {
         throw new Error(t("bookingError"));
       }
 
-      // A plain navigation rather than a form post, so the site's
-      // `form-action 'self'` CSP needs no exception for Stripe.
-      window.location.assign(data.checkoutUrl);
+      window.location.assign(data.confirmationUrl);
     } catch (error) {
       setStatus("error");
       setErrorMessage(
@@ -733,7 +731,7 @@ export function BookingPicker({
                   ? t("submitting")
                   : isSmootherly
                     ? t("smootherlySubmit")
-                    : t("continueToPayment")}
+                    : t("confirmBooking")}
               </Button>
             </div>
 

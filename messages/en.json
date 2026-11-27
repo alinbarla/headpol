@@ -341,15 +341,15 @@
     "slotTaken": "That slot was just taken. Please choose another time.",
     "loadingSlots": "Loading available slots…",
     "submitting": "Booking…",
-    "bookingSuccess": "Payment complete and your slot is booked. A receipt and confirmation are on their way to your email.",
+    "bookingSuccess": "Your slot is booked. A confirmation is on its way to your email.",
     "bookingError": "Could not complete the booking. Try again or contact us.",
-    "paymentCancelled": "The payment was cancelled, so no slot was booked. Pick a time and try again.",
+    "paymentCancelled": "The booking was not completed. Pick a time and try again.",
     "loadError": "Could not load bookings right now.",
     "paymentTitle": "Payment",
-    "payNow": "Pay when booking · {price}",
-    "payNowHint": "Card, Apple Pay or Google Pay. Your slot is held for 20 minutes while you pay.",
-    "continueToPayment": "Continue to payment",
-    "withdrawalConsent": "I understand that I can get a refund only if I cancel at least 24 hours before the booked time.",
+    "payNow": "Pay after the job · {price}",
+    "payNowHint": "Nothing to pay when booking. You pay once we are done and you have seen the result.",
+    "continueToPayment": "Book now",
+    "withdrawalConsent": "I want the job carried out at the booked time, even if it falls within the 14-day withdrawal period. Cancellations are made at least 24 hours in advance.",
     "message": "Message",
     "messageOptional": "Message (optional)",
     "messagePlaceholder": "E.g. gate code, car model or other requests",
@@ -357,11 +357,12 @@
     "smootherlyPayHint": "No online payment. You will get a confirmation email from Smootherly.se.",
     "smootherlyPriceNote": "Price · {price}",
     "smootherlySubmit": "Book slot",
-    "smootherlySuccess": "Your slot is booked. A confirmation has been sent to your email from Smootherly.se."
+    "smootherlySuccess": "Your slot is booked. A confirmation has been sent to your email from Smootherly.se.",
+    "confirmBooking": "Book now"
   },
   "bookingConfirmation": {
     "metaTitle": "Booking confirmation",
-    "metaDescription": "Receipt and details for your headlight restoration booking.",
+    "metaDescription": "Details of your booked headlight restoration.",
     "back": "Back to the site",
     "badgePaid": "Payment complete",
     "badgePending": "Payment processing",
@@ -371,7 +372,7 @@
     "titlePending": "We're waiting for your payment",
     "leadPending": "The payment hasn't reached us yet. Your slot is held, and we'll email a confirmation to {email} as soon as it clears.",
     "titleMissing": "We can't find a booking for this link",
-    "leadMissing": "The link may have expired. If you paid but never got a confirmation email, call us and we'll sort it out right away.",
+    "leadMissing": "The link may be wrong. If you booked but got no confirmation email, call us and we'll sort it out right away.",
     "detailsTitle": "Your booking",
     "serviceLabel": "Service",
     "serviceValuePolering": "Sanding, polishing and UV ceramic protection, both headlights",
@@ -405,7 +406,29 @@
     "changeBody": "Call {phone} or email {email} and we'll move your slot. Cancellation rules and the right of withdrawal are in our terms.",
     "termsLink": "Read the terms",
     "callCta": "Call {phone}",
-    "homeCta": "Back to the site"
+    "homeCta": "Back to the site",
+    "badgeBooked": "Booking confirmed",
+    "leadBooked": "We've emailed a confirmation to {email}. You pay nothing now; payment is made after we have done the job. If nothing arrives within a few minutes, check your spam folder.",
+    "payAfterLabel": "To pay after the job",
+    "payAfterNote": "Nothing to pay now. You pay once the job is done · incl. 25% VAT: {vat}",
+    "nextStepsPayLater": [
+      {
+        "title": "Confirmation by email",
+        "description": "All the booking details are in the email we sent you."
+      },
+      {
+        "title": "Reminder the day before",
+        "description": "We get in touch the day before to make sure the time still works."
+      },
+      {
+        "title": "We restore on site",
+        "description": "Make sure the car is accessible outdoors at your address when we arrive."
+      },
+      {
+        "title": "You pay afterwards",
+        "description": "You only pay once the job is done and you've seen the result."
+      }
+    ]
   },
   "contact": {
     "title": "Contact",
