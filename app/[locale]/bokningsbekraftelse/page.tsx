@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookingConfirmationView } from "@/components/booking/BookingConfirmationView";
-import {
-  getConfirmationByBooking,
-  getConfirmationBySession,
-} from "@/lib/bookingConfirmation";
+import { getConfirmationByBooking } from "@/lib/bookingConfirmation";
 import { routing, type Locale } from "@/lib/i18n";
 import { BRAND } from "@/lib/seo";
 
@@ -30,7 +27,6 @@ const noIndex: Metadata["robots"] = {
 type PageProps = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{
-    session_id?: string | string[];
     booking?: string | string[];
   }>;
 };
@@ -66,10 +62,10 @@ export default async function BookingConfirmationPage({
   if (!routing.locales.includes(locale as Locale)) notFound();
   setRequestLocale(locale);
 
-  const raw = (await searchParams).session_id;
-  const sessionId = Array.isArray(raw) ? raw[0] : raw;
-  const confirmation = sessionId
-    ? await getConfirmationBySession(sessionId)
+  const raw = (await searchParams).booking;
+  const bookingId = Array.isArray(raw) ? raw[0] : raw;
+  const confirmation = bookingId
+    ? await getConfirmationByBooking(bookingId)
     : null;
 
   return (

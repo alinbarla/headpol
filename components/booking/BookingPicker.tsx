@@ -119,29 +119,6 @@ export function BookingPicker({
     }
   }, [today, horizonKey, t]);
 
-  // Stripe sends the customer back here with a marker on the URL. Derived
-  // rather than stored so the banner survives the cleanup below.
-  const stripeOutcome = useMemo<"paid" | "cancelled" | null>(() => {
-    if (!mounted || isSmootherly) return null;
-    const value = new URLSearchParams(window.location.search).get("booking");
-    return value === "paid" || value === "cancelled" ? value : null;
-  }, [mounted, isSmootherly]);
-
-  // Drop the marker so a refresh does not resurrect the banner.
-  useEffect(() => {
-    if (!stripeOutcome) return;
-
-    const params = new URLSearchParams(window.location.search);
-    params.delete("booking");
-    params.delete("session_id");
-    const query = params.toString();
-    window.history.replaceState(
-      null,
-      "",
-      `${window.location.pathname}${query ? `?${query}` : ""}#booking`
-    );
-  }, [stripeOutcome]);
-
   useEffect(() => {
     if (!mounted || isSmootherly) return;
 
@@ -704,7 +681,7 @@ export function BookingPicker({
                     : t("noTime")}
               </p>
 
-              {(status === "success" || stripeOutcome === "paid") && (
+              {status === "success" && (
                 <p
                   role="status"
                   className="mt-4 rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success"
@@ -713,12 +690,12 @@ export function BookingPicker({
                 </p>
               )}
 
-              {(errorMessage ?? stripeOutcome === "cancelled") && (
+              {errorMessage && (
                 <p
                   role="alert"
                   className="mt-4 rounded-xl border border-pulse/40 bg-pulse/10 px-4 py-3 text-sm text-pulse-hot"
                 >
-                  {errorMessage ?? t("paymentCancelled")}
+                  {errorMessage}
                 </p>
               )}
 

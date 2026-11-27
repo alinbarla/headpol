@@ -12,14 +12,12 @@ import {
   REVIEW_REQUEST_MAX_JOB_AGE_DAYS,
 } from "@/lib/reviewRequest";
 import { isDataForSeoConfigured } from "@/lib/seo/providers/dataforseo";
-import { getStripeWebhookStatus, isStripeConfigured } from "@/lib/stripe";
 import { formatTimestamp } from "@/lib/time";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { GoogleReviewsSettingsCard } from "@/components/admin/GoogleReviewsSettingsCard";
 import { HeatmapSettingsCard } from "@/components/admin/heatmap/HeatmapSettingsCard";
 import { ReviewRequestSettingsCard } from "@/components/admin/ReviewRequestSettingsCard";
 import { RulesForm } from "@/components/admin/RulesForm";
-import { StripeWebhookCard } from "@/components/admin/StripeWebhookCard";
 import {
   Card,
   CardContent,
@@ -35,14 +33,12 @@ export default async function SettingsPage() {
   const [
     rules,
     audit,
-    webhookStatus,
     analyticsSettings,
     reviewsSnapshot,
     reviewRequestSettings,
   ] = await Promise.all([
     getBookingRules(),
     listRecentAudit(40),
-    getStripeWebhookStatus(),
     getAnalyticsSettings(),
     getStoredPlaceReviewsSnapshot(),
     getReviewRequestSettings(),
@@ -59,8 +55,6 @@ export default async function SettingsPage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
         <div className="space-y-6">
           <RulesForm rules={rules} />
-
-          <StripeWebhookCard status={webhookStatus} />
 
           <HeatmapSettingsCard settings={analyticsSettings} />
 
@@ -80,18 +74,6 @@ export default async function SettingsPage() {
               <CardTitle className="text-sm">Integrations</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
-              <StatusRow
-                label="Stripe"
-                ok={isStripeConfigured()}
-                okLabel="Enabled"
-                offLabel="STRIPE_SECRET_KEY missing or not an sk_/rk_ token"
-              />
-              <StatusRow
-                label="Stripe webhook"
-                ok={webhookStatus.healthy}
-                okLabel="Healthy"
-                offLabel={webhookStatus.message}
-              />
               <StatusRow
                 label="Email"
                 ok={Boolean(process.env.GMAIL_APP_PASSWORD)}

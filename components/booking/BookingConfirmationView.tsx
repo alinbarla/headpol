@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { PhoneCallButton } from "@/components/analytics/PhoneCallLink";
-import { PendingPaymentPoller } from "@/components/booking/PendingPaymentPoller";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import type { BookingConfirmation } from "@/lib/bookingConfirmation";
@@ -48,7 +47,6 @@ export async function BookingConfirmationView({
   const payLater = confirmation?.payLater === true;
   // A pay-after-the-job booking is as settled as a paid one.
   const paid = confirmation?.paid === true || payLater;
-  const pending = Boolean(confirmation && !paid);
 
   const title = !confirmation
     ? t("titleMissing")
@@ -68,7 +66,6 @@ export async function BookingConfirmationView({
 
   return (
     <main className="relative overflow-hidden py-16 sm:py-24">
-      {pending ? <PendingPaymentPoller /> : null}
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,rgba(255,243,38,0.12),transparent_65%)]"
         aria-hidden="true"

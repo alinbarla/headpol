@@ -84,7 +84,7 @@ export async function GET(request: Request) {
         row.hold_expires_at && new Date(row.hold_expires_at).getTime() <= now
       );
 
-    // An abandoned Stripe Checkout leaves a pending row behind. Treat the slot
+    // Older pending rows can be left behind with a lapsed hold. Treat the slot
     // as free as soon as the hold lapses rather than waiting for cron.
     const booked = rows
       .filter((row) => !isLapsed(row))

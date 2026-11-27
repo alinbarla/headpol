@@ -1,5 +1,5 @@
 /**
- * Public bookable SKUs. Homepage, /priser, JSON-LD Offers, Stripe amounts
+ * Public bookable SKUs. Homepage, /priser, JSON-LD Offers, booking amounts
  * and the booking picker all read this catalog. Never trust a client price.
  */
 

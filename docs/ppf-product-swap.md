@@ -23,7 +23,7 @@ Keep `/stralkastarrenovering` as a process/SEO cluster (not a checkout SKU). Smo
 
 ## Catalog
 
-[`lib/products.ts`](../lib/products.ts) is the only public price source. Homepage, `/priser`, JSON-LD Offers, Stripe `unit_amount`, and the booking UI read it. Never trust a client-sent amount. Admin `rules.priceOre` is a polering fallback for legacy/admin only.
+[`lib/products.ts`](../lib/products.ts) is the only public price source. Homepage, `/priser`, JSON-LD Offers and the booking UI read it. Never trust a client-sent amount. Admin `rules.priceOre` is a polering fallback for legacy/admin only.
 
 Display labels stay compact: `899kr`, `1899kr`, `2599kr` (no space), unit `par`.
 
@@ -97,7 +97,6 @@ FAQPage stays for crawlers; Google FAQ rich results are gone as of May 2026.
 1. Migration: `bookings.service_id text not null default 'polering'` with check `('polering','ppf','polering-ppf')`.
 2. `POST /api/bookings` accepts `serviceId`, validates against catalog, sets `price_ore` server-side.
 3. `BookingPicker`: radio/cards with old/new price; init from `?service=`; Smootherly has no selector.
-4. Stripe `price_data.product` = Dashboard product for the SKU (`prod_VHrkNll8ISAgkh` PPF, `prod_VHrlohDJW1gelD` combo, locale products for polering); `unit_amount` from catalog.
 5. Confirmation, emails, admin list/detail/new form show service name + amount.
 6. Same calendar slot occupancy for all SKUs. Do not invent longer job durations.
 
@@ -105,7 +104,7 @@ FAQPage stays for crawlers; Google FAQ rich results are gone as of May 2026.
 
 - `lib/products.ts` (new)
 - `lib/content/{types,slugs,hubs,locations,localities}.ts`
-- `lib/{seo,structuredData,llmsTxt,stripe,bookingConfirmation,bookingNotify}.ts`
+- `lib/{seo,structuredData,llmsTxt,bookingConfirmation,bookingNotify}.ts`
 - `lib/supabase/server.ts`, `lib/admin/{data,labels}.ts`
 - `messages/{sv,en}.json`
 - `components/services/ServicesSection.tsx`

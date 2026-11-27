@@ -15,19 +15,6 @@ const METADATA_PATHS = /^\/(icon|apple-icon|opengraph-image|twitter-image)(\/|$)
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Stripe was historically pointed at the site root. Any signed webhook POST
-  // is rewritten to the real handler so delivery works even when the Dashboard
-  // URL is wrong (as long as the endpoint is still enabled).
-  if (
-    request.method === "POST" &&
-    request.headers.has("stripe-signature") &&
-    pathname !== "/api/stripe/webhook"
-  ) {
-    const target = request.nextUrl.clone();
-    target.pathname = "/api/stripe/webhook";
-    return NextResponse.rewrite(target);
-  }
-
   if (isAdminHost(request.headers.get("host"))) {
     return handleAdminHost(request, pathname);
   }
@@ -96,7 +83,7 @@ function noIndex(response: NextResponse): NextResponse {
 }
 
 export const config = {
-  // `/api` is excluded so the Stripe webhook and cron endpoints are never
+  // `/api` is excluded so the cron endpoints are never
   // rewritten or gated. Dotted paths cover robots.txt, sitemap.xml, the
   // manifest and generated metadata images.
   matcher: ["/((?!_next/static|_next/image|api/|.*\\..*).*)"],

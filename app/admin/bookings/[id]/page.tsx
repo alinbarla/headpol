@@ -22,11 +22,8 @@ import {
 } from "@/lib/admin/labels";
 import { formatOre, fromDbTime } from "@/lib/booking";
 import { getReviewRequestSentAt } from "@/lib/reviewRequest";
-import { confirmationPath } from "@/lib/routes";
+import { bookingConfirmationPath } from "@/lib/routes";
 import { SITE_URL } from "@/lib/seo";
-import { settleOpenPaymentsForBooking } from "@/lib/settleStripePayment";
-import { fetchStripeReceipt, isStripeConfigured } from "@/lib/stripe";
-import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { formatDateKey, formatTimestamp } from "@/lib/time";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {
@@ -59,17 +56,8 @@ export default async function BookingDetailPage({
   await requireAdmin();
   const { id } = await params;
 
-  let booking = await getBookingById(id);
+  const booking = await getBookingById(id);
   if (!booking) notFound();
-
-  if (
-    isStripeConfigured() &&
-    (booking.payment_status === "awaiting_payment" ||
-      booking.payment_status === "unpaid")
-  ) {
-    await settleOpenPaymentsForBooking(id);
-    booking = (await getBookingById(id)) ?? booking;
-  }
 
   const [payments, refunds, reviewRequestSentAt] = await Promise.all([
     getPaymentsForBooking(id),
@@ -77,69 +65,11 @@ export default async function BookingDetailPage({
     getReviewRequestSentAt(id),
   ]);
 
-  const stripePayment = payments.find(
-    (payment) =>
-      payment.stripe_payment_intent_id &&
-      (payment.status === "paid" || payment.status === "partially_refunded")
-  );
-
-  // Pending refunds count against the remaining balance, otherwise a slow
-  // Swish settlement could be refunded twice.
-  const refundedOre = refunds
-    .filter((refund) => refund.status !== "failed" && refund.status !== "canceled")
-    .reduce((total, refund) => total + refund.amount_ore, 0);
-
-  const refundableOre = stripePayment
-    ? Math.max(stripePayment.amount_ore - refundedOre, 0)
-    : 0;
-
-  let stripeReceipt: { receiptUrl: string; customerEmail: string } | null =
-    null;
-
-  if (
-    stripePayment?.stripe_payment_intent_id &&
-    booking.customer_email &&
-    isStripeConfigured()
-  ) {
-    let receiptUrl = stripePayment.receipt_url;
-    if (!receiptUrl) {
-      const receipt = await fetchStripeReceipt(
-        stripePayment.stripe_payment_intent_id
-      );
-      receiptUrl = receipt?.receiptUrl ?? null;
-      if (receiptUrl) {
-        await getSupabaseAdminClient()
-          .from("payments")
-          .update({ receipt_url: receiptUrl })
-          .eq("id", stripePayment.id);
-      }
-    }
-
-    if (receiptUrl) {
-      stripeReceipt = {
-        receiptUrl,
-        customerEmail: booking.customer_email,
-      };
-    }
-  }
-
   const phone = telLink(booking.customer_phone);
   const maps = mapsLink(booking.customer_address);
-  const locale = booking.locale === "en" ? "en" : "sv";
   const acquisition = acquisitionLabel(booking.acquisition_channel);
-  const confirmationPayment =
-    payments.find(
-      (payment) =>
-        payment.stripe_checkout_session_id && payment.status === "paid"
-    ) ??
-    payments.find((payment) => payment.stripe_checkout_session_id);
-  const confirmationHref = confirmationPayment?.stripe_checkout_session_id
-    ? `${SITE_URL}${confirmationPath(
-        locale,
-        confirmationPayment.stripe_checkout_session_id
-      )}`
-    : null;
-
+  const confirmationLink =
+    booking.source === "web" ? bookingConfirmationPath(booking.id) : null;
   return (
     <AdminShell>
       <Link
@@ -233,14 +163,11 @@ export default async function BookingDetailPage({
             />
             <Row label="Price" value={formatOre(booking.price_ore)} />
             <Row label="Booked" value={formatTimestamp(booking.created_at)} />
-            {confirmationHref && confirmationPayment?.stripe_checkout_session_id && (
+            {confirmationLink && (
               <Row
                 label="Confirmation"
-                value={confirmationPath(
-                  locale,
-                  confirmationPayment.stripe_checkout_session_id
-                )}
-                href={confirmationHref}
+                value={confirmationLink}
+                href={`${SITE_URL}${confirmationLink}`}
               />
             )}
             {booking.cancelled_at && (
@@ -318,12 +245,7 @@ export default async function BookingDetailPage({
         <StatusCard booking={booking} />
         <RescheduleCard booking={booking} />
         <NotesCard booking={booking} />
-        <PaymentCard
-          booking={booking}
-          refundableOre={refundableOre}
-          stripeEnabled={isStripeConfigured()}
-          stripeReceipt={stripeReceipt}
-        />
+        <PaymentCard booking={booking} />
         <CancelCard booking={booking} />
         <DeleteBookingCard booking={booking} />
       </div>
@@ -345,30 +267,6 @@ export default async function BookingDetailPage({
                 </span>
                 <span className="flex items-center gap-3 font-medium tabular-nums">
                   {formatOre(payment.amount_ore)}
-                  {payment.checkout_url &&
-                    payment.status === "awaiting_payment" && (
-                      <a
-                        href={payment.checkout_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs text-primary hover:underline"
-                      >
-                        Open payment link
-                      </a>
-                    )}
-                  {payment.stripe_checkout_session_id && (
-                    <a
-                      href={`${SITE_URL}${confirmationPath(
-                        locale,
-                        payment.stripe_checkout_session_id
-                      )}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-xs text-primary hover:underline"
-                    >
-                      Confirmation page
-                    </a>
-                  )}
                   {payment.receipt_url && (
                     <a
                       href={payment.receipt_url}

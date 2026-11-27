@@ -194,41 +194,6 @@ export async function notifyBookingCancelled(
   await sendToCustomer(notice, copy);
 }
 
-export async function notifyPaymentLink(
-  notice: CustomerNotice & { amountOre: number; checkoutUrl: string }
-): Promise<void> {
-  const locale = localeOf(notice);
-  const amount = escapeHtml(formatOre(notice.amountOre));
-  const url = escapeHtml(notice.checkoutUrl);
-
-  const copy =
-    locale === "en"
-      ? {
-          subject: `Payment link — ${BRAND} ${notice.date} ${notice.time}`,
-          html: `
-        <p>Hi ${escapeHtml(notice.name)},</p>
-        <p>Here is the payment link for your booking on <strong>${whenLine(notice)}</strong>.</p>
-        <p>Amount: <strong>${amount}</strong></p>
-        <p><a href="${url}">Pay now</a></p>
-        <p>You can also pay on site if you prefer.</p>
-        ${signature()}
-      `,
-        }
-      : {
-          subject: `Betallänk — ${BRAND} ${notice.date} ${notice.time}`,
-          html: `
-        <p>Hej ${escapeHtml(notice.name)},</p>
-        <p>Här är betallänken för din bokning <strong>${whenLine(notice)}</strong>.</p>
-        <p>Belopp: <strong>${amount}</strong></p>
-        <p><a href="${url}">Betala nu</a></p>
-        <p>Du kan också betala på plats om du hellre vill det.</p>
-        ${signature()}
-      `,
-        };
-
-  await sendToCustomer(notice, copy);
-}
-
 export async function notifyBookingConfirmed(
   notice: CustomerNotice & { amountOre: number; address: string }
 ): Promise<void> {
@@ -262,76 +227,6 @@ export async function notifyBookingConfirmed(
         <p>Pris: <strong>${amount}</strong> inkl. moms</p>
         <p>Du betalar ingenting nu. Betalningen sker när vi är klara med jobbet och du har sett resultatet.</p>
         <p>Vi kommer till dig på:<br/>${address}</p>
-        ${signature()}
-      `,
-        };
-
-  await sendToCustomer(notice, copy);
-}
-
-export async function notifyPaymentReceipt(
-  notice: CustomerNotice & { amountOre: number; address: string }
-): Promise<void> {
-  const locale = localeOf(notice);
-  const amount = escapeHtml(formatOre(notice.amountOre));
-  // 899 kr is VAT-inclusive; Swedish moms on this service is 25%.
-  const vat = escapeHtml(formatOre(Math.round(notice.amountOre * 0.2)));
-  const address = escapeHtml(notice.address);
-  const service = escapeHtml(productName(notice.serviceId, locale));
-
-  const copy =
-    locale === "en"
-      ? {
-          subject: `Payment received — ${BRAND} ${notice.date} ${notice.time}`,
-          html: `
-        <p>Hi ${escapeHtml(notice.name)},</p>
-        <p>Thank you, your payment is confirmed and your slot is booked.</p>
-        <p>Service: <strong>${service}</strong></p>
-        <p><strong>${whenLine(notice)}</strong></p>
-        <p>Paid: <strong>${amount}</strong> (of which VAT 25%: ${vat})</p>
-        <p>We come to you at:<br/>${address}</p>
-        ${signature()}
-      `,
-        }
-      : {
-          subject: `Betalning mottagen — ${BRAND} ${notice.date} ${notice.time}`,
-          html: `
-        <p>Hej ${escapeHtml(notice.name)},</p>
-        <p>Tack! Din betalning är bekräftad och tiden är bokad.</p>
-        <p>Tjänst: <strong>${service}</strong></p>
-        <p><strong>${whenLine(notice)}</strong></p>
-        <p>Betalt: <strong>${amount}</strong> (varav moms 25%: ${vat})</p>
-        <p>Vi kommer till dig på:<br/>${address}</p>
-        ${signature()}
-      `,
-        };
-
-  await sendToCustomer(notice, copy);
-}
-
-export async function notifyRefund(
-  notice: CustomerNotice & { amountOre: number }
-): Promise<void> {
-  const locale = localeOf(notice);
-  const amount = escapeHtml(formatOre(notice.amountOre));
-
-  const copy =
-    locale === "en"
-      ? {
-          subject: `Refund issued — ${BRAND} ${notice.date} ${notice.time}`,
-          html: `
-        <p>Hi ${escapeHtml(notice.name)},</p>
-        <p>We have refunded <strong>${amount}</strong> for your booking on ${whenLine(notice)}.</p>
-        <p>Card refunds usually take a few business days; Swish refunds arrive within minutes.</p>
-        ${signature()}
-      `,
-        }
-      : {
-          subject: `Återbetalning genomförd — ${BRAND} ${notice.date} ${notice.time}`,
-          html: `
-        <p>Hej ${escapeHtml(notice.name)},</p>
-        <p>Vi har återbetalat <strong>${amount}</strong> för din bokning ${whenLine(notice)}.</p>
-        <p>Kortåterbetalningar tar oftast några bankdagar, Swish-återbetalningar kommer inom några minuter.</p>
         ${signature()}
       `,
         };
@@ -424,9 +319,8 @@ export async function notifyReviewRequest(
 }
 
 /**
- * Owner-facing alert, always in Swedish. Web bookings reach here from the
- * Stripe webhook rather than the booking form, because a booking only becomes
- * real once it is paid.
+ * Owner-facing alert, always in Swedish. Sent straight from the booking form;
+ * the customer pays after the job.
  */
 export async function notifyOwnerBooking(notice: {
   date: string;
@@ -621,7 +515,7 @@ export async function notifySmootherlyBooking(notice: {
       to: mailbox,
       subject: `Ny Smootherly-bokning ${notice.date} ${notice.time} — ${notice.name}`,
       html: `
-        <p>Ny bokning via ${escapeHtml(SMOOTHERLY_FROM_NAME)} (ingen Stripe-betalning).</p>
+        <p>Ny bokning via ${escapeHtml(SMOOTHERLY_FROM_NAME)}.</p>
         <p><strong>${escapeHtml(notice.date)} · ${escapeHtml(notice.time)}</strong></p>
         <p>${ownerLines.join("<br/>")}</p>
       `,

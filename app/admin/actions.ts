@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { logAdminAction, login, logout, requireAdmin } from "@/lib/admin/auth";
-import { getBookingById, getPaymentsForBooking } from "@/lib/admin/data";
+import { getBookingById } from "@/lib/admin/data";
 import { BOOKING_STATUS_LABELS } from "@/lib/admin/labels";
 import {
   getSessionById,
@@ -26,7 +26,7 @@ import {
 } from "@/lib/availability";
 import { fromDbTime, toDbTime } from "@/lib/booking";
 import { getAvailabilityOverrides, getBookingRules } from "@/lib/bookingRules";
-import { getProduct, PRODUCT_IDS } from "@/lib/products";
+import { PRODUCT_IDS } from "@/lib/products";
 import {
   REVIEW_REQUEST_MAX_JOB_AGE_DAYS,
   sendReviewRequestOnce,
@@ -36,23 +36,13 @@ import {
   notifyBookingCancelled,
   notifyBookingRescheduled,
   notifyOwnerBooking,
-  notifyPaymentLink,
 } from "@/lib/bookingNotify";
-import {
-  createBookingCheckoutSession,
-  fetchStripeReceipt,
-  isStripeConfigured,
-  repairStripeWebhookEndpoint,
-  sendStripeReceiptEmail,
-} from "@/lib/stripe";
 import {
   countUnreadAdminNotifications,
   listAdminNotifications,
   markAllAdminNotificationsRead,
   markAdminNotificationRead,
 } from "@/lib/admin/notifications";
-import { settleOpenPaymentsForBooking } from "@/lib/settleStripePayment";
-import { refundBookingPayment } from "@/lib/stripeRefund";
 import {
   getSupabaseAdminClient,
   type AcquisitionChannel,
@@ -67,8 +57,6 @@ import {
 export type ActionState = {
   ok: boolean;
   message?: string;
-  /** One-time Stripe webhook signing secret after creating a new endpoint. */
-  signingSecret?: string;
 };
 
 function fail(message: string): ActionState {
@@ -153,7 +141,6 @@ const createBookingSchema = z.object({
   serviceId: z.enum(PRODUCT_IDS).default("polering"),
   priceOre: z.coerce.number().int().min(0).max(10_000_000),
   notes: z.string().trim().max(2000).optional(),
-  sendPaymentLink: z.boolean().default(false),
   acquisitionChannel: acquisitionChannel.optional().nullable(),
   referrerHost: z.string().trim().max(MAX_REFERRER_HOST_LENGTH).optional(),
   visitorIp: z.string().trim().max(45).optional(),
@@ -303,7 +290,6 @@ export async function createBookingAction(
     serviceId: formData.get("serviceId") ?? "polering",
     priceOre: formData.get("priceOre"),
     notes: formData.get("notes") ?? undefined,
-    sendPaymentLink: formData.get("sendPaymentLink") === "on",
     acquisitionChannel:
       acquisitionRaw === "" || acquisitionRaw === "none"
         ? null
@@ -416,14 +402,6 @@ export async function createBookingAction(
     serviceId: input.serviceId,
   });
 
-  if (input.sendPaymentLink && input.email) {
-    const linkResult = await issuePaymentLink(bookingId);
-    refreshAdmin(bookingId);
-    return linkResult.ok
-      ? { ok: true, message: "Booking created and payment link sent" }
-      : { ok: true, message: "Booking created, but the payment link failed" };
-  }
-
   refreshAdmin(bookingId);
   return { ok: true, message: "Booking created" };
 }
@@ -529,7 +507,6 @@ const cancelSchema = z.object({
   id: uuid,
   reason: z.string().trim().max(500).optional(),
   notify: z.boolean().default(true),
-  refund: z.boolean().default(false),
 });
 
 export async function cancelBookingAction(
@@ -542,7 +519,6 @@ export async function cancelBookingAction(
     id: formData.get("id"),
     reason: formData.get("reason") ?? undefined,
     notify: formData.get("notify") === "on",
-    refund: formData.get("refund") === "on",
   });
 
   if (!parsed.success) return fail(firstIssue(parsed.error));
@@ -566,22 +542,8 @@ export async function cancelBookingAction(
   await logAdminAction("booking.cancel", {
     entityType: "booking",
     entityId: parsed.data.id,
-    details: { reason: parsed.data.reason ?? null, refund: parsed.data.refund },
+    details: { reason: parsed.data.reason ?? null },
   });
-
-  let refundNote = "";
-  let refundSucceeded = false;
-  if (parsed.data.refund && booking.payment_status === "paid") {
-    const result = await refundBooking({
-      bookingId: parsed.data.id,
-      amountOre: booking.price_ore,
-      reason: parsed.data.reason ?? "Cancelled",
-    });
-    refundSucceeded = result.ok;
-    refundNote = result.ok
-      ? " and a refund has been started"
-      : ` (refund failed: ${result.message})`;
-  }
 
   if (parsed.data.notify && booking.customer_email) {
     await notifyBookingCancelled({
@@ -591,12 +553,11 @@ export async function cancelBookingAction(
       email: booking.customer_email,
       locale: booking.locale ?? "sv",
       reason: parsed.data.reason,
-      refundAmountOre: refundSucceeded ? booking.price_ore : undefined,
     });
   }
 
   refreshAdmin(parsed.data.id);
-  return { ok: true, message: `Booking cancelled${refundNote}` };
+  return { ok: true, message: "Booking cancelled" };
 }
 
 const deleteBookingSchema = z.object({
@@ -606,7 +567,7 @@ const deleteBookingSchema = z.object({
 
 /**
  * Hard-deletes a booking from admin. Payments and refunds cascade with the
- * row. This does not refund Stripe; it only removes the record here.
+ * row.
  */
 export async function deleteBookingAction(
   _prev: ActionState,
@@ -823,7 +784,7 @@ export async function markPaidOnSiteAction(
   const supabase = getSupabaseAdminClient();
 
   // Recorded as a `manual` provider payment so the ledger and the accountant's
-  // CSV stay complete even when no money moved through Stripe.
+  // CSV stay complete.
   const { error: paymentError } = await supabase.from("payments").insert({
     booking_id: parsed.data.id,
     provider: "manual",
@@ -862,228 +823,6 @@ export async function markPaidOnSiteAction(
 
   refreshAdmin(parsed.data.id);
   return { ok: true, message: "Payment recorded" };
-}
-
-export async function sendPaymentLinkAction(
-  _prev: ActionState,
-  formData: FormData
-): Promise<ActionState> {
-  await requireAdmin();
-
-  const parsed = z.object({ id: uuid }).safeParse({ id: formData.get("id") });
-  if (!parsed.success) return fail(firstIssue(parsed.error));
-
-  const result = await issuePaymentLink(parsed.data.id);
-  refreshAdmin(parsed.data.id);
-  return result;
-}
-
-export async function syncStripePaymentAction(
-  _prev: ActionState,
-  formData: FormData
-): Promise<ActionState> {
-  await requireAdmin();
-
-  const parsed = z.object({ id: uuid }).safeParse({ id: formData.get("id") });
-  if (!parsed.success) return fail(firstIssue(parsed.error));
-  if (!isStripeConfigured()) return fail("Stripe is not configured");
-
-  const result = await settleOpenPaymentsForBooking(parsed.data.id);
-  refreshAdmin(parsed.data.id);
-
-  if (result === "settled") {
-    return { ok: true, message: "Stripe payment found. Booking is now paid." };
-  }
-  if (result === "already") {
-    return { ok: true, message: "This booking was already marked paid." };
-  }
-  if (result === "unpaid") {
-    return fail("Stripe has not captured this payment yet.");
-  }
-  return fail("No paid Stripe checkout was found for this booking.");
-}
-
-export async function sendStripeReceiptAction(
-  _prev: ActionState,
-  formData: FormData
-): Promise<ActionState> {
-  await requireAdmin();
-
-  const parsed = z.object({ id: uuid }).safeParse({ id: formData.get("id") });
-  if (!parsed.success) return fail(firstIssue(parsed.error));
-  if (!isStripeConfigured()) return fail("Stripe is not configured");
-
-  const booking = await getBookingById(parsed.data.id);
-  if (!booking) return fail("That booking does not exist");
-  if (!booking.customer_email) {
-    return fail("This booking has no email address");
-  }
-
-  const payments = await getPaymentsForBooking(parsed.data.id);
-  const stripePayment = payments.find(
-    (payment) =>
-      payment.stripe_payment_intent_id &&
-      (payment.status === "paid" || payment.status === "partially_refunded")
-  );
-
-  if (!stripePayment?.stripe_payment_intent_id) {
-    return fail("No paid Stripe payment found for this booking");
-  }
-
-  const receipt = await fetchStripeReceipt(stripePayment.stripe_payment_intent_id);
-  if (!receipt) return fail("Stripe receipt is not available yet");
-
-  const supabase = getSupabaseAdminClient();
-  if (stripePayment.receipt_url !== receipt.receiptUrl) {
-    await supabase
-      .from("payments")
-      .update({ receipt_url: receipt.receiptUrl })
-      .eq("id", stripePayment.id);
-  }
-
-  const sent = await sendStripeReceiptEmail(
-    receipt.chargeId,
-    booking.customer_email
-  );
-  if (!sent) return fail("Could not send the Stripe receipt");
-
-  await logAdminAction("payment.receipt_send", {
-    entityType: "booking",
-    entityId: parsed.data.id,
-    details: { email: booking.customer_email },
-  });
-
-  refreshAdmin(parsed.data.id);
-  return {
-    ok: true,
-    message: `Stripe receipt sent to ${booking.customer_email}`,
-  };
-}
-
-async function issuePaymentLink(bookingId: string): Promise<ActionState> {
-  if (!isStripeConfigured()) return fail("Stripe is not configured");
-
-  const booking = await getBookingById(bookingId);
-  if (!booking) return fail("That booking does not exist");
-  if (!booking.customer_email) return fail("That booking has no email address");
-
-  const locale = booking.locale ?? "sv";
-  const product = getProduct(booking.service_id);
-  const session = await createBookingCheckoutSession({
-    bookingId,
-    amountOre: booking.price_ore,
-    dateKey: booking.booking_date,
-    time: fromDbTime(booking.booking_time),
-    email: booking.customer_email,
-    locale,
-    // Admin links are sent ahead of the visit, so they should outlive the
-    // 20-minute hold used for self-service checkout.
-    holdMinutes: 60 * 24,
-    serviceId: product.id,
-  });
-
-  if (!session) return fail("Could not create a payment link");
-
-  const supabase = getSupabaseAdminClient();
-  const { error } = await supabase.from("payments").insert({
-    booking_id: bookingId,
-    provider: "stripe",
-    stripe_checkout_session_id: session.id,
-    amount_ore: booking.price_ore,
-    status: "awaiting_payment",
-    checkout_url: session.url,
-  });
-
-  if (error) return fail(error.message);
-
-  // The slot is already confirmed for an admin booking, so no hold is set —
-  // only the payment state changes.
-  await supabase
-    .from("bookings")
-    .update({ payment_status: "awaiting_payment" })
-    .eq("id", bookingId);
-
-  await notifyPaymentLink({
-    date: booking.booking_date,
-    time: fromDbTime(booking.booking_time),
-    name: booking.customer_name ?? "",
-    email: booking.customer_email,
-    locale: booking.locale ?? "sv",
-    amountOre: booking.price_ore,
-    checkoutUrl: session.url,
-  });
-
-  await logAdminAction("payment.link", {
-    entityType: "booking",
-    entityId: bookingId,
-    details: { amountOre: booking.price_ore },
-  });
-
-  return { ok: true, message: "Payment link sent" };
-}
-
-const refundSchema = z.object({
-  id: uuid,
-  amountOre: z.coerce.number().int().min(1).max(10_000_000),
-  reason: z.string().trim().min(3, "Give a reason").max(500),
-});
-
-export async function refundAction(
-  _prev: ActionState,
-  formData: FormData
-): Promise<ActionState> {
-  await requireAdmin();
-
-  const parsed = refundSchema.safeParse({
-    id: formData.get("id"),
-    amountOre: formData.get("amountOre"),
-    reason: formData.get("reason"),
-  });
-
-  if (!parsed.success) return fail(firstIssue(parsed.error));
-
-  const result = await refundBooking({
-    bookingId: parsed.data.id,
-    amountOre: parsed.data.amountOre,
-    reason: parsed.data.reason,
-  });
-
-  refreshAdmin(parsed.data.id);
-  return result;
-}
-
-async function refundBooking(input: {
-  bookingId: string;
-  amountOre: number;
-  reason: string;
-}): Promise<ActionState> {
-  const result = await refundBookingPayment({
-    bookingId: input.bookingId,
-    amountOre: input.amountOre,
-    reason: input.reason,
-    createdBy: "admin",
-  });
-
-  if (!result.ok) return fail(result.message);
-
-  await logAdminAction("refund.create", {
-    entityType: "booking",
-    entityId: input.bookingId,
-    details: {
-      amountOre: input.amountOre,
-      reason: input.reason,
-      stripeRefundId: result.stripeRefundId,
-      status: result.status,
-    },
-  });
-
-  return {
-    ok: true,
-    message:
-      result.status === "succeeded"
-        ? "Refund completed"
-        : "Refund started, Stripe will confirm it",
-  };
 }
 
 // -- Availability -----------------------------------------------------------
@@ -1433,34 +1172,6 @@ export async function updateRulesAction(
   revalidatePath("/admin/settings");
   refreshAdmin();
   return { ok: true, message: "Settings saved" };
-}
-
-export async function repairStripeWebhookAction(
-  _prev: ActionState,
-  _formData: FormData
-): Promise<ActionState> {
-  await requireAdmin();
-
-  const result = await repairStripeWebhookEndpoint();
-
-  await logAdminAction("settings.stripe_webhook", {
-    entityType: "settings",
-    entityId: "stripe_webhook",
-    details: {
-      ok: result.ok,
-      message: result.message,
-      endpointId: result.endpointId ?? null,
-      endpointUrl: result.endpointUrl ?? null,
-      createdSecret: Boolean(result.signingSecret),
-    },
-  });
-
-  revalidatePath("/admin/settings");
-  return {
-    ok: result.ok,
-    message: result.message,
-    signingSecret: result.signingSecret,
-  };
 }
 
 export async function listNotificationsAction() {

@@ -81,11 +81,7 @@ export function isInfrastructureReferrerHost(
   const normalized = normalizeHost(host);
   return (
     normalized === "supabase.co" ||
-    normalized.endsWith(".supabase.co") ||
-    // Stripe Checkout return/cancel sets document.referrer to these hosts and
-    // must never overwrite a real marketing channel.
-    normalized === "stripe.com" ||
-    normalized.endsWith(".stripe.com")
+    normalized.endsWith(".supabase.co")
   );
 }
 

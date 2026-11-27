@@ -9,15 +9,12 @@ import { listRecentDroppedVisitors } from "@/lib/analytics/droppedVisitors";
 import { listRecentSessions } from "@/lib/analytics/store";
 import { formatOre } from "@/lib/booking";
 import { describeLocation } from "@/lib/geo";
-import { settleOpenPaymentsForBooking } from "@/lib/settleStripePayment";
-import { getStripeWebhookStatus, isStripeConfigured } from "@/lib/stripe";
 import { formatDateKey, formatTimestamp } from "@/lib/time";
 import { AcquisitionFunnelCard } from "@/components/admin/AcquisitionFunnelCard";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { BookingCard } from "@/components/admin/BookingCard";
 import { CsvDownloadButton } from "@/components/admin/CsvDownloadButton";
 import { DashboardInsights } from "@/components/admin/DashboardInsights";
-import { StripeBalanceCard } from "@/components/admin/StripeBalanceCard";
 import { Button } from "@/components/shadcn/button";
 import { StatsBento } from "@/components/ui/stats-bento";
 
@@ -37,7 +34,7 @@ export default async function AdminTodayPage({
   const params = await searchParams;
   const insightRaw = Array.isArray(params.insight) ? params.insight[0] : params.insight;
   const insightDays: 7 | 30 = insightRaw === "7" ? 7 : 30;
-  let data = await getDashboardData();
+  const data = await getDashboardData();
   const funnel = await getAcquisitionFunnel(insightDays);
   const insightSessions = await listRecentSessions({
     fromIso: new Date(Date.now() - insightDays * 86_400_000).toISOString(),
@@ -51,30 +48,6 @@ export default async function AdminTodayPage({
       return [];
     }
   );
-  const webhookStatus = isStripeConfigured()
-    ? await getStripeWebhookStatus()
-    : null;
-
-  if (isStripeConfigured()) {
-    const unpaidIds = [
-      ...new Set(
-        [...data.todayBookings, ...data.tomorrowBookings, ...data.needsAttention]
-          .filter(
-            (booking) =>
-              booking.payment_status === "awaiting_payment" ||
-              booking.payment_status === "unpaid"
-          )
-          .map((booking) => booking.id)
-      ),
-    ];
-
-    if (unpaidIds.length > 0) {
-      await Promise.all(unpaidIds.map((id) => settleOpenPaymentsForBooking(id)));
-      data = await getDashboardData();
-    }
-  }
-
-
   const sessions = funnel.totals.sessions;
   const paidCount = funnel.totals.paidCount;
   const paidRate =
@@ -129,19 +102,6 @@ export default async function AdminTodayPage({
         </div>
       </div>
 
-      {webhookStatus && !webhookStatus.healthy && (
-        <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
-          <p className="font-medium">Stripe webhook needs repair</p>
-          <p className="mt-1 text-amber-100/80">{webhookStatus.message}</p>
-          <Link
-            href="/admin/settings"
-            className="mt-2 inline-block text-amber-50 underline underline-offset-2"
-          >
-            Open Settings to repair
-          </Link>
-        </div>
-      )}
-
       <div className="mt-6 space-y-4">
         <StatsBento
           primary={{
@@ -185,7 +145,6 @@ export default async function AdminTodayPage({
           }}
         />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:max-w-md">
-          <StripeBalanceCard />
           <div className="rounded-xl border border-border bg-card p-3">
             <p className="text-xs text-muted-foreground">Tomorrow</p>
             <p className="mt-1 text-lg font-bold tabular-nums">

@@ -162,7 +162,7 @@ export function getSupabaseAdminClient(): SupabaseClient {
 
   if (!key) {
     throw new Error(
-      "Missing SUPABASE_SERVICE_ROLE_KEY. The admin and Stripe webhook write to tables that RLS blocks for the anon key."
+      "Missing SUPABASE_SERVICE_ROLE_KEY. The admin writes to tables that RLS blocks for the anon key."
     );
   }
 

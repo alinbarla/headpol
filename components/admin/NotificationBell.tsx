@@ -102,7 +102,7 @@ export function NotificationBell() {
             <ul className="max-h-80 overflow-y-auto">
               {items.length === 0 ? (
                 <li className="px-3 py-6 text-center text-sm text-muted-foreground">
-                  No Stripe alerts yet.
+                  No alerts yet.
                 </li>
               ) : (
                 items.map((item) => {

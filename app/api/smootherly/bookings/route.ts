@@ -29,7 +29,7 @@ const MAX_MESSAGE_LENGTH = 1000;
 
 /**
  * Unpaid booking intake for the Smootherly.se collaboration landing.
- * Confirms the slot immediately (no Stripe) and emails both sides.
+ * Confirms the slot immediately and emails both sides.
  */
 export async function POST(request: Request) {
   try {
@@ -189,14 +189,14 @@ async function insertSmootherlyBooking(input: {
   const geo = input.geo;
 
   const noteParts = [
-    "Smootherly.se collaboration (no Stripe)",
+    "Smootherly.se collaboration",
     input.message ? `Message: ${input.message}` : null,
   ].filter(Boolean);
 
   const row = {
     booking_date: input.date,
     booking_time: toDbTime(input.time),
-    // Confirmed immediately — payment is handled outside Stripe.
+    // Confirmed immediately — payment is handled after the job.
     status: "confirmed" as const,
     payment_status: "unpaid" as const,
     price_ore: input.priceOre,

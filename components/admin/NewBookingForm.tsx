@@ -24,12 +24,10 @@ export function NewBookingForm({
   defaultDate,
   defaultTime,
   defaultPriceOre,
-  stripeEnabled,
 }: {
   defaultDate: string;
   defaultTime: string;
   defaultPriceOre: number;
-  stripeEnabled: boolean;
 }) {
   const [state, formAction] = useActionState(createBookingAction, initial);
   const [priceOre, setPriceOre] = useState(defaultPriceOre);
@@ -191,26 +189,6 @@ export function NewBookingForm({
               placeholder="Door code, car model, where the car is parked…"
             />
           </div>
-
-          {stripeEnabled && (
-            <label className="flex cursor-pointer items-start gap-2 text-sm">
-              <input
-                type="checkbox"
-                name="sendPaymentLink"
-                defaultChecked
-                disabled={!email}
-                className="mt-0.5 size-4 accent-[var(--primary)] disabled:opacity-40"
-              />
-              <span>
-                Send a payment link now
-                {!email && (
-                  <span className="block text-xs text-muted-foreground">
-                    Requires an email address.
-                  </span>
-                )}
-              </span>
-            </label>
-          )}
 
           <SubmitButton className="w-full" pendingLabel="Creating…">
             Create booking

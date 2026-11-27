@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowLeftIcon } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getBookingRules } from "@/lib/bookingRules";
-import { isStripeConfigured } from "@/lib/stripe";
 import { stockholmDateKey } from "@/lib/time";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { NewBookingForm } from "@/components/admin/NewBookingForm";
@@ -35,7 +34,6 @@ export default async function NewBookingPage() {
           defaultDate={stockholmDateKey()}
           defaultPriceOre={rules.priceOre}
           defaultTime={`${String(rules.startHour).padStart(2, "0")}:00`}
-          stripeEnabled={isStripeConfigured()}
         />
       </div>
     </AdminShell>

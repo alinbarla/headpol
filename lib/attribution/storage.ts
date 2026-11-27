@@ -57,7 +57,7 @@ export function writeStoredAttribution(value: StoredAttribution): void {
 /**
  * First non-direct touch wins within the TTL.
  *
- * Returning from Stripe Checkout (or any later referral) must not replace the
+ * Any later referral must not replace the
  * original Ads / organic / referral channel captured on the first visit.
  * Direct landings never clear a stored first touch; a later non-direct touch
  * may upgrade a stored direct landing.
