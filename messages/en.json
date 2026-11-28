@@ -442,6 +442,7 @@
   "footer": {
     "tagline": "Crystal-clear headlights again. We come to you.",
     "copyright": "© {year} Strålkastarpolering. All rights reserved.",
+    "builtBy": "Website by",
     "navLabel": "Site links",
     "clusterLabel": "Pages"
   },

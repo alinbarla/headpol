@@ -468,6 +468,7 @@
   "footer": {
     "tagline": "Kristallklara strålkastare igen. Vi kommer till dig i Stockholms län.",
     "copyright": "© {year} Strålkastarpolering. Alla rättigheter förbehållna.",
+    "builtBy": "Webbplats av",
     "navLabel": "Sidlänkar",
     "clusterLabel": "Sidor",
     "areasLabel": "Områden"

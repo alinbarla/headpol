@@ -120,6 +120,13 @@ export async function Footer() {
               <p className="mt-4 text-xs text-text-muted" suppressHydrationWarning>
                 {t("copyright", { year })}
               </p>
+              {/* credit to the studio that built the site (the owner's own web studio, 2026-11-28); a plain branded link */}
+              <p className="mt-1 text-xs text-text-muted">
+                {t("builtBy")}{" "}
+                <a href="https://digitaltlyft.se" className="cursor-pointer transition-colors hover:text-beam">
+                  Digitalt Lyft
+                </a>
+              </p>
             </div>
           </div>
         </div>
