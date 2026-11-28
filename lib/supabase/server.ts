@@ -71,9 +71,7 @@ export type BookingRecord = {
 export type PaymentRecord = {
   id: string;
   booking_id: string;
-  provider: "stripe" | "manual";
-  stripe_checkout_session_id: string | null;
-  stripe_payment_intent_id: string | null;
+  provider: string;
   amount_ore: number;
   currency: string;
   status:
@@ -85,21 +83,6 @@ export type PaymentRecord = {
     | "partially_refunded";
   method: string | null;
   paid_at: string | null;
-  receipt_url: string | null;
-  checkout_url: string | null;
-  created_at: string;
-  updated_at: string;
-};
-
-export type RefundRecord = {
-  id: string;
-  payment_id: string;
-  booking_id: string;
-  stripe_refund_id: string | null;
-  amount_ore: number;
-  reason: string | null;
-  status: "pending" | "succeeded" | "failed" | "canceled";
-  created_by: string | null;
   created_at: string;
   updated_at: string;
 };

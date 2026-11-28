@@ -5,7 +5,6 @@ import { requireAdmin } from "@/lib/admin/auth";
 import {
   getBookingById,
   getPaymentsForBooking,
-  getRefundsForBooking,
 } from "@/lib/admin/data";
 import {
   ADMIN_LOCALE,
@@ -59,9 +58,8 @@ export default async function BookingDetailPage({
   const booking = await getBookingById(id);
   if (!booking) notFound();
 
-  const [payments, refunds, reviewRequestSentAt] = await Promise.all([
+  const [payments, reviewRequestSentAt] = await Promise.all([
     getPaymentsForBooking(id),
-    getRefundsForBooking(id),
     getReviewRequestSentAt(id),
   ]);
 
@@ -250,7 +248,7 @@ export default async function BookingDetailPage({
         <DeleteBookingCard booking={booking} />
       </div>
 
-      {(payments.length > 0 || refunds.length > 0) && (
+      {payments.length > 0 && (
         <Card className="mt-4">
           <CardHeader>
             <CardTitle className="text-sm">Payment history</CardTitle>
@@ -265,37 +263,12 @@ export default async function BookingDetailPage({
                   {formatTimestamp(payment.created_at)} ·{" "}
                   {paymentMethodLabel(payment.method)} · {payment.status}
                 </span>
-                <span className="flex items-center gap-3 font-medium tabular-nums">
+                <span className="font-medium tabular-nums">
                   {formatOre(payment.amount_ore)}
-                  {payment.receipt_url && (
-                    <a
-                      href={payment.receipt_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-xs text-primary hover:underline"
-                    >
-                      Receipt
-                    </a>
-                  )}
                 </span>
               </div>
             ))}
 
-            {refunds.map((refund) => (
-              <div
-                key={refund.id}
-                className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2 text-violet-200 last:border-0"
-              >
-                <span>
-                  {formatTimestamp(refund.created_at)} · Refund ·{" "}
-                  {refund.status}
-                  {refund.reason ? ` · ${refund.reason}` : ""}
-                </span>
-                <span className="font-medium tabular-nums">
-                  −{formatOre(refund.amount_ore)}
-                </span>
-              </div>
-            ))}
           </CardContent>
         </Card>
       )}

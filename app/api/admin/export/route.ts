@@ -1,5 +1,5 @@
 import { logAdminAction, isAuthenticated } from "@/lib/admin/auth";
-import { listPayments, listRefunds } from "@/lib/admin/data";
+import { listPayments } from "@/lib/admin/data";
 import { fromDbTime } from "@/lib/booking";
 import { paymentMethodLabel } from "@/lib/admin/labels";
 import { startOfMonth, stockholmDateKey } from "@/lib/time";
@@ -23,10 +23,7 @@ export async function GET(request: Request) {
   const from = readDate(searchParams.get("from"), startOfMonth(today));
   const to = readDate(searchParams.get("to"), today);
 
-  const [payments, refunds] = await Promise.all([
-    listPayments(from, to),
-    listRefunds(from, to),
-  ]);
+  const payments = await listPayments(from, to);
 
   const rows: string[][] = [
     [
@@ -41,8 +38,6 @@ export async function GET(request: Request) {
       "amount_ore",
       "amount_sek",
       "vat_ore",
-      "stripe_id",
-      "reason",
     ],
   ];
 
@@ -60,26 +55,6 @@ export async function GET(request: Request) {
       (payment.amount_ore / 100).toFixed(2),
       // 25% moms on a VAT-inclusive price is 20% of the gross.
       String(Math.round(payment.amount_ore * 0.2)),
-      payment.stripe_payment_intent_id ?? payment.stripe_checkout_session_id ?? "",
-      "",
-    ]);
-  }
-
-  for (const refund of refunds) {
-    rows.push([
-      "refund",
-      refund.created_at.slice(0, 10),
-      "",
-      "",
-      "",
-      "",
-      "",
-      refund.status,
-      String(-refund.amount_ore),
-      (-refund.amount_ore / 100).toFixed(2),
-      String(-Math.round(refund.amount_ore * 0.2)),
-      refund.stripe_refund_id ?? "",
-      refund.reason ?? "",
     ]);
   }
 

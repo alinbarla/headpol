@@ -16,7 +16,6 @@ import {
   type BookingRecord,
   type BookingStatus,
   type PaymentRecord,
-  type RefundRecord,
 } from "@/lib/supabase/server";
 
 const BOOKING_COLUMNS =
@@ -80,20 +79,6 @@ export async function getPaymentsForBooking(
 
   if (error) return [];
   return (data ?? []) as PaymentRecord[];
-}
-
-export async function getRefundsForBooking(
-  bookingId: string
-): Promise<RefundRecord[]> {
-  const supabase = getSupabaseAdminClient();
-  const { data, error } = await supabase
-    .from("refunds")
-    .select("*")
-    .eq("booking_id", bookingId)
-    .order("created_at", { ascending: false });
-
-  if (error) return [];
-  return (data ?? []) as RefundRecord[];
 }
 
 export type BookingSearch = {
@@ -212,7 +197,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     todayBookings: twoDays.filter((b) => b.booking_date === today),
     tomorrowBookings: twoDays.filter((b) => b.booking_date === tomorrow),
     needsAttention: ((unconfirmed.data ?? []) as BookingRecord[]).filter(
-      // A live hold is not an anomaly, it is a checkout in progress.
+      // A live hold is not an anomaly.
       (b) =>
         !b.hold_expires_at || new Date(b.hold_expires_at).getTime() < Date.now()
     ),
@@ -453,22 +438,6 @@ export async function getBookedVisitorMarkers(): Promise<BookedVisitorMarkers> {
     forcedBookedSessionIds,
     forcedNotBookedSessionIds,
   };
-}
-
-export async function listRefunds(
-  fromDateKey: string,
-  toDateKey: string
-): Promise<RefundRecord[]> {
-  const supabase = getSupabaseAdminClient();
-  const { data, error } = await supabase
-    .from("refunds")
-    .select("*")
-    .gte("created_at", `${fromDateKey}T00:00:00Z`)
-    .lte("created_at", `${toDateKey}T23:59:59Z`)
-    .order("created_at", { ascending: false });
-
-  if (error) return [];
-  return (data ?? []) as RefundRecord[];
 }
 
 export async function listOverrides(

@@ -111,8 +111,8 @@ export default async function BookingsPage({
       {status === "expired" && total > 0 && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3">
           <p className="text-sm text-muted-foreground">
-            Expired holds are abandoned checkouts. Deleting them removes the
-            rows completely.
+            Expired bookings are old unfinished reservations. Deleting them
+            removes the rows completely.
           </p>
           <DeleteAllExpiredForm />
         </div>

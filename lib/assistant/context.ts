@@ -4,7 +4,6 @@ import {
   listBookingsBetween,
   listOverrides,
   listPayments,
-  listRefunds,
 } from "@/lib/admin/data";
 import {
   BOOKING_STATUS_LABELS,
@@ -48,7 +47,7 @@ Rules:
 - Use only the snapshot and conversation below. If a figure is missing or a tool has never run, say so. Never invent SEO scores, ranks, volumes, booking details, or git history.
 - Do not mention the underlying model vendor or product name.
 - Do not include customer email or phone unless the user explicitly asked for contact details (they are omitted from the snapshot).
-- You cannot change bookings, refunds, SEO checks, or the GitHub repo. Describe what to do in the admin UI instead.
+- You cannot change bookings, SEO checks, or the GitHub repo. Describe what to do in the admin UI instead.
 - Be concise. Prefer tables or short lists for bookings and file lists.`;
 
 function truncate(text: string, cap: number): string {
@@ -186,19 +185,12 @@ async function sessionsLines(): Promise<string> {
 async function paymentsLines(): Promise<string> {
   const today = stockholmDateKey();
   const from = startOfMonth(today);
-  const [payments, refunds] = await Promise.all([
-    listPayments(from, today),
-    listRefunds(from, today),
-  ]);
+  const payments = await listPayments(from, today);
 
   const paid = payments.filter((row) => row.status === "paid");
   const paidOre = paid.reduce((sum, row) => sum + row.amount_ore, 0);
-  const refundedOre = refunds
-    .filter((row) => row.status === "succeeded")
-    .reduce((sum, row) => sum + row.amount_ore, 0);
-
   const lines = [
-    `Payments ${from}–${today}: ${payments.length} rows · paid ${formatOre(paidOre)} · refunded ${formatOre(refundedOre)}.`,
+    `Payments ${from}–${today}: ${payments.length} rows · paid ${formatOre(paidOre)}.`,
     ...payments.slice(0, 40).map((row) => {
       const name = row.booking?.customer_name?.trim() || "Unnamed";
       const when = row.booking
@@ -207,16 +199,6 @@ async function paymentsLines(): Promise<string> {
       return `- ${when} · ${name} · ${formatOre(row.amount_ore)} · ${row.status} · ${paymentMethodLabel(row.method)}`;
     }),
   ];
-
-  if (refunds.length > 0) {
-    lines.push(
-      "Refunds:",
-      ...refunds.slice(0, 20).map(
-        (row) =>
-          `- ${row.created_at.slice(0, 16)} · ${formatOre(row.amount_ore)} · ${row.status}`
-      )
-    );
-  }
 
   return lines.join("\n");
 }

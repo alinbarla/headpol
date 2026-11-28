@@ -38,12 +38,6 @@ import {
   notifyOwnerBooking,
 } from "@/lib/bookingNotify";
 import {
-  countUnreadAdminNotifications,
-  listAdminNotifications,
-  markAllAdminNotificationsRead,
-  markAdminNotificationRead,
-} from "@/lib/admin/notifications";
-import {
   getSupabaseAdminClient,
   type AcquisitionChannel,
 } from "@/lib/supabase/server";
@@ -566,7 +560,7 @@ const deleteBookingSchema = z.object({
 });
 
 /**
- * Hard-deletes a booking from admin. Payments and refunds cascade with the
+ * Hard-deletes a booking from admin. Payments cascade with the
  * row.
  */
 export async function deleteBookingAction(
@@ -1172,28 +1166,6 @@ export async function updateRulesAction(
   revalidatePath("/admin/settings");
   refreshAdmin();
   return { ok: true, message: "Settings saved" };
-}
-
-export async function listNotificationsAction() {
-  await requireAdmin();
-  return listAdminNotifications(30);
-}
-
-export async function unreadNotificationCountAction() {
-  await requireAdmin();
-  return countUnreadAdminNotifications();
-}
-
-export async function markNotificationReadAction(id: string) {
-  await requireAdmin();
-  await markAdminNotificationRead(id);
-  return { ok: true as const };
-}
-
-export async function markAllNotificationsReadAction() {
-  await requireAdmin();
-  await markAllAdminNotificationsRead();
-  return { ok: true as const };
 }
 
 // -- Shared helpers ---------------------------------------------------------

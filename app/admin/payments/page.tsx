@@ -1,6 +1,6 @@
 import { DownloadIcon } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/auth";
-import { listPayments, listRefunds } from "@/lib/admin/data";
+import { listPayments } from "@/lib/admin/data";
 import { paymentMethodLabel } from "@/lib/admin/labels";
 import { formatOre, fromDbTime } from "@/lib/booking";
 import { startOfMonth, stockholmDateKey } from "@/lib/time";
@@ -41,18 +41,11 @@ export default async function PaymentsPage({
   const from = readDate(params, "from", startOfMonth(today));
   const to = readDate(params, "to", today);
 
-  const [payments, refunds] = await Promise.all([
-    listPayments(from, to),
-    listRefunds(from, to),
-  ]);
+  const payments = await listPayments(from, to);
 
   const paidOre = payments
     .filter((payment) => payment.status === "paid")
     .reduce((total, payment) => total + payment.amount_ore, 0);
-
-  const refundedOre = refunds
-    .filter((refund) => refund.status === "succeeded")
-    .reduce((total, refund) => total + refund.amount_ore, 0);
 
   return (
     <AdminShell>
@@ -97,8 +90,6 @@ export default async function PaymentsPage({
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="Received" value={formatOre(paidOre)} />
-        <Stat label="Refunded" value={`−${formatOre(refundedOre)}`} />
-        <Stat label="Net" value={formatOre(paidOre - refundedOre)} />
       </div>
 
       <div className="mt-6 overflow-x-auto rounded-xl border border-border">
@@ -150,41 +141,6 @@ export default async function PaymentsPage({
         </Table>
       </div>
 
-      {refunds.length > 0 && (
-        <>
-          <h2 className="mt-8 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Refunds
-          </h2>
-          <div className="mt-3 overflow-x-auto rounded-xl border border-border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Reason</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {refunds.map((refund) => (
-                  <TableRow key={refund.id}>
-                    <TableCell className="whitespace-nowrap tabular-nums">
-                      {refund.created_at.slice(0, 10)}
-                    </TableCell>
-                    <TableCell className="max-w-64 truncate">
-                      {refund.reason ?? "—"}
-                    </TableCell>
-                    <TableCell>{refund.status}</TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      −{formatOre(refund.amount_ore)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </>
-      )}
     </AdminShell>
   );
 }

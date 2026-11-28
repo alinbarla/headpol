@@ -75,7 +75,7 @@ export function AcquisitionFunnelCard({
         {empty ? (
           <p className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
             No funnel data yet. Enable visit collection and wait for traffic,
-            bookings, or paid checkouts — and apply the{" "}
+            or bookings — and apply the{" "}
             <code className="text-xs">acquisition_funnel_daily</code> migration
             if this stays empty after that.
           </p>
