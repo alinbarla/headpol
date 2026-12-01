@@ -75,6 +75,54 @@ export async function ClusterPage({
             {page.lead}
           </p>
 
+          {page.offerStrip ? (
+            <aside
+              className="mt-8 max-w-3xl rounded-2xl border border-beam/25 bg-beam/5 p-5 sm:p-6"
+              aria-label={t("offerStripLabel")}
+            >
+              <p className="text-lg font-semibold text-text-primary sm:text-xl">
+                {page.offerStrip.priceLine}
+              </p>
+              <p className="mt-1 text-sm text-text-secondary">
+                {page.offerStrip.proofLine}
+              </p>
+              {page.offerStrip.bullets.length > 0 ? (
+                <ul className="mt-4 grid gap-2 text-sm text-text-secondary sm:grid-cols-3">
+                  {page.offerStrip.bullets.map((item) => (
+                    <li key={item} className="flex gap-2">
+                      <span className="text-beam" aria-hidden="true">
+                        ✓
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Button href={page.offerStrip.primaryHref}>
+                  {page.offerStrip.primaryCta}
+                </Button>
+                {page.offerStrip.secondaryHref &&
+                page.offerStrip.secondaryCta ? (
+                  <Button href={page.offerStrip.secondaryHref} variant="outline">
+                    {page.offerStrip.secondaryCta}
+                  </Button>
+                ) : null}
+                {page.offerStrip.tertiaryHref?.startsWith("tel:") &&
+                page.offerStrip.tertiaryCta ? (
+                  <PhoneCallButton variant="outline">
+                    {page.offerStrip.tertiaryCta}
+                  </PhoneCallButton>
+                ) : page.offerStrip.tertiaryHref &&
+                  page.offerStrip.tertiaryCta ? (
+                  <Button href={page.offerStrip.tertiaryHref} variant="outline">
+                    {page.offerStrip.tertiaryCta}
+                  </Button>
+                ) : null}
+              </div>
+            </aside>
+          ) : null}
+
           {page.kind === "service-ppf" ? (
             <div className="mt-10 max-w-4xl">
               <h2 className="headline-display text-xl font-bold text-text-primary sm:text-2xl">
@@ -110,27 +158,41 @@ export async function ClusterPage({
 
           {page.priceTiers && page.priceTiers.length > 0 ? (
             <PriceCards tiers={page.priceTiers} />
-          ) : !page.compareSlider &&
-            page.kind !== "location" &&
-            page.images &&
-            page.images.length > 0 ? (
-            <ul className="mt-10 grid gap-6 sm:grid-cols-2">
-              {page.images.map((image) => (
-                <li key={image.src} className="overflow-hidden rounded-2xl border border-white/10">
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    width={1200}
-                    height={800}
-                    className="h-auto w-full object-cover"
-                    sizes="(max-width: 640px) 100vw, 560px"
-                  />
-                  {image.caption && (
-                    <p className="px-4 py-3 text-sm text-text-muted">{image.caption}</p>
-                  )}
-                </li>
-              ))}
-            </ul>
+          ) : null}
+
+          {!page.priceTiers &&
+          page.images &&
+          page.images.length > 0 &&
+          page.kind !== "location" ? (
+            <div className="mt-10 max-w-4xl">
+              {(page.compareSlider || page.offerStrip) && (
+                <h2 className="headline-display mb-5 text-xl font-bold text-text-primary sm:text-2xl">
+                  {t("processTitle")}
+                </h2>
+              )}
+              <ul className="grid gap-6 sm:grid-cols-2">
+                {page.images.map((image) => (
+                  <li
+                    key={image.src}
+                    className="overflow-hidden rounded-2xl border border-white/10"
+                  >
+                    <Image
+                      src={image.src}
+                      alt={image.alt}
+                      width={1200}
+                      height={800}
+                      className="h-auto w-full object-cover"
+                      sizes="(max-width: 640px) 100vw, 560px"
+                    />
+                    {image.caption && (
+                      <p className="px-4 py-3 text-sm text-text-muted">
+                        {image.caption}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
 
           {page.priceTiers && page.priceTiers.length > 0 ? (
@@ -241,6 +303,31 @@ export async function ClusterPage({
               </div>
             </section>
           )}
+
+          {page.intentLinks && page.intentLinks.length > 0 ? (
+            <section className="mt-16 max-w-3xl">
+              <h2 className="headline-display text-2xl font-bold text-text-primary">
+                {t("intentTitle")}
+              </h2>
+              <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+                {page.intentLinks.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="flex h-full flex-col rounded-2xl border border-white/10 bg-void-elevated p-5 transition-colors hover:border-beam/40"
+                    >
+                      <span className="font-semibold text-text-primary">
+                        {item.label}
+                      </span>
+                      <span className="mt-2 text-sm leading-relaxed text-text-secondary">
+                        {item.description}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           {page.related.length > 0 && (
             <section className="mt-16 max-w-3xl">

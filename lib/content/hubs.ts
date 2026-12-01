@@ -5,49 +5,101 @@ export const HUB_PAGES: ClusterDoc[] = [
   {
     slug: "stralkastarpolering",
     kind: "service-polering",
-    title: "Polera strålkastare: guide, tips & proffs för 899 kr/par",
+    title: "Polera strålkastare Stockholm – 899 kr/par, 12 mån garanti",
     description:
-      "Så polerar du strålkastare: varför glasen gulnar, vad tandkräm, Autosol och kit klarar och när proffs lönar sig. Vi gör det på din adress för 899 kr/par.",
-    h1: "Polera strålkastare",
-    lead: "När folk säger att de vill polera strålkastare menar de nästan alltid samma sak: glasen har blivit gula eller mjölkiga och de vill ha blanka strålkastare igen. Det är inte smuts. Det är plasten som oxiderat — och det går att fixa utan att byta hela enheten.",
+      "Gula eller matta strålkastare? Vi polerar hos dig i Stockholm för 899 kr/par med UV-skydd och 12 mån garanti. Se när DIY räcker – och när proffs lönar sig.",
+    h1: "Polera strålkastare – blanka glas för 899 kr/par",
+    lead: "Gula eller mjölkiga strålkastare är oxidation i polykarbonatet — inte smuts. Vi slipar, polerar och lägger nytt UV-skydd på din adress i Stockholms län. Fast pris 899 kr/par, cirka en timme, 12 månaders garanti.",
+    offerStrip: {
+      priceLine: "899 kr/par · PPF 1899 kr · paket 2599 kr",
+      proofLine: "UV-keramiskt skydd · 12 mån garanti · vi kommer till dig",
+      bullets: [
+        "Båda strålkastarna ingår",
+        "Ingen zonavgift i området vi tar",
+        "Betala efter jobbet",
+      ],
+      primaryCta: "Boka tid",
+      primaryHref: bookingUrl("polering"),
+      secondaryCta: "Se priser",
+      secondaryHref: "/priser",
+      tertiaryCta: "Ring 076-344 11 68",
+      tertiaryHref: "tel:+46763441168",
+    },
+    intentLinks: [
+      {
+        href: "/priser",
+        label: "Vill du bara se priset?",
+        description: "899 / 1899 / 2599 kr — tre fasta paket med vad som ingår.",
+      },
+      {
+        href: "/ppf",
+        label: "Vill du skydda mot stenskott?",
+        description: "PPF-folie 1899 kr/par, eller paket med polering samma besök.",
+      },
+      {
+        href: "/byta-stralkastare-pris",
+        label: "Byta eller polera?",
+        description: "När 899 kr räcker — och när byte är enda rätta valet.",
+      },
+    ],
     sections: [
       {
         heading: "Vad som egentligen hänt med glaset",
         paragraphs: [
           "Moderna strålkastare är polykarbonat. Fabriken lade ett tunt UV-skydd som solen sakta nöter bort. När skyddet är borta oxiderar plasten en bit in, inte bara på ytan. En trasa och polish räcker därför sällan mer än någon vecka.",
-          "Att polera strålkastare på riktigt betyder att ta bort det skadade skiktet, polera tillbaka klarheten och lägga ett nytt skydd. Utan det sista steget gulnar plasten fort igen.",
+          "Att polera på riktigt betyder att ta bort det skadade skiktet, polera tillbaka klarheten och lägga ett nytt skydd. Utan det sista steget gulnar plasten fort igen — det är därför UV-skydd alltid ingår hos oss.",
         ],
       },
       {
-        heading: "Vem det passar att polera strålkastare för",
+        heading: "När det lönar sig att boka",
         paragraphs: [
-          "De flesta moderna bilar och motorcyklar har strålkastare av polykarbonat. Du kan polera strålkastare så länge glaset inte är sprucket eller fyllt med fukt på insidan.",
+          "De flesta moderna bilar och motorcyklar har strålkastare av polykarbonat. Så länge glaset inte är sprucket eller fyllt med fukt på insidan går jobbet att göra på plats.",
         ],
         bullets: [
           "Gulnade eller mjölkiga glas före besiktning",
           "Sämre ljus på landsväg och i regn",
           "Bilen ska säljas eller lämnas i inbyte",
-          "Du vill slippa byta dyra originalenheter",
+          "Du vill slippa byta dyra originalenheter (ofta 5 000–20 000 kr styck)",
         ],
       },
       {
-        heading: "Polera strålkastare själv eller låta proffs göra det",
+        heading: "Så gör vi jobbet",
         paragraphs: [
-          "Kit från affären kan se bra ut i några veckor när du försöker polera strålkastare själv. Många saknar ett UV-skydd som faktiskt ersätter fabrikslackeringen. Slipningen tar bort det som fanns kvar av originalskyddet, så utan nytt skydd kommer gulnaden tillbaka.",
-          "Vi slipar vått från P400 upp till P3000, polerar med polymer och lägger UV-keramiskt skydd. Det är därför vi kan lämna 12 månaders garanti. Ett kit på uppfarten ger sällan samma sak.",
+          "Gjort av oss i Stockholm — samma kedja varje gång, på den adress du anger. Du kan vänta eller lämna bilen utomhus med plats runt båda sidorna.",
         ],
+        bullets: [
+          "Maskering av lack och lister",
+          "Våtslipning P400–P3000 tills oxidationen är borta",
+          "Polymerpolering till klar yta",
+          "UV-keramiskt skydd som ersätter fabrikens hard-coat",
+          "Kontroll av finish och ljusbild i dagsljus (ca 45–60 min)",
+        ],
+        href: "/om-oss",
+        linkLabel: "Om oss och hur vi arbetar",
       },
       {
-        heading: "Så polerar du strålkastare själv, steg för steg",
+        heading: "Polera själv eller låta proffs göra det",
         paragraphs: [
-          "Vill du testa själv är ordningen viktigare än produkten. Hoppar du över ett steg blir resultatet flammigt eller kortlivat.",
-          "Räkna med en till två timmar för ett par första gången. Jobba i skugga och aldrig på varm plast i direkt sol.",
+          "Kit från affären kan se bra ut i några veckor. Många saknar ett UV-skydd som faktiskt ersätter fabrikslackeringen. Slipningen tar bort det som fanns kvar av originalskyddet — utan nytt skydd kommer gulnaden tillbaka.",
+          "Vi slipar vått från P400 till P3000, polerar med polymer och lägger UV-keramiskt skydd. Det är därför vi kan lämna 12 månaders garanti. Ett kit på uppfarten ger sällan samma sak.",
+        ],
+        bullets: [
+          "DIY: lägre kronor, 1–2 timmar, osäker hållbarhet utan riktigt UV-skydd",
+          "Hos oss: 899 kr/par på din adress, ca 1 timme, UV-skydd + 12 mån garanti",
+        ],
+        href: bookingUrl("polering"),
+        linkLabel: "Boka polering 899 kr/par",
+      },
+      {
+        heading: "Så polerar du själv, steg för steg",
+        paragraphs: [
+          "Vill du testa själv är ordningen viktigare än produkten. Hoppar du över ett steg blir resultatet flammigt eller kortlivat. Jobba i skugga och aldrig på varm plast i direkt sol.",
         ],
         bullets: [
           "Tvätta och torka glaset och maskera lacken runt om med tejp",
-          "Våtslipa med vatten och allt finare papper, till exempel P800, P1500 och P3000, tills ytan är jämnt matt",
+          "Våtslipa med vatten och allt finare papper (t.ex. P800, P1500, P3000) tills ytan är jämnt matt",
           "Polera med plastpolish för hand eller med maskin tills glaset blir klart",
-          "Torka av med isopropanol och lägg ett UV-skydd som är gjort för polykarbonat",
+          "Torka av med isopropanol och lägg ett UV-skydd gjord för polykarbonat",
           "Låt skyddet härda enligt anvisningen innan bilen tvättas",
         ],
       },
@@ -55,12 +107,11 @@ export const HUB_PAGES: ClusterDoc[] = [
         heading: "Tandkräm, Autosol eller kit från Biltema och Jula?",
         paragraphs: [
           "Tandkräm och metallpolish som Autosol slipar bort den översta hinnan. Glaset blir klarare en stund, men oxidationen längre in sitter kvar och inget nytt UV-skydd läggs på. Gulnaden brukar komma tillbaka inom några veckor.",
-          "Kit från Biltema, Jula, Mekonomen eller Turtle Wax kostar ofta ett par hundralappar och fungerar bäst på lätt matta glas. Välj ett kit med UV-försegling och följ alla steg. Är glaset djupt gult eller repigt behövs slipning i flera korn och ett riktigt UV-skydd.",
-          "Själv blir det billigare i kronor men kostar tid, och resultatet håller sällan lika länge. Hos oss kostar det 899 kr/par på din adress, tar cirka en timme och du får UV-keramiskt skydd och 12 månaders garanti.",
+          "Kit från Biltema, Jula, Mekonomen eller Turtle Wax kostar ofta ett par hundralappar och fungerar bäst på lätt matta glas. Välj ett kit med UV-försegling och följ alla steg. Är glaset djupt gult eller repigt behövs slipning i flera korn och ett riktigt UV-skydd — då är 899 kr på plats oftast billigare räknat i tid och hållbarhet.",
         ],
       },
       {
-        heading: "Rengöra strålkastare: utsidan, insidan och imma",
+        heading: "Rengöra strålkastare: utsida, insida och imma",
         paragraphs: [
           "Smuts, insekter och vägsalt går bort med vanlig biltvätt och en mjuk svamp. Undvik lösningsmedel och grova svampar på plasten — de nöter bort det som finns kvar av skyddet.",
           "Sitter gulnaden kvar efter tvätt är det oxidation i plasten, inte smuts. Då hjälper bara slipning och polering. Imma eller vatten på insidan betyder en läckande tätning eller ventil. Det går inte att polera bort och ska åtgärdas på verkstad.",
@@ -69,62 +120,95 @@ export const HUB_PAGES: ClusterDoc[] = [
       {
         heading: "När glaset inte går att rädda",
         paragraphs: [
-          "Spricka genom plasten, imma på insidan eller en enhet som sitter fel går inte att polera bort. Då säger vi det innan vi börjar och tar inte betalt — hellre än att polera strålkastare som inte blir bättre.",
+          "Spricka genom plasten, imma på insidan eller en enhet som sitter fel går inte att polera bort. Då säger vi det innan vi börjar och tar inte betalt.",
           "Ytliga repor och hela oxidationen går däremot. Osäker? Skicka en bild eller vänta tills vi tittar på plats.",
         ],
+        href: "/byta-stralkastare-pris",
+        linkLabel: "Jämför byte mot polering",
       },
       {
-        heading: "När ska man boka att polera strålkastare?",
+        heading: "Boka när du är redo",
         paragraphs: [
-          "Boka när glasen syns gula i dagsljus, när ljusbilden känns svag på landsväg, eller inför besiktning och försäljning. Ju tidigare du polerar strålkastare efter att UV-skyddet slitits, desto enklare är slipningen.",
-          "Ett par strålkastare kostar 899 kr inklusive moms, UV-keramiskt skydd och 12 månaders garanti. Vill du ha extra skydd mot stenskott finns PPF-folie och paketet polering + PPF. Ett vanligt poleringsjobb tar 45–60 minuter. Du kan vänta eller lämna bilen.",
-          "Samma pris i hela vårt område. Ingen zonavgift för kommunerna i Stockholms län vi tar — från Solna och Sundbyberg till Södertälje, Värmdö och Nynäshamn.",
+          "Boka när glasen syns gula i dagsljus, när ljusbilden känns svag på landsväg, eller inför besiktning och försäljning. Ju tidigare efter att UV-skyddet slitits, desto enklare är slipningen.",
+          "899 kr/par inklusive moms, UV-keramiskt skydd och 12 månaders garanti. Vill du ha extra skydd mot stenskott: PPF 1899 kr eller paketet polering + PPF 2599 kr. Samma pris i hela området vi tar — ingen zonavgift.",
         ],
+        href: bookingUrl("polering"),
+        linkLabel: "Öppna bokningskalendern",
       },
     ],
     faqs: [
       {
-        question: "Hur får man blanka strålkastare som håller när man polerar strålkastare?",
+        question: "Hur får man blanka strålkastare som håller?",
         answer:
-          "Slipning tills oxidationen är borta, sedan polering och ett UV-skydd som faktiskt sitter. Puts på ytan ger glans en kort tid. Skyddet är det som gör att ytan inte gulnar igen efter några månader.",
+          "Slipning tills oxidationen är borta, sedan polering och ett UV-skydd som faktiskt sitter. Puts på ytan ger glans en kort tid. Skyddet är det som gör att ytan inte gulnar igen efter några månader. Vi lämnar 12 månaders garanti.",
       },
       {
-        question: "Kan man polera strålkastare som är matta?",
+        question: "Kan man polera matta strålkastare?",
         answer:
-          "Ja. Matt yta är oxidation i plasten. När vi polerar strålkastare slipar vi bort skiktet och polerar tillbaka klarheten, sedan lägger vi UV-skydd så det inte återgår på några månader.",
+          "Ja. Matt yta är oxidation i plasten. Vi slipar bort skiktet, polerar tillbaka klarheten och lägger UV-skydd så det inte återgår på några månader.",
       },
       {
-        question: "Måste jag lämna in bilen för att polera strålkastare?",
+        question: "Måste jag lämna in bilen?",
         answer:
           "Nej. Vi kommer till den adress du anger: uppfart, arbetsplats eller innergård, så länge bilen står utomhus och vi kommer åt båda sidorna.",
       },
       {
-        question: "Kan man polera strålkastare med tandkräm?",
+        question: "Kan man polera med tandkräm?",
         answer:
-          "Glaset kan bli lite klarare en kort tid, eftersom tandkräm slipar lätt. Men oxidationen längre in sitter kvar och inget UV-skydd läggs på, så gulnaden kommer snabbt tillbaka. För ett resultat som håller krävs våtslipning, polering och UV-skydd.",
+          "Glaset kan bli lite klarare en kort tid, eftersom tandkräm slipar lätt. Men oxidationen längre in sitter kvar och inget UV-skydd läggs på, så gulnaden kommer snabbt tillbaka.",
       },
       {
-        question: "Kan man polera strålkastare med Autosol?",
+        question: "Fungerar Autosol på strålkastare?",
         answer:
           "Autosol tar bort en lätt hinna, men det är en metallpolish utan UV-skydd. Använd den bara på lätt matta glas och avsluta med ett UV-skydd för plast, annars gulnar glaset igen.",
       },
       {
-        question: "Hur länge håller det att polera strålkastare själv?",
+        question: "Hur länge håller en hemmapolering?",
         answer:
-          "Utan nytt UV-skydd ofta bara några veckor till några månader, med ett bra skydd längre. Vi lägger UV-keramiskt skydd och lämnar 12 månaders garanti.",
+          "Utan nytt UV-skydd ofta bara några veckor till några månader; med ett bra skydd längre. Vi lägger UV-keramiskt skydd och lämnar 12 månaders garanti.",
+      },
+      {
+        question: "Vad kostar det att polera strålkastare?",
+        answer:
+          "899 kr för paret, inklusive moms, UV-keramiskt skydd och 12 månaders garanti. PPF-folie kostar 1899 kr/par och paketet polering + PPF 2599 kr/par.",
+        href: "/priser",
+        linkLabel: "Se alla priser",
+      },
+    ],
+    images: [
+      {
+        src: "/images/step-map/sanding.webp",
+        alt: "Våtslipning av oxiderad strålkastare på plats",
+        caption: "Våtslipning tar oxidationen i plasten — inte bara ytan.",
+      },
+      {
+        src: "/images/step-map/polymer.webp",
+        alt: "Polymerpolering av strålkastare till klar yta",
+        caption: "Polymerpolering återställer klarhet innan UV-skyddet.",
+      },
+      {
+        src: "/images/step-map/ceramic.webp",
+        alt: "UV-keramiskt skydd på nypolerad strålkastare",
+        caption: "UV-keramiskt skydd ersätter fabrikens hard-coat.",
+      },
+      {
+        src: "/images/step-map/ready-to-drive.webp",
+        alt: "Klar strålkastare efter polering i Stockholm",
+        caption: "Klart resultat hos dig — samma finish varje jobb.",
       },
     ],
     compareSlider: true,
     related: [
-      { slug: "stralkastarrenovering", label: "Strålkastarrenovering" },
+      { slug: "priser", label: "Priser" },
       { slug: "ppf", label: "PPF-folie" },
       { slug: "polering-ppf", label: "Polering + PPF" },
-      { slug: "priser", label: "Priser" },
+      { slug: "byta-stralkastare-pris", label: "Byta eller polera" },
+      { slug: "stralkastarrenovering", label: "Strålkastarrenovering" },
       { slug: "gula-stralkastare", label: "Gula strålkastare" },
       { slug: "stralkastare-besiktning", label: "Strålkastare och besiktning" },
+      { slug: "om-oss", label: "Om oss" },
       { slug: "stralkastarpolering-stockholm", label: "Stockholm" },
-      { slug: "stralkastarpolering-huddinge", label: "Huddinge" },
-      { slug: "stralkastarpolering-solna", label: "Solna" },
+      { slug: "stralkastarpolering-haninge", label: "Haninge" },
       { slug: "faq", label: "FAQ" },
     ],
   },

@@ -24,6 +24,26 @@ export type ClusterRelated = {
   label: string;
 };
 
+/** Above-the-fold commercial strip (price, proof, CTAs). */
+export type ClusterOfferStrip = {
+  priceLine: string;
+  proofLine: string;
+  bullets: string[];
+  primaryCta: string;
+  primaryHref: string;
+  secondaryCta?: string;
+  secondaryHref?: string;
+  tertiaryCta?: string;
+  tertiaryHref?: string;
+};
+
+/** Intent routers so commercial vs DIY traffic lands on the right page. */
+export type ClusterIntentLink = {
+  href: string;
+  label: string;
+  description: string;
+};
+
 export type ClusterPriceTier = {
   title: string;
   description: string;
@@ -61,6 +81,10 @@ export type ClusterDoc = {
   images?: ClusterImage[];
   /** Same before/after CompareReveal as the homepage results section. */
   compareSlider?: boolean;
+  /** Show price/proof CTAs under the lead (before media). */
+  offerStrip?: ClusterOfferStrip;
+  /** Short routers for price / upsell / compare intents. */
+  intentLinks?: ClusterIntentLink[];
   priceTiers?: ClusterPriceTier[];
   related: ClusterRelated[];
 };
