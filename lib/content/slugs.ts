@@ -8,6 +8,7 @@ export const CLUSTER_SLUGS = [
   "gula-stralkastare",
   "stralkastare-besiktning",
   "byta-stralkastare-pris",
+  "polera-stralkastare-kit",
   ...LOCATION_SLUGS,
   "priser",
   "fore-bilder",

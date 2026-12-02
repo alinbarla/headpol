@@ -143,6 +143,8 @@ export const KEYWORDS: Record<Locale, string[]> = {
     "repiga strålkastare",
     "strålkastare besiktning",
     "rengöra strålkastare",
+    "strålkastarpolering kit",
+    "polera strålkastare kit",
     "bil strålkastare Stockholm",
     "strålkastarpolering Huddinge",
     "strålkastarpolering Solna",

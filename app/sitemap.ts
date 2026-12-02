@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { CLUSTER_SLUGS } from "@/lib/content/slugs";
+import { CLUSTER_SLUGS, getClusterPage } from "@/lib/content/pages";
 import { DATE_MODIFIED, localeUrl } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -29,7 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const cluster: MetadataRoute.Sitemap = CLUSTER_SLUGS.map((slug) => ({
     url: localeUrl("sv", slug),
-    lastModified,
+    lastModified: getClusterPage(slug)?.updatedAt ?? lastModified,
     changeFrequency: "monthly" as const,
     priority:
       slug.startsWith("stralkastarpolering") ||

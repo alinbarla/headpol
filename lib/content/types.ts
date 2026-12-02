@@ -87,4 +87,8 @@ export type ClusterDoc = {
   intentLinks?: ClusterIntentLink[];
   priceTiers?: ClusterPriceTier[];
   related: ClusterRelated[];
+  /** `YYYY-MM-DD` the page first went live. Falls back to the site-wide date. */
+  publishedAt?: string;
+  /** `YYYY-MM-DD` of the last real content change. Falls back to the site-wide date. */
+  updatedAt?: string;
 };

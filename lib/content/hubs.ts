@@ -107,8 +107,10 @@ export const HUB_PAGES: ClusterDoc[] = [
         heading: "Tandkräm, Autosol eller kit från Biltema och Jula?",
         paragraphs: [
           "Tandkräm och metallpolish som Autosol slipar bort den översta hinnan. Glaset blir klarare en stund, men oxidationen längre in sitter kvar och inget nytt UV-skydd läggs på. Gulnaden brukar komma tillbaka inom några veckor.",
-          "Kit från Biltema, Jula, Mekonomen eller Turtle Wax kostar ofta ett par hundralappar och fungerar bäst på lätt matta glas. Välj ett kit med UV-försegling och följ alla steg. Är glaset djupt gult eller repigt behövs slipning i flera korn och ett riktigt UV-skydd — då är 899 kr på plats oftast billigare räknat i tid och hållbarhet.",
+          "Kit från Biltema, Jula, Mekonomen eller Turtle Wax fungerar bäst på lätt matta glas, om de har flera slipkorn och en UV-försegling. Är glaset djupt gult eller repigt behövs grövre slipning och ett riktigt UV-skydd — då är 899 kr på plats oftast billigare räknat i tid och hållbarhet.",
         ],
+        href: "/polera-stralkastare-kit",
+        linkLabel: "Strålkastarpolering kit: vad som ska ingå och vanliga misstag",
       },
       {
         heading: "Rengöra strålkastare: utsida, insida och imma",
@@ -166,6 +168,8 @@ export const HUB_PAGES: ClusterDoc[] = [
         question: "Hur länge håller en hemmapolering?",
         answer:
           "Utan nytt UV-skydd ofta bara några veckor till några månader; med ett bra skydd längre. Vi lägger UV-keramiskt skydd och lämnar 12 månaders garanti.",
+        href: "/polera-stralkastare-kit",
+        linkLabel: "Polera strålkastare med kit: så håller det längre",
       },
       {
         question: "Vad kostar det att polera strålkastare?",
@@ -211,6 +215,7 @@ export const HUB_PAGES: ClusterDoc[] = [
       { slug: "stralkastarpolering-haninge", label: "Haninge" },
       { slug: "faq", label: "FAQ" },
     ],
+    updatedAt: "2026-12-02",
   },
   {
     slug: "stralkastarrenovering",
@@ -285,6 +290,8 @@ export const HUB_PAGES: ClusterDoc[] = [
         question: "Kan man renovera strålkastare själv?",
         answer:
           "Kit finns, men de flesta saknar ett UV-skydd som faktiskt ersätter fabrikslackeringen. Utan det gulnar plasten snabbt igen efter slipning.",
+        href: "/polera-stralkastare-kit",
+        linkLabel: "Strålkastarrenovering med kit eller proffs",
       },
       {
         question: "Kan man renovera strålkastare i Stockholm?",
@@ -628,6 +635,8 @@ export const HUB_PAGES: ClusterDoc[] = [
         question: "Kan man polera strålkastare själv?",
         answer:
           "Kit kan se bra ut i några veckor. De flesta saknar ett UV-skydd som faktiskt ersätter fabrikslackeringen. Vi slipar till P3000 och lägger skyddet som gör att vi kan lämna 12 månaders garanti.",
+        href: "/polera-stralkastare-kit",
+        linkLabel: "Strålkastarpolering kit eller proffs",
       },
       {
         question: "Vad är skillnaden mot strålkastare restaurering?",

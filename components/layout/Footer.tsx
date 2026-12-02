@@ -21,6 +21,7 @@ export async function Footer() {
     { href: "/gula-stralkastare", label: "Gula strålkastare" },
     { href: "/stralkastare-besiktning", label: "Strålkastare & besiktning" },
     { href: "/byta-stralkastare-pris", label: "Byta eller polera?" },
+    { href: "/polera-stralkastare-kit", label: "Strålkastarpolering kit" },
     { href: "/priser", label: tNav("services") },
     { href: "/fore-bilder", label: "Före & efter" },
     { href: "/faq", label: tNav("faq") },

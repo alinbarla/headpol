@@ -305,7 +305,9 @@
       },
       {
         "question": "Kan man renovera strålkastare själv?",
-        "answer": "Det går att köpa gör-det-själv-kit, men de flesta saknar UV-skydd. Slipningen tar bort strålkastarens ursprungliga fabriksskydd, och utan ett nytt skydd gulnar plasten igen inom några månader. Vi slipar stegvis upp till P3000 och förseglar med UV-keramiskt skydd, därför kan vi lämna 12 månaders garanti."
+        "answer": "Det går att köpa gör-det-själv-kit, men de flesta saknar UV-skydd. Slipningen tar bort strålkastarens ursprungliga fabriksskydd, och utan ett nytt skydd gulnar plasten igen inom några månader. Vi slipar stegvis upp till P3000 och förseglar med UV-keramiskt skydd, därför kan vi lämna 12 månaders garanti.",
+        "href": "/polera-stralkastare-kit",
+        "linkLabel": "Strålkastarpolering kit: vad som ska ingå"
       },
       {
         "question": "Hur bokar jag tid?",

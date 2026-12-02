@@ -352,6 +352,8 @@ function webPageNode({
   locale,
   mainEntity,
   video,
+  datePublished = PUBLISHED_DATE,
+  dateModified = DATE_MODIFIED,
 }: {
   url: string;
   name: string;
@@ -359,6 +361,8 @@ function webPageNode({
   locale: Locale;
   mainEntity?: { "@id": string };
   video?: { "@id": string };
+  datePublished?: string;
+  dateModified?: string;
 }) {
   return {
     "@type": "WebPage",
@@ -370,8 +374,8 @@ function webPageNode({
     isPartOf: { "@id": WEBSITE_ID },
     about: { "@id": BUSINESS_ID },
     primaryImageOfPage: shareImage(),
-    datePublished: PUBLISHED_DATE,
-    dateModified: DATE_MODIFIED,
+    datePublished,
+    dateModified,
     ...(mainEntity ? { mainEntity } : {}),
     ...(video ? { video, hasPart: video } : {}),
   };
@@ -477,6 +481,8 @@ export function buildClusterStructuredData(
       locale: "sv",
       mainEntity: mainEntityId ? { "@id": mainEntityId } : undefined,
       video: page.kind === "service-ppf" ? { "@id": PPF_VIDEO_ID } : undefined,
+      datePublished: page.publishedAt,
+      dateModified: page.updatedAt,
     }),
     breadcrumbList(url, crumbs),
   ];

@@ -1,4 +1,5 @@
 import type { ClusterDoc } from "@/lib/content/types";
+import { bookingUrl } from "@/lib/products";
 
 /**
  * Problem- and question-led guides. Each one owns a search intent the service
@@ -260,5 +261,188 @@ export const GUIDE_PAGES: ClusterDoc[] = [
       { slug: "ppf", label: "PPF-folie" },
       { slug: "faq", label: "FAQ" },
     ],
+  },
+  {
+    // Owns the kit intent ("strålkastarpolering kit", "polera strålkastare
+    // kit", "strålkastarrenoveringskit"). The hub /stralkastarpolering keeps
+    // general DIY vs hiring and hands kit questions here.
+    slug: "polera-stralkastare-kit",
+    kind: "other",
+    title: "Strålkastarpolering kit – fungerar det? Kit eller proffs",
+    description:
+      "Strålkastarpolering kit från Jula eller Biltema: vad ett bra kit ska innehålla, vanliga misstag och när 899 kr/par med UV-skydd och 12 mån garanti lönar sig.",
+    h1: "Strålkastarpolering kit – fungerar det?",
+    lead: "Ett strålkastarpolering kit fungerar på lätt matta glas om det har flera slipsteg och ett riktigt UV-skydd, och om du följer varje steg. På djupt gula glas, eller glas som gulnat igen efter en tidigare polering, räcker kitet sällan. Här är vad ett bra kit ska innehålla, var det brukar gå fel och vad det kostar jämfört med att låta oss göra jobbet för 899 kr/par.",
+    offerStrip: {
+      priceLine: "Hellre färdigt? 899 kr/par på din adress",
+      proofLine: "Slipning P400–P3000 · UV-keramiskt skydd · 12 mån garanti",
+      bullets: [
+        "Båda strålkastarna ingår",
+        "Betala efter jobbet",
+        "Går glaset inte att rädda tar vi inte betalt",
+      ],
+      primaryCta: "Boka tid",
+      primaryHref: bookingUrl("polering"),
+      secondaryCta: "Se priser",
+      secondaryHref: "/priser",
+      tertiaryCta: "Ring 076-344 11 68",
+      tertiaryHref: "tel:+46763441168",
+    },
+    sections: [
+      {
+        heading: "Vad som avgör om kitet fungerar",
+        paragraphs: [
+          "Gulnaden sitter i plasten, inte på den. Strålkastarglas är polykarbonat med ett tunt UV-skydd från fabrik. När skyddet är borta oxiderar plasten en bit in. Ett kit fungerar när det slipar bort hela det oxiderade skiktet och sedan lägger ett nytt skydd. Ett kit som bara putsar ytan ger klarare glas i några veckor.",
+          "Två saker avgör därför resultatet: hur grovt kitet börjar slipa och vilket skydd det avslutas med. Märket på kartongen spelar mindre roll.",
+        ],
+      },
+      {
+        heading: "Räcker ett kit för dina strålkastare?",
+        paragraphs: [
+          "Titta på glaset i dagsljus och känn med fingret innan du köper något.",
+        ],
+        bullets: [
+          "Lätt matt eller svagt gul yta, slät att ta på: ett kit med flera slipkorn och UV-försegling kan räcka",
+          "Tydligt gul, sträv yta, eller glas som gulnat igen efter en tidigare polering: oxidationen sitter djupt och kräver grövre slipning än de flesta kit har",
+          "Imma eller vatten på insidan, eller en spricka genom glaset: inget kit hjälper, och inte polering heller",
+        ],
+        href: "/gula-stralkastare",
+        linkLabel: "Gula strålkastare: orsak och åtgärd",
+      },
+      {
+        heading: "Fyra typer av kit – och vad de klarar",
+        paragraphs: [
+          "I svenska butiker kostar de från ett par hundralappar upp till omkring 800 kr för kit med klarlack (december 2026). Skillnaden ligger i vad som ingår.",
+        ],
+        bullets: [
+          "Polish utan slippapper: tar bort en tunn hinna och ger glans en kort tid. Inget nytt UV-skydd, så gulnaden kommer tillbaka på några veckor",
+          "Handkit med slippapper och UV-försegling: det vanligaste. Fungerar på lätt matta glas om förseglingen är gjord för polykarbonat och läggs på rätt",
+          "Kit för borrmaskin: sliprondeller som går fortare, men som värmer plasten och kan slipa ojämnt eller ta i lister och lack om du inte maskerar noga",
+          "Kit med klarlack: slipning och en klarlack som sprayas på. Ofta mer hållbart än en försegling som stryks på, men svårare att få jämnt och kräver dammfri miljö, rätt temperatur och tid att härda",
+        ],
+      },
+      {
+        heading: "Det här ska ett bra kit innehålla",
+        paragraphs: [
+          "Läs vad som ingår innan du köper. Vissa kit har bara ett enda slippapper, till exempel P2000. Det kan räcka på lätt matta glas, men inte på glas som är tydligt gula.",
+        ],
+        bullets: [
+          "Flera slipkorn, och ett grovt startkorn om glaset är gult. Själva börjar vi på P400 på kraftigt oxiderade glas och går stegvis upp till P3000",
+          "Plastpolish som tar bort slipspåren",
+          "UV-försegling eller klarlack gjord för polykarbonat, inte vanligt bilvax",
+          "Maskeringstejp, handskar och rengöring som avfettar glaset före förseglingen",
+        ],
+      },
+      {
+        heading: "Polera strålkastare med kit: så får du resultatet att hålla",
+        paragraphs: [
+          "Ordningen är viktigare än produkten. De här momenten är där kit oftast går fel.",
+        ],
+        bullets: [
+          "Börja med en strålkastare och titta på resultatet i dagsljus innan du gör den andra",
+          "Slipa vått tills hela ytan är jämnt matt i varje korn. Glansiga fläckar betyder att oxidationen sitter kvar",
+          "Gå inte vidare till nästa korn förrän spåren från det förra är borta",
+          "Lägg förseglingen på ren, torr och sval plast, aldrig i direkt sol",
+          "Låt skyddet härda så länge kitets anvisning säger och vänta med biltvätten",
+        ],
+        href: "/stralkastarpolering",
+        linkLabel: "Polera strålkastare: hela guiden steg för steg",
+      },
+      {
+        heading: "Vanliga misstag med strålkastarkit",
+        paragraphs: [
+          "Några fel syns direkt, andra först efter några veckor eller efter första tvätten.",
+        ],
+        bullets: [
+          "För fint startkorn: ytan blir klarare men den gula tonen sitter kvar",
+          "Slipspår som syns i ljuset: ett korn hoppades över eller fick för kort tid",
+          "Ränder eller fläckar i förseglingen: den lades på varm plast eller i blåst",
+          "Repor i lack och lister runt glaset: för dålig maskering, särskilt med borrmaskin",
+          "Inget eller fel skydd på slutet: glaset gulnar igen, eftersom fabriksskyddet nu är bortslipat",
+        ],
+      },
+      {
+        heading: "När ett kit inte räcker",
+        paragraphs: [
+          "Inget kit hjälper mot imma eller vatten på insidan, eller mot en spricka genom glaset. Då behöver enheten åtgärdas på verkstad eller bytas.",
+          "Kitet är också ett osäkert val när glaset är djupt gult, har gulnat igen efter en tidigare polering eller har många repor. Då krävs grövre slipning och fler steg än de flesta kit har.",
+        ],
+        href: "/byta-stralkastare-pris",
+        linkLabel: "Byta eller polera – när byte behövs",
+      },
+      {
+        heading: "Kit eller proffs: vad det kostar på riktigt",
+        paragraphs: [
+          "Kitets pris är bara en del av kostnaden. Räkna också med tiden, extra slippapper om kitet inte räcker och ett nytt försök om resultatet inte håller.",
+        ],
+        bullets: [
+          "Kit: från ett par hundralappar upp till omkring 800 kr, och 1–2 timmar för ett par. Du står själv för resultatet, och hållbarheten beror på skyddet du lägger på",
+          "Hos oss: 899 kr/par inklusive moms på din adress, cirka 1 timme, slipning P400–P3000, UV-keramiskt skydd och 12 månaders garanti",
+          "Du betalar efter jobbet, och går glaset inte att rädda tar vi inte betalt",
+        ],
+        href: "/priser",
+        linkLabel: "Alla priser och vad som ingår",
+      },
+      {
+        heading: "Har du redan provat ett kit?",
+        paragraphs: [
+          "Då går det oftast bra att polera om. Slipningen från P400 tar bort både oxidationen och resterna av den gamla förseglingen, och sedan lägger vi UV-keramiskt skydd. Priset är detsamma: 899 kr/par.",
+        ],
+        href: bookingUrl("polering"),
+        linkLabel: "Boka polering 899 kr/par",
+      },
+    ],
+    faqs: [
+      {
+        question: "Vilket strålkastarpolering kit är bäst?",
+        answer:
+          "Det kit som har flera slipkorn och avslutas med en UV-försegling eller klarlack gjord för polykarbonat. Ett kit som bara innehåller polish ger klarare glas en kort tid men inget nytt skydd. Stegen betyder mer än märket.",
+      },
+      {
+        question: "Strålkastarpolering kit från Jula eller Biltema – vilket ska jag välja?",
+        answer:
+          "Jämför innehållet, inte butiken: hur många slipkorn som ingår, om det finns en UV-försegling eller klarlack och om kitet är för hand eller borrmaskin. Är glaset tydligt gult, välj ett kit med grovt startkorn eller låt oss göra jobbet.",
+      },
+      {
+        question: "Hur länge håller resultatet från ett kit?",
+        answer:
+          "Det beror nästan helt på skyddet. Utan UV-försegling brukar gulnaden komma tillbaka inom några veckor till några månader. Med ett riktigt skydd håller det längre. På vår polering lämnar vi 12 månaders garanti.",
+      },
+      {
+        question: "Behöver jag borrmaskin för ett strålkastarkit?",
+        answer:
+          "Nej, de flesta kit görs för hand. Kit för borrmaskin går fortare men värmer plasten och kräver noggrann maskering. För hand tar det längre tid men är lättare att styra.",
+      },
+      {
+        question: "Räcker ett kit inför besiktningen?",
+        answer:
+          "På lätt matta glas kan det räcka. Har glasen redan gett anmärkning sitter oxidationen ofta djupt, och ett kit med fint startkorn tar inte alltid bort allt. Gäller anmärkningen matta eller gula glas räcker polering i de flesta fall, men vi kan inte lova utfallet av hela besiktningen.",
+        href: "/stralkastare-besiktning",
+        linkLabel: "Strålkastare och besiktning",
+      },
+    ],
+    images: [
+      {
+        src: "/images/step-map/sanding.webp",
+        alt: "Våtslipning av gulnad strålkastare med grovt startkorn",
+        caption: "Ett grovt startkorn tar hela det oxiderade skiktet, inte bara ytan.",
+      },
+      {
+        src: "/images/step-map/ceramic.webp",
+        alt: "UV-keramiskt skydd läggs på nypolerad strålkastare",
+        caption: "Skyddet på slutet är det som avgör hur länge resultatet håller.",
+      },
+    ],
+    compareSlider: true,
+    related: [
+      { slug: "stralkastarpolering", label: "Polera strålkastare" },
+      { slug: "gula-stralkastare", label: "Gula strålkastare" },
+      { slug: "stralkastare-besiktning", label: "Strålkastare och besiktning" },
+      { slug: "byta-stralkastare-pris", label: "Byta eller polera" },
+      { slug: "priser", label: "Priser" },
+      { slug: "faq", label: "FAQ" },
+    ],
+    publishedAt: "2026-12-02",
+    updatedAt: "2026-12-02",
   },
 ];
