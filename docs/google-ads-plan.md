@@ -153,7 +153,11 @@ city searches, check the landing page match before adding more city keywords.
       campaigns, set start dates and budgets, change account settings and rework or pause
       the PMax, never going above 60 kr/day combined. "Confirm it's you" prompts, new
       Google terms and billing details stay with the owner.
-- [ ] 5.5 Verify the implementer's changes, update this plan and the JSON, push.
+- [x] 5.5 Verify the implementer's changes, update this plan and the JSON, push.
+      *Read back live on 2026-12-04 after the run: campaigns table (Search Enabled 60 kr/day,
+      PMax Paused), auto-apply (2 types on), 54 negatives, 42 keywords with the two "byta"
+      keywords paused, Calls from ads Primary/One, CSP with www.gstatic.com and the consent stub
+      ahead of the Ads config on the live pages. See §8 for the fixes made afterwards.*
 
 ## 6. After launch (weekly)
 Search terms → negatives · pause keywords with spend > 2× target CPA and 0 conversions ·
@@ -228,11 +232,29 @@ terms (not needed); the financial-services certification banner (not applicable 
 5. Dismissed recommendation cards can come back; dismiss again, never "Apply all".
 6. Bidding: switch per A2 #8 (above) once conversions are verified.
 7. Before any PMax re-enable: see §1.
-8. The agents' Chrome profile holds a fake `_gcl_aw` click ID ("test-audit-claude") that this run
-   did not set. It only affects that browser, whose own visits now look like ad clicks: clear
-   stralkastarpolering.se's cookies there before trusting any test made in it.
+8. ~~Fake `_gcl_aw` click ID ("test-audit-claude") in the agents' Chrome profile.~~ Cleared
+   2026-12-04, see §8.
 9. GTM-5R4PWQ2N still returns 404 (unpublished container). Harmless; remove the tag or publish
    the container.
 10. Out of scope for this run and left to the owner: booking buttons to "/#booking" (A2 #19) and
     the "ord. 1 499 kr" reference price on the site. An "ord." price must be one that was really
     charged; check Konsumentverket's guidance on price reductions before keeping it.
+
+## 8. Fixes after launch (2026-12-04)
+The owner reported three issues after the launch. All three were handled the same day.
+
+| Issue | Cause | Fix | Verified |
+|---|---|---|---|
+| "Boka tid" stays grey with no explanation | The button is disabled until every field passes validation. A 4-digit postcode ("1420") or an address shorter than 8 characters failed silently. Browser autofill never fires blur, so even the postcode error stayed hidden | Commit 5545f4b: once a slot is chosen, a list under the button names what is missing or wrong (empty fields, email, phone, address, postcode, out of area, withdrawal-consent box). Validation rules unchanged | Live: day 6, 12:00 and postcode "1420" show three hints under the disabled button. Nothing was submitted |
+| "Missing enough relevant keywords" (Search: Eligible (Limited)) | 21 of 42 keywords had Low search volume. The common wordings "billyktor", "lyktor" and "polering av" were missing | 11 phrase keywords added to Polering (Keyword Planner volumes in the JSON note). 42 → 53 keywords: 9 pending review, 2 Low search volume. Checked against all 54 negatives: none blocked | Keywords page after saving. Google may keep the hint: it also pushes broad match and AI Max, which stay off by design (A2 #16) |
+| "Bokning (webb)" Misconfigured | Tooltip: "Conversion has not received tag pings in the last 7 days", last ping Aug 29, 2026 18:39. The site only sends this conversion on /bokningsbekraftelse after a booking, and until this morning the site's tag pointed at another account | No change needed. The status turns to recording within a few hours of the next real booking | Tooltip read live. Agents never place test bookings. An owner's own booking would also turn it green without counting as an ad conversion (no ad click) |
+
+**Fake ad-click data removed.** At 10:43 an earlier agent opened
+`/stralkastare-besiktning?gclid=test-audit-claude`, which left that click ID in the Chrome
+profile in the `_gcl_aw` cookie, `_gcl_ls`, the site's `booking_attribution_v2` and the
+call-tracking cache. A booking from that browser would have been attributed to Google Ads.
+All four were removed; only the `_gcl_au` cookie and the consent keys remain.
+
+**Chrome profile names swap.** Around 13:38 both Claude in Chrome browsers reconnected and their
+labels flipped. The right profile is **deviceId `1031a318-3064-48da-a1e0-de6eae5014a6`**
+(labelled "Browser 2" since then). Pick the browser by deviceId, never by label.

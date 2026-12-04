@@ -70,8 +70,13 @@
         "[strålkastarpolering]", "\"strålkastarpolering\"", "\"polera strålkastare\"",
         "\"polering strålkastare\"", "\"strålkastarpolering stockholm\"",
         "\"renovera strålkastare\"", "\"strålkastarrenovering\"",
-        "\"strålkastar polering\"", "\"strålkastar renovering\"", "\"renovering av strålkastare\""
+        "\"strålkastar polering\"", "\"strålkastar renovering\"", "\"renovering av strålkastare\"",
+        "\"polera billyktor\"", "\"polera lyktor bil\"", "\"polera lyktor\"",
+        "\"polering av strålkastare\"", "\"polera framlyktor\"", "\"polering billyktor\"",
+        "\"billyktor polering\"", "\"polera bilstrålkastare\"", "\"polera strålkastarglas\"",
+        "\"strålkastarglas polering\"", "\"renovering strålkastare\""
       ],
+      "keywordsAddedNote": "2026-12-04, after launch: the last 11 phrase keywords were added for 'Missing enough relevant keywords'. Keyword Planner (Sweden, all languages): 'polering av strålkastare' 1K–10K, 'polera billyktor' and 'polera lyktor bil' 100–1K, the rest 10–100. 'billyktor polering' and 'strålkastarglas polering' showed Low search volume at once. Left out on purpose: 'rengöra strålkastare' and 'uv skydd strålkastare' (100–1K each, mostly DIY and product searches).",
       "headlines": [
         "Strålkastarpolering Stockholm",
         "Polera strålkastare 899 kr",
