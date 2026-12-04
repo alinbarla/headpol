@@ -4,6 +4,13 @@ import { CONTACT_PHONE_DISPLAY } from "@/lib/booking";
 export const GOOGLE_ADS_ID = "AW-18407352152";
 
 /**
+ * GA4 property "Stralkastarpolering" (551725693), web stream measurement ID.
+ * Until 2026-11-20 it only came through GTM-5R4PWQ2N, which now 404s, so it
+ * is configured here on the same gtag.js as the Ads tag. Consent Mode applies.
+ */
+export const GA4_MEASUREMENT_ID = "G-5FC03QW2M4";
+
+/**
  * Conversion labels in that account (Goals → Conversions):
  * - booking: "Bokning (webb)", primary, value from the booking.
  * - websiteCall: "Samtal från webbplats", Google forwarding number swap.
@@ -34,6 +41,7 @@ export function GoogleAdsCallTracking() {
         dangerouslySetInnerHTML={{
           __html: `gtag('js', new Date());
 gtag('config', '${GOOGLE_ADS_ID}', { 'allow_enhanced_conversions': true });
+gtag('config', '${GA4_MEASUREMENT_ID}');
 gtag('config', '${googleAdsSendTo("websiteCall")}', {
   'phone_conversion_number': '${CONTACT_PHONE_DISPLAY}'
 });`,

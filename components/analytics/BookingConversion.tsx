@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { googleAdsSendTo } from "@/components/analytics/GoogleAdsCallTracking";
+import {
+  GA4_MEASUREMENT_ID,
+  googleAdsSendTo,
+} from "@/components/analytics/GoogleAdsCallTracking";
 
 const SENT_KEY_PREFIX = "ads-booking-conversion:";
 
@@ -52,6 +55,13 @@ export function BookingConversion({
 
     gtag("event", "conversion", {
       send_to: googleAdsSendTo("booking"),
+      value: Math.round(amountOre) / 100,
+      currency: "SEK",
+      transaction_id: bookingId,
+    });
+    // GA4 key event "purchase" for the same booking.
+    gtag("event", "purchase", {
+      send_to: GA4_MEASUREMENT_ID,
       value: Math.round(amountOre) / 100,
       currency: "SEK",
       transaction_id: bookingId,
