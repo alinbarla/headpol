@@ -241,12 +241,13 @@ export function BookingPicker({
     !isCompletePostalCode(postalCode);
   const showOutOfArea = isCompletePostalCode(postalCode) && !postalInArea;
 
+  const nameOk = name.trim().length >= 2;
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const phoneOk = phone.replace(/\D/g, "").length >= 8;
+  const addressOk = address.trim().length >= 8;
+
   const detailsReady =
-    name.trim().length >= 2 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) &&
-    phone.replace(/\D/g, "").length >= 8 &&
-    address.trim().length >= 8 &&
-    postalInArea;
+    nameOk && emailOk && phoneOk && addressOk && postalInArea;
 
   const canSubmit = Boolean(
     selectedKey &&
@@ -259,6 +260,35 @@ export function BookingPicker({
       status !== "submitting" &&
       !slotsLoading
   );
+
+  // Once a slot is chosen, say why "Boka tid" is still disabled. A silent grey
+  // button reads as a broken form, e.g. when browser autofill puts a 4-digit
+  // postcode in the field (autofill never fires blur, so the field's own
+  // error stays hidden).
+  const blockingHints: string[] = [];
+  if (selectedKey && selectedTime && !canSubmit && status !== "submitting") {
+    const emptyFields = [
+      !name.trim() || !nameOk ? t("name") : null,
+      !email.trim() ? t("email") : null,
+      !phone.trim() ? t("phone") : null,
+      !address.trim() ? t("address") : null,
+      !postalCode.trim() ? t("postalCode") : null,
+    ].filter((field): field is string => field !== null);
+    if (emptyFields.length > 0) {
+      blockingHints.push(t("fillIn", { fields: emptyFields.join(", ") }));
+    }
+    if (email.trim() && !emailOk) blockingHints.push(t("checkEmail"));
+    if (phone.trim() && !phoneOk) blockingHints.push(t("checkPhone"));
+    if (address.trim() && !addressOk) blockingHints.push(t("checkAddress"));
+    if (postalCode.trim() && !isCompletePostalCode(postalCode)) {
+      blockingHints.push(t("invalidPostalCode"));
+    } else if (showOutOfArea) {
+      blockingHints.push(t("outOfArea"));
+    }
+    if (!isSmootherly && !withdrawalConsent) {
+      blockingHints.push(t("acceptTerms"));
+    }
+  }
 
   async function handleBooking() {
     if (!selectedKey || !selectedTime || !detailsReady) return;
@@ -702,6 +732,9 @@ export function BookingPicker({
               <Button
                 className="mt-6 w-full"
                 disabled={!canSubmit}
+                aria-describedby={
+                  blockingHints.length > 0 ? "booking-blocking-hints" : undefined
+                }
                 onClick={() => void handleBooking()}
               >
                 {status === "submitting"
@@ -710,6 +743,18 @@ export function BookingPicker({
                     ? t("smootherlySubmit")
                     : t("confirmBooking")}
               </Button>
+              {blockingHints.length > 0 && (
+                <ul
+                  id="booking-blocking-hints"
+                  role="status"
+                  aria-live="polite"
+                  className="mt-3 space-y-1 text-sm font-medium text-pulse-hot"
+                >
+                  {blockingHints.map((hint) => (
+                    <li key={hint}>{hint}</li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             <div className="glass-panel rounded-3xl p-6 sm:p-8">
