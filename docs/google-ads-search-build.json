@@ -6,9 +6,11 @@
     "locations": "Stockholms län, Presence: people in or regularly in",
     "languages": "nothing to set: the 2026 wizard has no language setting (Google matches the searcher's language)",
     "goals": ["Purchases (Bokning (webb))", "Phone call leads"],
-    "bidding": "Maximize clicks, max CPC 20 kr",
-    "budgetPerDaySek": 100,
-    "startDate": "2027-01-04 (lock: nothing can spend before the owner picks the real start)",
+    "bidding": "Maximize clicks, max CPC 20 kr (A2 #7's 15 kr was rejected, see the plan §7). Switch to Maximize conversions at 15+ verified primary conversions in 30 days",
+    "budgetPerDaySek": 60,
+    "budgetNote": "Owner cap: the daily budgets of all enabled campaigns total at most 60 kr. The PMax 'Kristallklara Strålkastare' (50 kr/day) is paused, so Search holds all 60 kr",
+    "status": "Enabled 2026-12-04 (Eligible (Limited): 'Missing enough relevant keywords')",
+    "startDate": "2026-12-04 (moved from the 2027-01-04 lock at launch)",
     "adSchedule": "Mon-Sun 06:00-22:00",
     "aiMax": "off",
     "broadMatch": "off (phrase + exact only)"
@@ -16,9 +18,14 @@
   "negatives": [
     "gör det själv", "diy", "själv", "kit", "tandkräm", "biltema", "jula", "clas ohlson",
     "mekonomen", "köpa", "polermedel", "polish", "jobb", "lediga jobb", "utbildning", "kurs",
-    "begagnad", "glödlampa", "lampa", "led", "h7", "h4", "gratis", "youtube", "video"
+    "begagnad", "glödlampa", "lampa", "led", "h7", "h4", "gratis", "youtube", "video",
+    "bikarbonat", "bakpulver", "autosol", "rubbing", "slippapper", "våtslippapper", "sandpapper",
+    "meguiars", "sonax", "turtle", "poleringsmedel", "skruvdragare", "insidan",
+    "\"för hand\"", "\"utan maskin\"", "\"bäst i test\"", "\"hur man\"", "\"hur gör man\"",
+    "reservdel", "reservdelar", "spolarpump", "justera", "justering",
+    "tips", "myggmedel", "myggspray", "wd40", "wd-40", "blocket"
   ],
-  "negativesNote": "25 broad negatives at campaign level. 'xenon' was removed on 2026-12-04: every keyword contains a headlight word, so it only blocked buyers such as 'gula xenon strålkastare'. 'led', 'lampa', 'h7', 'h4' stay: next to our keywords they mean bulb or LED-upgrade searches.",
+  "negativesNote": "54 negatives at campaign level: 49 broad, 5 phrase (the ones in quotes). The first 25 are from the build; 23 were added from audit A2 §3.4 and 6 more (tips … blocket) by the implementing agent on 2026-12-04. None blocks a keyword (node check over all 42 keyword texts). 'xenon' was removed on 2026-12-04: every keyword contains a headlight word, so it only blocked buyers such as 'gula xenon strålkastare'. 'led', 'lampa', 'h7', 'h4' stay: next to our keywords they mean bulb or LED-upgrade searches.",
   "adGroups": [
     {
       "name": "Besiktning",
@@ -62,7 +69,8 @@
       "keywords": [
         "[strålkastarpolering]", "\"strålkastarpolering\"", "\"polera strålkastare\"",
         "\"polering strålkastare\"", "\"strålkastarpolering stockholm\"",
-        "\"renovera strålkastare\"", "\"strålkastarrenovering\""
+        "\"renovera strålkastare\"", "\"strålkastarrenovering\"",
+        "\"strålkastar polering\"", "\"strålkastar renovering\"", "\"renovering av strålkastare\""
       ],
       "headlines": [
         "Strålkastarpolering Stockholm",
@@ -111,14 +119,14 @@
         "Fast pris 899 kr per par",
         "Slipning, polering & UV-skydd",
         "Boka tid online",
-        "Hela Stockholms län",
-        "Glansen håller med UV-skydd"
+        "Grumliga strålkastare?",
+        "Gulnade strålkastare? 899 kr"
       ],
       "descriptions": [
         "Gula eller matta glas beror på slitet UV-skydd. Vi slipar, polerar och skyddar på nytt.",
         "899 kr per par inkl. moms och 12 månaders garanti. Vi kommer till uppfarten eller jobbet.",
         "Boka tid online på en minut. Mobil strålkastarpolering i hela Stockholms län.",
-        "Renovera i stället för att byta. Klara glas och bättre ljusbild på 45–60 minuter."
+        "Gula, matta eller grumliga strålkastare? Vi polerar dem på plats för 899 kr per par."
       ]
     },
     {
@@ -164,6 +172,8 @@
         "\"byta strålkastare pris\"", "\"ny strålkastare pris\"", "\"byta strålkastarglas\"",
         "\"byta strålkastare\""
       ],
+      "pausedKeywords": ["\"byta strålkastarglas\"", "\"byta strålkastare\""],
+      "pausedNote": "Paused 2026-12-04 (audit A2 #9): a bare 'byta …' search wants a new part, often model-specific DIY, and these were the costliest bids in Keyword Planner. The two price keywords stay enabled.",
       "headlines": [
         "Renovera istället för att byta",
         "Billigare än nya strålkastare",
@@ -214,8 +224,9 @@
         "strålkastarpolering tyresö": "https://stralkastarpolering.se/stralkastarpolering-tyreso",
         "polera strålkastare stockholm": "https://stralkastarpolering.se/stralkastarpolering-stockholm"
       },
+      "keywordInsertionNote": "Headline 1 uses {KeyWord:…}: Google inserts the matched keyword in title case, or the default text 'Strålkastarpolering nära dig' (28 characters) when it does not fit. The longest keyword here is 30 characters ('strålkastarpolering södertälje', '…sollentuna'), so every keyword fits.",
       "headlines": [
-        "Strålkastarpolering nära dig",
+        "{KeyWord:Strålkastarpolering nära dig}",
         "Vi kommer till din adress",
         "Hela Stockholms län",
         "Strålkastarpolering 899 kr",
@@ -223,10 +234,10 @@
         "UV-skydd ingår",
         "Klart på 45–60 minuter",
         "Fast pris 899 kr per par",
-        "Gula glas blir klara igen",
+        "Strålkastarpolering Stockholm",
         "Billigare än nya strålkastare",
         "Slipning, polering & UV-skydd",
-        "Bättre ljusbild på vägen",
+        "Polera strålkastare Stockholm",
         "Boka tid online",
         "På uppfarten eller jobbet",
         "Solna, Nacka, Täby med flera"
@@ -250,6 +261,11 @@
       { "text": "Polering + PPF", "d1": "Polering och skyddsfilm", "d2": "2 599 kr per par", "url": "https://stralkastarpolering.se/polering-ppf" }
     ],
     "callouts": ["Vi kommer till dig", "12 månaders garanti", "UV-skydd ingår", "Fast pris", "Moms ingår", "Klart på 45–60 min"],
+    "structuredSnippets": [
+      { "language": "Swedish", "header": "Tjänster (Service catalog)", "values": ["Strålkastarpolering", "PPF-skyddsfilm", "Polering + PPF"] },
+      { "language": "Swedish", "header": "Grannskap (Neighborhoods)", "values": ["Stockholm", "Solna", "Nacka", "Täby", "Huddinge", "Södertälje", "Sollentuna", "Järfälla", "Lidingö", "Haninge"] }
+    ],
+    "structuredSnippetsNote": "Added 2026-12-04 (audit A2 #14). 10 values is the limit, so Tyresö is left out of Grannskap.",
     "call": "076-344 11 68 (Sweden)",
     "price": [
       { "header": "Polering", "price": 899, "desc": "Per par, UV-skydd ingår", "url": "https://stralkastarpolering.se/priser" },

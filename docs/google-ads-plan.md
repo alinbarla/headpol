@@ -31,8 +31,11 @@ paket 2,599 kr, 12 månaders garanti, mobil service i Stockholms län.
 ---
 
 ## 1. Stop the waste
-- [!] **Pause the PMax campaign "Kristallklara Strålkastare".** Blocked for Claude by the
-      permission check, so the owner does it: Campaigns → green dot → Pause.
+- [x] **PMax campaign "Kristallklara Strålkastare" paused** on 2026-12-04 at 14:11 by the
+      implementing agent (5.3, §7). Its budget stays at 50 kr/day but cannot spend while paused.
+      Before any re-enable: fix its assets ("799 kr" and "5 års garanti" contradict the site's
+      899 kr and 12 months), copy the Search negatives to account level, and keep the enabled
+      total at or under 60 kr/day.
 
 ## 2. Conversion tracking (Google Ads)
 - [x] 2.1 Existing **Purchase** action (ctId 7733540846) renamed **"Bokning (webb)"**, label
@@ -66,6 +69,7 @@ that file is the spec, this section tracks progress.
 
 Spend lock: start date **2027-01-04** and, after publishing, **Paused**. Nothing can spend
 before the owner sets the real start date and budget (5.3).
+*Lifted 2026-12-04 at launch (§7): start date 2026-12-04, budget 60 kr/day, Enabled.*
 
 - [x] 4.1 Campaign settings in the wizard: `Sök | Strålkastarpolering | Stockholm`, Google
       Search only (Search partners off, Display off), Stockholms län "Presence", goals
@@ -136,12 +140,14 @@ land on that ad group's page instead of the city page. If the search terms repor
 city searches, check the landing page match before adding more city keywords.
 
 ## 5. Audit and hand-over
-- [ ] 5.1 Spec audit: an independent agent in Chrome (read-only) checks the live campaign
-      against the JSON.
-- [ ] 5.2 Expert audit: a second agent, read-only and independent of 5.1, audits with the
+- [x] 5.1 Spec audit: an independent agent in Chrome (read-only) checks the live campaign
+      against the JSON. *Done: `docs/google-ads-audit-spec-2026-12-04.md` (A1).*
+- [x] 5.2 Expert audit: a second agent, read-only and independent of 5.1, audits with the
       google-ads-expert skill (Skillshop Search Professional 2026).
-- [ ] 5.3 A third agent, not involved in the build, checks each finding of 5.1 and 5.2 in the
-      live account, then implements the ones that hold.
+      *Done: `docs/google-ads-audit-expert-2026-12-04.md` (A2).*
+- [x] 5.3 A third agent, not involved in the build, checks each finding of 5.1 and 5.2 in the
+      live account, then implements the ones that hold. *Done 2026-12-04; every decision,
+      before/after value and read-back is in §7. Search went live the same day.*
 - [x] 5.4 Owner decision 2026-12-04: **full autonomy** for the implementing agent, with a
       spending ceiling of **60 kr/day in total** (Search + PMax combined). It may enable
       campaigns, set start dates and budgets, change account settings and rework or pause
@@ -153,3 +159,75 @@ city searches, check the landing page match before adding more city keywords.
 Search terms → negatives · pause keywords with spend > 2× target CPA and 0 conversions ·
 after 15–30 conversions switch to Maximize conversions → tCPA · import completed jobs
 from admin as offline conversions.
+
+## 7. Audit implementation (2026-12-04)
+Third agent (5.3), not involved in the build or the audits. Every finding was checked in the
+live account before acting. A1 = `docs/google-ads-audit-spec-2026-12-04.md`,
+A2 = `docs/google-ads-audit-expert-2026-12-04.md`. Chrome device `1031a318…` (listed as
+"Browser 3" today; a macOS device now carries the name "Browser 1"), own tab only. Account
+header read "186-123-3590 Stralkastarpolering.se", user teo@stralkastarpolering.se.
+
+Start state (campaigns table, 2026-12-04 ~14:00): Search 100 kr/day Paused · PMax 50 kr/day
+Enabled/Eligible · enabled total **50 kr/day**.
+
+| Finding (audit and number) | Decision | Before | After | How verified |
+|---|---|---|---|---|
+| Baseline | — | Change history newest entry 11:58:36 "1 negative broad match keyword removed" (xenon) | Nothing changed between the audits and this run | Change history read before the first change |
+| A2 #3, runbook 1: Search budget | implemented | 100 kr/day, Paused | **60 kr/day**, Paused | Campaigns table: "SEK60.00/day Paused"; "Total: Account SEK50.00/day" (PMax only, Search paused) |
+| A2 #7, runbook 1: max CPC 20 → 15 kr | **rejected** | Maximize clicks, cap 20 kr | Unchanged: cap 20 kr | Reason: A2 itself expects Search to spend under 60 kr/day, so the cap does not protect the budget; it is just the bid in every auction. A click is worth more than 20 kr (899 kr booking or 400 kr call value at even 3–5 % conversion = 18–45 kr per click). Keyword Planner's high top-of-page range is 8–11 kr and PMax paid 7.86 kr for "strålkastarpolering", so the cap rarely binds; when it does, it is a contested high-intent auction worth winning. The 2 costliest keywords ("byta …") are paused instead (below) |
+| A1 §2.1, A2 #1, runbook 2: PMax "Kristallklara Strålkastare" | implemented (paused, not removed) | Enabled/Eligible, 50 kr/day, Maximize conversions; ads claim "799 kr" and "5 års garanti" | **Paused** (budget left at 50 kr/day, unused while paused) | Campaigns → status dot → Pause; one attempt, not refused. Table: "SEK50.00/day Paused"; "Total: Account SEK0.00/day". Asset fixes (A2 §3.8) are a precondition for any re-enable, not done now: the paused ads cannot serve |
+| A1 §2.2/§2.3/§2.6, A2 #2, §3.7: auto-apply | implemented | On for 14 types since 8/25/2026; "Add new keywords" (35 broad DIY terms) "Automatically applying soon" | **Off for 12:** Improve your responsive search ads · Add new keywords · Bid more efficiently with Target impression share / Maximize clicks / Maximize conversions / Maximize conversion value / Maximize conversions using a target CPA / Maximize conversion value using a target ROAS · Set a target CPA · Set a target ROAS · Adjust your CPA targets · Adjust your ROAS targets. **On for 2:** Use optimized ad rotation (the campaign already uses "Optimize"; nothing to change) · Upgrade your conversion tracking (its text: "Give credit for conversions across multiple ad interactions with data-driven attribution"; changes attribution only, never text, keywords, bids or budget) | Recommendations → Auto-apply settings → Manage. Ticks only save through the "Save changes to your auto-apply settings?" dialog that appears when you leave the page (JS clicks and tab switches discard them). After reload: "2 of 6 selected", "0 of 14 selected"; History: 2 "On", 12 "Off", total auto-applies "—" on every type (nothing was ever applied). Keywords still "1 - 10 of 39", no broad match |
+| A2 #4: CSP blocks website call tracking (site) | implemented | `script-src` had no `www.gstatic.com`: `wcm/loader.js` was blocked and `_googWcmImpl` stayed the queue placeholder | `https://www.gstatic.com` added to `googleTag.script` in `next.config.ts`. Commit 0a2544d, live 14:11:52 | Before the push: tsc, eslint, `next build`. After: curl polled the live CSP once a minute until it changed. Chrome on /stralkastarpolering: loader.js and call-tracking_9.js load (200), `_googWcmImpl` is the real function, the wcm request returns 200, and there is no CSP "Refused" message on two loads (console capture proven with a test warning). `#google-wcc-debug` → Force: "Updated 3 element(s)", all 3 tel: links, in my tab only, for 9 s. A real forwarding number only appears after a real ad click. Not tested; no calls placed |
+| A2 #18: consent order (site) | implemented | dataLayer: default (all denied) → js → config ×2 → update (granted, after window load). gtag passed `dma_cps=-` and `npa=1` to call tracking, even for visitors who had accepted | The inline head stub applies the stored `cookie-preferences` choice right after the default and before the Google Ads config (`lib/analytics/consent.ts`). The later update in `DeferredGoogleTagManager` stays as a fallback. Commit e2dcbe6, live 14:27:06 | tsc, eslint, `next build`, plus a node run of the stub for granted, denied, broken and missing prefs. Live dataLayer now: default → update → js → config ×2. Config pings: `gcd=13r3r3r2r5l1`, `npa=0`. A local test page (fake AW id, `_googWcmImpl` intercepted) shows gtag passing `dmaCps:"a", npa:"0"` with the new order and `"-"`/`"1"` with the old one. Live: call-tracking_9.js caches its wcm URL in localStorage for 3 h (key "label,number"), so my browser first replayed its pre-fix URL. After I removed that cached entry, the request read `dma=1&dma_cps=a&npa=0`, then a 302 to www.google.se/pagead/attribution/wcm (200), with no CSP error. Visitors with a cached pre-fix URL switch within 3 h |
+| A2 #18: `url_passthrough` | **rejected** | Not set | Not set | Next.js `Link` navigates with its href prop, so gtag's decoration of DOM links never reaches the next page. The booking confirmation opens through `window.location.assign(data.confirmationUrl)` from the booking API. Either way the click ID would not reach the conversion page, so the setting adds nothing here |
+| A2 #15, A1 "Overview recommendation cards", A2 §3.7: recommendation cards | implemented | Cards: "Add new keywords" (35, all Broad into Polering), "Use Display Expansion", "Opt in to Google Search Partner Network", "Unpause a campaign". I read all 35: mostly DIY ("…med tandkräm", "…biltema", "…autosol", "…slippapper", "…kit", "…för hand", "…utan maskin", "…insidan", "poleringsmedel …") plus generic synonyms ("polera framlyktor", "polera bilstrålkastare") | The first three **dismissed** (reason "I don't think this will improve my performance"); nothing applied. "Unpause a campaign" stays; the launch step answers it | After reload only "Unpause a campaign" shows under All; the Dismissed filter lists the three. Keyword auto-apply is off (row above), so the 35 cannot come back on their own. Their DIY words go into the negatives (step 4) |
+| A2 #9, §3.3: "byta" keywords | implemented (paused, not removed) | "byta strålkastare" and "byta strålkastarglas" (phrase, Byta vs renovera) Enabled | **Paused**. "byta strålkastare pris" and "ny strålkastare pris" stay enabled | Toast "2 keywords paused". Keywords filtered on "byta": both rows "Paused", "byta strålkastare pris" Enabled. Reason accepted on intent: a bare "byta …" search wants a new part, often model-specific DIY; the price variants are where "renovera instead" can win |
+| A2 #11, §3.3: 3 optional phrase keywords | implemented | — | Polering: "strålkastar polering", "strålkastar renovering", "renovering av strålkastare" (phrase) | Keywords table "1 - 10 of 42" (39 + 3); the 3 rows read Phrase match, Polering, "Under review". No broad match keyword in the account's table. The 35 suggested broad keywords were not added |
+| A2 #10, §3.4: negatives | implemented, extended | 25 campaign negatives, all broad | **54.** The 23 from A2 (18 broad; 5 phrase: "för hand", "utan maskin", "bäst i test", "hur man", "hur gör man") plus 6 of mine, taken from the 35 suggestions and common Swedish DIY tricks: tips, myggmedel, myggspray, wd40, wd-40, blocket | Negative keywords tab "1 - 10 of 54"; a script over all 6 pages: missing 0, extra 0, every row Level "Campaign", no "xenon". A node check of all 54 against the 40 keyword texts (paused and new ones included): 0 self-blocks, 0 duplicates |
+| A1 §1 "Buyer intent" row, §2 item 7: drop "led", "köpa", "mekonomen" | **rejected** (kept) | In the list | Unchanged | "led": mostly LED-bulb and extra-light shoppers; LED-headlight polishing searches are rare enough to give up. "köpa": people buying a part, the opposite of the service. "mekonomen": store, parts and kit searches; the PMax paid 105.31 kr for "mekonomen stockholm globen" with 0 conversions. The redundant pairs ("själv"/"gör det själv", "jobb"/"lediga jobb") are harmless and stay |
+| A2 #12, §3.5: Problem ad | implemented | Ad strength **Average**. Headlines "Hela Stockholms län" and "Glansen håller med UV-skydd"; description "Renovera i stället för att byta. Klara glas och bättre ljusbild på 45–60 minuter." | Headlines **"Grumliga strålkastare?"** (22) and **"Gulnade strålkastare? 899 kr"** (28); description **"Gula, matta eller grumliga strålkastare? Vi polerar dem på plats för 899 kr per par."** (84). No pins | Asset details (same ad ID 833700636676 after the edit): 15 headlines and 4 descriptions, equal to the JSON with these three swaps; the old texts are gone. Ads table: Problem **Good** |
+| A2 #13, §3.5: Område ad | implemented | Ad strength **Poor**. Headlines "Strålkastarpolering nära dig", "Gula glas blir klara igen", "Bättre ljusbild på vägen" | **"{KeyWord:Strålkastarpolering nära dig}"** (default text 28; the longest keyword it can insert is 30: "strålkastarpolering södertälje"/"…sollentuna"), **"Strålkastarpolering Stockholm"** (29), **"Polera strålkastare Stockholm"** (29). No pins | Asset details (ad ID 833650225161): 15 headlines and 4 descriptions, the three swaps in place, the other 12 headlines and the descriptions as in the JSON. Ads table: Område **Excellent**; path /stockholm unchanged. All 6 ads now: Pris, Byta vs renovera, Område Excellent; Polering, Besiktning, Problem Good |
+| A2 #14, §3.6: structured snippets | implemented | None in the campaign | Two campaign-level snippets, header language Swedish. **Tjänster** (Google's Swedish label for "Service catalog"): Strålkastarpolering, PPF-skyddsfilm, Polering + PPF. **Grannskap** (Google's label for "Neighborhoods"): Stockholm, Solna, Nacka, Täby, Huddinge, Södertälje, Sollentuna, Järfälla, Lidingö, Haninge. Tyresö left out: 10 values is the limit | Assets → filter Structured snippet: both rows read back with all values, Level "Campaign", "Sök \| Strålkastarpolering \| Stockholm", "Pending · Under review", saved 14:51 and 14:52. The campaign's asset table now holds 25 rows |
+| A2 #6: "Calls from ads" (ctId 7733018802) | implemented | Value 1 ("No currency set"), count **Every**, call length 60 s, Primary in Phone call leads | Value **SEK 400** (same value for each call, currency set to SEK), count **One**. Call length 60 s, Primary and data-driven attribution unchanged | Details page after a reload: "Value SEK400", "Count One conversion", "Call length 60 seconds". All conversions table: "Calls from ads · Call from Ads · Primary · One · 30 days". Each ad click now counts as at most one call lead, valued like a website call |
+| A1 open items: the other conversion actions | checked, no change | — | — | **Klick på telefonnummer** (ctId 7929349430): details page Source "Phone number clicks" (the table only shows its category, "Call from Ads"); data source the Google tag AW-18407352152; Secondary, SEK1, One, 30 days. That is the right type for the site's tel: click event, and as a secondary action it never counts in Conversions. **Samtal från webbplats** (7929349427): "Calls from website", number 076-344 11 68, call length 60 s, SEK400, One, Primary. **Bokning (webb)** (7733540846): "Use different values. If there's no value, use SEK1", Every, 30 days, enhanced conversions through the Google tag, still "Misconfigured": no booking since the 2026-12-04 redeploy, as expected. The Phone call leads goal keeps "Business profile - Tracked call" as primary: real calls, and under Maximize clicks reporting only |
+| A2 #16: AI features | kept, as A2 advises | AI Max off, text customization and final URL expansion off, automatically created assets off, broad match off | Unchanged | Campaign settings panel, read before launch: AI Max toggle off, "Text customization and Final URL expansion turned off", "Off: Use only assets I provide directly for my ads", "Off: Use keyword match types" |
+| A1 "Drafts in progress: 1" | checked, nothing to do | — | — | The campaigns table now reads "Drafts in progress: 0" |
+| A2 #17, runbook 8: launch | implemented, starting **2026-12-04** instead of A2's 12-05 | Start date 2027-01-04, **Paused** | Start date **2026-12-04**, status **Enabled** | Start date saved while the campaign was still paused; the settings panel read "Start date: December 4, 2026 · End date: Not set". Bidding read "Maximize clicks", max CPC limit ticked at SEK 20.00 (closed with Cancel). Enabled through Campaigns → status dot → Enable, one attempt, not refused; the "Resume campaigns" banner, which would also resume PMax, was left alone. Campaigns table right after: Search "SEK60.00/day · Eligible (Limited) · Missing enough relevant keywords", PMax "SEK50.00/day · Paused", **"Total: Account SEK60.00/day"**. Change history: "Start time changed from Jan 4, 2027, 12:00:00 AM CET to Dec 4, 2026, 2:59:29 PM CET" and "Status changed from paused to active" at 3:02:08 PM. Why today: every earlier step was read back by 14:57, and the ad schedule runs to 22:00, so waiting a day only loses hours of December demand |
+| Statuses after launch | read back | Everything read "Not eligible: Campaign is paused, Campaign is pending" | **Ads:** all 6 Eligible (Pris, Byta vs renovera, Område Excellent; Polering, Besiktning, Problem Good). **Keywords:** 19 Eligible (the 3 new Polering keywords among them), 21 "Low search volume" (all 11 Område), 2 Paused. **Assets:** both snippets, 6 sitelinks, 6 callouts, call, logo and 7 images Eligible; business name and price asset still "Pending · Under review" | Ads table; keyword pages "1 - 10" to "41 - 42 of 42"; asset pages "1 - 10" to "21 - 25 of 25"; read 15:03–15:10. Change history: 47 entries, all by teo@stralkastarpolering.se except one from before this run ("Google Ads System · Internal tool · Standard goals changed", Kristallklara Strålkastare, 10:38). Nothing was auto-applied |
+| A2 #5: Bokning (webb) "Misconfigured" | no change (as A2 advises) | — | — | Expected until the first real booking after the redeploy. No test booking placed (owner rule) |
+| A2 #8: bidding later | no change now | — | — | Kept as the rule for later: Maximize conversions without a target at 15+ primary conversions in 30 days (at least 1 booking and 1 call), fallback check 2027-02-01 at 5+; tCPA only at 30+. Bid-strategy auto-apply is off, so nobody but a person can make this switch |
+| A2 #19: booking buttons link to "/#booking" | out of scope here | — | — | A landing-page and booking change, not CSP or consent. Listed for the owner |
+| A2 #20: account housekeeping | owner items | Data protection contacts "None"; lead form terms not accepted; no account-level negatives | Unchanged | Data protection contacts need personal data and lead form terms are a new agreement: both stay with the owner (lead forms are not used, so the terms are not needed). Account-level negatives only matter if PMax returns |
+
+**End state (2026-12-04, 15:10).** Search "Sök | Strålkastarpolering | Stockholm" Enabled at 60 kr/day
+(Maximize clicks, 20 kr cap, start 2026-12-04, Mon–Sun 06–22, Stockholms län Presence, Google
+Search only); PMax "Kristallklara Strålkastare" Paused (50 kr/day, unused). Enabled total
+**60 kr/day**. Auto-apply: 2 types on, 12 off. 42 keywords (2 paused), 54 negatives, 6 RSAs, 25 campaign
+assets. Site: commits 0a2544d (CSP) and e2dcbe6 (consent order) live.
+The 60 kr cap holds on daily budgets. Google may spend up to twice the daily budget on a single
+day, but it never charges more than 30.4 × 60 kr in a calendar month.
+
+**Owner items (not done by the agent):** data protection contacts (personal data); lead form
+terms (not needed); the financial-services certification banner (not applicable to this business).
+
+**Follow-ups:**
+1. After the first real booking: Goals → Conversions → Bokning (webb) should read "Recording", with
+   the value equal to the booking amount.
+2. Call tracking: a real forwarding number only shows after a real ad click; check the first
+   week's "Samtal från webbplats" and "Calls from ads" counts. Never place a test call.
+3. The structured snippet header "Grannskap" lists municipalities; if Google flags a header
+   mismatch, drop that snippet. The business name and price asset were still under review.
+4. Weekly (§6): search terms → negatives. The 21 "Low search volume" keywords (all of Område)
+   may stay idle; the active phrase keywords cover those searches.
+5. Dismissed recommendation cards can come back; dismiss again, never "Apply all".
+6. Bidding: switch per A2 #8 (above) once conversions are verified.
+7. Before any PMax re-enable: see §1.
+8. The agents' Chrome profile holds a fake `_gcl_aw` click ID ("test-audit-claude") that this run
+   did not set. It only affects that browser, whose own visits now look like ad clicks: clear
+   stralkastarpolering.se's cookies there before trusting any test made in it.
+9. GTM-5R4PWQ2N still returns 404 (unpublished container). Harmless; remove the tag or publish
+   the container.
+10. Out of scope for this run and left to the owner: booking buttons to "/#booking" (A2 #19) and
+    the "ord. 1 499 kr" reference price on the site. Under Swedish price-information rules a
+    shown reduction is measured from the lowest price actually charged in the previous 30 days,
+    so check that 1 499 kr qualifies before keeping it.
