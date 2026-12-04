@@ -282,4 +282,4 @@ conversion. CSP already allowed `*.google-analytics.com`. Live check: dataLayer 
 call label; `region1.google-analytics.com/g/collect?tid=G-5FC03QW2M4` fires (gcs=G100 in a browser
 that has not accepted cookies, so it is a cookieless ping and not in Realtime); no console errors.
 GA4 → Google Ads link created to **186-123-3590** (googleAdsLinks/16481522139, personalization on).
-The old link to 297-757-5347 is left in place for the owner to decide.
+The old link to 297-757-5347 (googleAdsLinks/16118774890) was removed the same evening on the owner's go-ahead; 186-123-3590 is now the only linked Ads account.
