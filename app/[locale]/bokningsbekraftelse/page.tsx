@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { BookingConversion } from "@/components/analytics/BookingConversion";
 import { BookingConfirmationView } from "@/components/booking/BookingConfirmationView";
 import { getConfirmationByBooking } from "@/lib/bookingConfirmation";
 import { routing, type Locale } from "@/lib/i18n";
@@ -69,6 +70,16 @@ export default async function BookingConfirmationPage({
     : null;
 
   return (
-    <BookingConfirmationView locale={locale} confirmation={confirmation} />
+    <>
+      {confirmation ? (
+        <BookingConversion
+          bookingId={confirmation.id}
+          amountOre={confirmation.amountOre}
+          email={confirmation.email}
+          phone={confirmation.phone}
+        />
+      ) : null}
+      <BookingConfirmationView locale={locale} confirmation={confirmation} />
+    </>
   );
 }
