@@ -136,9 +136,18 @@ land on that ad group's page instead of the city page. If the search terms repor
 city searches, check the landing page match before adding more city keywords.
 
 ## 5. Audit and hand-over
-- [ ] 5.1 Independent audit agent in Chrome reviews the campaign against this plan.
-- [ ] 5.2 Fix what the audit finds.
-- [!] 5.3 Owner confirms the daily budget → enable.
+- [ ] 5.1 Spec audit: an independent agent in Chrome (read-only) checks the live campaign
+      against the JSON.
+- [ ] 5.2 Expert audit: a second agent, read-only and independent of 5.1, audits with the
+      google-ads-expert skill (Skillshop Search Professional 2026).
+- [ ] 5.3 A third agent, not involved in the build, checks each finding of 5.1 and 5.2 in the
+      live account, then implements the ones that hold.
+- [x] 5.4 Owner decision 2026-12-04: **full autonomy** for the implementing agent, with a
+      spending ceiling of **60 kr/day in total** (Search + PMax combined). It may enable
+      campaigns, set start dates and budgets, change account settings and rework or pause
+      the PMax, never going above 60 kr/day combined. "Confirm it's you" prompts, new
+      Google terms and billing details stay with the owner.
+- [ ] 5.5 Verify the implementer's changes, update this plan and the JSON, push.
 
 ## 6. After launch (weekly)
 Search terms → negatives · pause keywords with spend > 2× target CPA and 0 conversions ·
