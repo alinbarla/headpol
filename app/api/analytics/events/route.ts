@@ -1,7 +1,7 @@
 import { after } from "next/server";
 import { NextResponse } from "next/server";
 import { isBotUserAgent, truncateUserAgent } from "@/lib/analytics/bots";
-import { syncDroppedVisitors } from "@/lib/analytics/droppedVisitors";
+import { hasContactInput, syncDroppedVisitors } from "@/lib/analytics/droppedVisitors";
 import { clientIpFromRequest, ingestAllowed } from "@/lib/analytics/rateLimit";
 import { getAnalyticsSettings } from "@/lib/analytics/settings";
 import { insertEventBatch, resolveHeatmapDevice } from "@/lib/analytics/store";
@@ -58,12 +58,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Store failed" }, { status: 500 });
   }
 
-  if (parsed.events.some((event) => event.type === "input")) {
-    after(() => {
-      void syncDroppedVisitors(parsed.sessionId).catch((error) => {
+  if (hasContactInput(parsed.events)) {
+    // Return the promise: after() passes it to waitUntil, which keeps the
+    // function alive until the sync settles. A detached promise was frozen
+    // with the instance after the 204, and its timeout then fired during
+    // whichever request woke the instance next.
+    after(() =>
+      syncDroppedVisitors(parsed.sessionId).catch((error) => {
         console.error("[analytics] dropped visitor sync failed", error);
-      });
-    });
+      })
+    );
   }
 
   return new NextResponse(null, { status: 204 });

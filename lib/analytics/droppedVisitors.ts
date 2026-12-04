@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { DroppedVisitor } from "@/lib/analytics/types";
+import type { DroppedVisitor, UserEvent } from "@/lib/analytics/types";
 import { getSupabaseAdminClient, withSupabaseTimeout } from "@/lib/supabase/server";
 
 export type { DroppedVisitor };
@@ -31,6 +31,29 @@ const FIELD_ALIASES: Record<string, keyof Pick<FormContact, "name" | "email" | "
 
 const PAGE_SIZE = 1000;
 const QUERY_MS = 8000;
+/** Per-query budget for the ingest-time sync. after() keeps the events request
+ *  open until the sync settles, so the whole sync must stay well inside the
+ *  route's 15 s maxDuration. */
+const INGEST_QUERY_MS = 2500;
+
+function contactField(field: string) {
+  const key = field.trim().toLowerCase();
+  return Object.hasOwn(FIELD_ALIASES, key) ? FIELD_ALIASES[key] : undefined;
+}
+
+/**
+ * True when a batch carries a typed value in a contact field. Every page with
+ * the booking form also sends an empty snapshot of its fields on load; those
+ * rows cannot change the mail list, so they must not start a sync.
+ */
+export function hasContactInput(events: UserEvent[]): boolean {
+  return events.some(
+    (event) =>
+      event.type === "input" &&
+      contactField(event.field) !== undefined &&
+      event.value.trim() !== ""
+  );
+}
 
 export function emailKey(value: string): string {
   const email = value.trim().toLowerCase();
@@ -59,7 +82,7 @@ function emptyContact(sessionId: string): FormContact {
 }
 
 function applyField(contact: FormContact, field: string, value: string, ts: string) {
-  const key = FIELD_ALIASES[field.trim().toLowerCase()];
+  const key = contactField(field);
   if (!key) return;
   const next = value.trim();
   if (!next) return;
@@ -67,7 +90,10 @@ function applyField(contact: FormContact, field: string, value: string, ts: stri
   if (ts > contact.lastSeenAt) contact.lastSeenAt = ts;
 }
 
-async function loadFormContacts(sessionId?: string): Promise<FormContact[]> {
+async function loadFormContacts(
+  sessionId?: string,
+  timeoutMs = QUERY_MS
+): Promise<FormContact[]> {
   const supabase = getSupabaseAdminClient();
   const bySession = new Map<string, FormContact>();
 
@@ -83,7 +109,7 @@ async function loadFormContacts(sessionId?: string): Promise<FormContact[]> {
       query = query.eq("session_id", sessionId);
     }
 
-    const { data, error } = await withSupabaseTimeout(query, QUERY_MS);
+    const { data, error } = await withSupabaseTimeout(query, timeoutMs);
     if (error) throw new Error(error.message);
 
     const rows = (data ?? []) as Array<{
@@ -104,7 +130,10 @@ async function loadFormContacts(sessionId?: string): Promise<FormContact[]> {
     if (rows.length < PAGE_SIZE) break;
   }
 
-  const sessionIds = [...bySession.keys()];
+  // Only contacts with a usable email become leads, so only those need their
+  // session row.
+  const contacts = [...bySession.values()].filter((contact) => emailKey(contact.email));
+  const sessionIds = contacts.map((contact) => contact.sessionId);
   if (sessionIds.length === 0) return [];
 
   for (let i = 0; i < sessionIds.length; i += 100) {
@@ -114,7 +143,7 @@ async function loadFormContacts(sessionId?: string): Promise<FormContact[]> {
         .from("analytics_sessions")
         .select("id, visitor_id, ended_at")
         .in("id", chunk),
-      QUERY_MS
+      timeoutMs
     );
 
     for (const session of (sessions ?? []) as Array<{
@@ -129,10 +158,12 @@ async function loadFormContacts(sessionId?: string): Promise<FormContact[]> {
     }
   }
 
-  return [...bySession.values()].filter((contact) => emailKey(contact.email));
+  return contacts;
 }
 
-async function loadBookingKeys(): Promise<{ emails: Set<string>; phones: Set<string> }> {
+async function loadBookingKeys(
+  timeoutMs = QUERY_MS
+): Promise<{ emails: Set<string>; phones: Set<string> }> {
   const supabase = getSupabaseAdminClient();
   const emails = new Set<string>();
   const phones = new Set<string>();
@@ -143,7 +174,7 @@ async function loadBookingKeys(): Promise<{ emails: Set<string>; phones: Set<str
         .from("bookings")
         .select("customer_email, customer_phone")
         .range(from, from + PAGE_SIZE - 1),
-      QUERY_MS
+      timeoutMs
     );
     if (error) throw new Error(error.message);
 
@@ -176,14 +207,30 @@ function converted(contact: FormContact, keys: { emails: Set<string>; phones: Se
 /**
  * Ingest-time sync for one session (or a full rebuild when sessionId is omitted).
  * Prefer the session-scoped path — a full scan of analytics_events can time out.
+ * The session path reads only that session's inputs and its own mail-list
+ * row; the admin mail list prunes every converted row itself on load.
  */
 export async function syncDroppedVisitors(sessionId?: string): Promise<{
   added: number;
   removed: number;
 }> {
-  const contacts = await loadFormContacts(sessionId);
-  const keys = await loadBookingKeys();
+  const timeoutMs = sessionId ? INGEST_QUERY_MS : QUERY_MS;
+  const contacts = await loadFormContacts(sessionId, timeoutMs);
+  if (sessionId && contacts.length === 0) return { added: 0, removed: 0 };
+
   const supabase = getSupabaseAdminClient();
+  const currentQuery = supabase
+    .from("dropped_visitors")
+    .select("id, email_key, phone, dismissed_at");
+  const [keys, { data: current, error: currentError }] = await Promise.all([
+    loadBookingKeys(timeoutMs),
+    withSupabaseTimeout(
+      // One session yields one contact, so the session path reads just its row.
+      sessionId ? currentQuery.eq("email_key", emailKey(contacts[0].email)) : currentQuery,
+      timeoutMs
+    ),
+  ]);
+  if (currentError) throw new Error(currentError.message);
 
   const leads = new Map<string, FormContact>();
   for (const contact of contacts) {
@@ -194,12 +241,6 @@ export async function syncDroppedVisitors(sessionId?: string): Promise<{
       leads.set(key, contact);
     }
   }
-
-  const { data: current, error: currentError } = await withSupabaseTimeout(
-    supabase.from("dropped_visitors").select("id, email_key, phone, dismissed_at"),
-    QUERY_MS
-  );
-  if (currentError) throw new Error(currentError.message);
 
   const existingRows = (current ?? []) as Array<{
     id: string;
@@ -230,14 +271,14 @@ export async function syncDroppedVisitors(sessionId?: string): Promise<{
   if (rows.length > 0) {
     const { error } = await withSupabaseTimeout(
       supabase.from("dropped_visitors").upsert(rows, { onConflict: "email_key" }),
-      QUERY_MS
+      timeoutMs
     );
     if (error) throw new Error(error.message);
     added = rows.length;
   }
 
-  // Session-scoped sync only removes converted rows that match this batch's
-  // emails/phones when we also know the global booking keys (always loaded).
+  // On the session path existingRows holds only this session's own row, so a
+  // lead is removed here once it has booked; the full rebuild prunes them all.
   const convertedIds = existingRows
     .filter((row) => {
       if (keys.emails.has(row.email_key)) return true;
@@ -250,7 +291,7 @@ export async function syncDroppedVisitors(sessionId?: string): Promise<{
   if (convertedIds.length > 0) {
     const { error } = await withSupabaseTimeout(
       supabase.from("dropped_visitors").delete().in("id", convertedIds),
-      QUERY_MS
+      timeoutMs
     );
     if (error) throw new Error(error.message);
     removed = convertedIds.length;
