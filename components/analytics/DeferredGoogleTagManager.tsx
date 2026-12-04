@@ -39,8 +39,9 @@ export function DeferredGoogleTagManager({
     const inject = () => {
       if (cancelled || document.getElementById("gtm-script")) return;
 
-      // Re-apply stored choice before the Google scripts so returning visitors
-      // are not stuck on the denied defaults from the head stub.
+      // The head stub already applied the stored choice before the Ads config;
+      // repeating it here is harmless (same values) and keeps the update in
+      // place if the stub's localStorage read failed.
       const prefs = readStoredPrefs();
       if (prefs) pushConsentUpdate(prefs);
 

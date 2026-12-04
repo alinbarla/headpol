@@ -23,8 +23,15 @@ export const ALL_PREFS: CookiePrefs = {
   marketing: true,
 };
 
-/** Inline head stub: Consent Mode defaults before any tag can fire. */
-export const CONSENT_DEFAULT_STUB = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','analytics_storage':'denied','ad_user_data':'denied','ad_personalization':'denied'});`;
+/**
+ * Inline head stub: Consent Mode defaults before any tag can fire, then the
+ * visitor's stored choice as an update. The update has to sit here, ahead of
+ * the Google Ads config calls in the head (GoogleAdsCallTracking): config
+ * commands run with the consent state they find in dataLayer, so a returning
+ * visitor who accepted would otherwise get a denied (npa=1) call-tracking
+ * request. Same mapping as pushConsentUpdate below.
+ */
+export const CONSENT_DEFAULT_STUB = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','analytics_storage':'denied','ad_user_data':'denied','ad_personalization':'denied'});try{var p=JSON.parse(localStorage.getItem('${PREFS_KEY}')||'null');if(p){var m=p.marketing?'granted':'denied';gtag('consent','update',{'ad_storage':m,'analytics_storage':p.analytics?'granted':'denied','ad_user_data':m,'ad_personalization':m});}}catch(e){}`;
 
 export function readStoredPrefs(): CookiePrefs | null {
   if (typeof window === "undefined") return null;
