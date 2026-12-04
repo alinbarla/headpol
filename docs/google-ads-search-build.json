@@ -16,8 +16,9 @@
   "negatives": [
     "gör det själv", "diy", "själv", "kit", "tandkräm", "biltema", "jula", "clas ohlson",
     "mekonomen", "köpa", "polermedel", "polish", "jobb", "lediga jobb", "utbildning", "kurs",
-    "begagnad", "glödlampa", "lampa", "xenon", "led", "h7", "h4", "gratis", "youtube", "video"
+    "begagnad", "glödlampa", "lampa", "led", "h7", "h4", "gratis", "youtube", "video"
   ],
+  "negativesNote": "25 broad negatives at campaign level. 'xenon' was removed on 2026-12-04: every keyword contains a headlight word, so it only blocked buyers such as 'gula xenon strålkastare'. 'led', 'lampa', 'h7', 'h4' stay: next to our keywords they mean bulb or LED-upgrade searches.",
   "adGroups": [
     {
       "name": "Besiktning",

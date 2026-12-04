@@ -105,16 +105,24 @@ before the owner sets the real start date and budget (5.3).
 | Byta vs renovera | /byta-stralkastare-pris |
 | Område | /stralkastarpolering-stockholm, with keyword final URLs to each city page (solna, nacka, taby, huddinge, sodertalje, sollentuna, jarfalla, lidingo, haninge, tyreso) |
 
-- [x] 4.6 26 campaign negatives (broad) from the JSON, including "själv" and "gör det själv".
-      All 26 show Level "Campaign", Broad match. None of them occurs in a keyword.
+- [x] 4.6 25 campaign negatives (broad) from the JSON, including "själv" and "gör det själv".
+      All show Level "Campaign", Broad match. None of them occurs in a keyword.
+      *"xenon" was added and removed the same day: every keyword we bid on contains a
+      headlight word, so "xenon" only blocked buyers such as "gula xenon strålkastare".
+      "led", "lampa", "h7" and "h4" stay: next to our keywords they mean bulb or
+      LED-upgrade searches.*
 - [x] 4.7 Read-back 2026-12-04:
       - Keywords: 39/39 as in the JSON (Besiktning 6, Polering 7, Problem 6, Pris 5,
         Byta vs renovera 4, Område 11), match types right, å/ä/ö intact. The 11 Område
         keywords carry their city-page final URLs.
-      - Ads: 6 RSAs, each with 15 headlines. Ad strength: Pris Excellent, Polering
-        Good, Besiktning Good; Problem, Byta vs renovera and Område still "Pending".
-        (While editing, the ad editor showed "Poor" for every ad; that was a draft
-        rating.)
+      - Ads: 6 RSAs, each showing 15 headlines. Final URLs read from the live ads, all
+        six right and on the bare domain (Pris previews as `www.`, which 308-redirects
+        to the bare domain anyway). Ad strength: Pris Excellent, Polering Good,
+        Besiktning Good; Problem, Byta vs renovera and Område still "Pending". (The
+        editor showed "Poor" while I typed Byta vs renovera and Område; that was a
+        draft rating.)
+      - Not yet read back after saving: the full headline text and the 4 descriptions
+        of Polering, Besiktning, Problem and Pris. The audit (5.1) checks them.
       - Status: Paused, start date 2027-01-04.
 
 All 9 landing pages and the 11 city pages returned 200 on 2026-12-04.
