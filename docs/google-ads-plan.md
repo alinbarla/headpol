@@ -206,12 +206,12 @@ Search only); PMax "Kristallklara Strålkastare" Paused (50 kr/day, unused). Ena
 assets. Site: commits 0a2544d (CSP) and e2dcbe6 (consent order) live.
 The 60 kr cap holds on daily budgets. Google may spend up to twice the daily budget on a single
 day, but it never charges more than 30.4 × 60 kr in a calendar month.
-*Read-back note: for about 10 minutes after the launch the campaigns table and change history
-served stale data (Search icon "Paused", "Total: Account SEK0.00/day", 45 history entries without
-the two launch changes), while the campaign's own header and settings read "Enabled", start
-"December 4, 2026". At 15:20 the table caught up: Search Enabled at SEK60.00/day, PMax Paused,
-"Total: Account SEK60.00/day". If a later check sees the same mismatch, read the campaign
-header before acting.*
+*Read-back note: the campaigns table read correctly right after the launch, but at about
+15:09–15:11 it and the change history served stale data (Search icon "Paused", "Total: Account
+SEK0.00/day", 45 history entries without the two launch changes). The campaign's own header and
+settings read "Enabled", start "December 4, 2026" the whole time, and by 15:12 the table read
+Search Enabled at SEK60.00/day, PMax Paused, "Total: Account SEK60.00/day" again. If a later
+check sees the same mismatch, read the campaign header before acting.*
 
 **Owner items (not done by the agent):** data protection contacts (personal data); lead form
 terms (not needed); the financial-services certification banner (not applicable to this business).
