@@ -25,10 +25,16 @@ const publicSiteOrigin = (() => {
  * `www.google.se` covers Swedish visitors; `www.google.com` / `google.com`
  * cover the global endpoints. A missing `connect-src` host silently drops
  * conversion hits and shows up as "tag inactive" in Google Ads.
+ *
+ * `www.gstatic.com` serves the website call tracking scripts that the
+ * `phone_conversion_number` config loads (wcm/loader.js, which then inserts
+ * call-tracking/call-tracking_9.js). Without it the forwarding-number swap
+ * never runs and "Samtal från webbplats" cannot record. Their XHRs go to
+ * www.googleadservices.com, already allowed in `connect`.
  */
 const googleTag = {
   script:
-    "https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tagmanager.google.com",
+    "https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tagmanager.google.com https://www.gstatic.com",
   img: "https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://google.com https://www.google.se https://pagead2.googlesyndication.com https://*.google-analytics.com https://ssl.gstatic.com https://lh3.googleusercontent.com",
   connect:
     "https://www.googletagmanager.com https://www.googleadservices.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.google.com https://google.com https://www.google.se https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net",
