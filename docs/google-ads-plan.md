@@ -244,6 +244,11 @@ terms (not needed); the financial-services certification banner (not applicable 
     If it did not run, or Google answered "not found", do it by hand: Goals → Conversions →
     Uploads, one RETRACT row for "Bokning (webb)" with Order ID = booking ID. Before 2026-12-11,
     so bidding sees it.
+12. Daily review: scheduled task `stralkastarpolering-daily-ads-review` runs every day at 22:00
+    (Opus 5.5) through the `stralkastarpolering-google` API tools (Google Ads, Search Console,
+    GA4), the terminal and Chrome (deviceId 1031a318). It applies changes the data justifies
+    within this plan's rules and the 60 kr/day cap, and writes a report to
+    `stralkastarpolering-google/reports/YYYY-MM-DD.md`. Set up 2026-12-04.
 
 ## 8. Fixes after launch (2026-12-04)
 The owner reported four issues after the launch and approved one site change (A2 #19). All were
