@@ -264,9 +264,12 @@ export function BookingPicker({
   // Once a slot is chosen, say why "Boka tid" is still disabled. A silent grey
   // button reads as a broken form, e.g. when browser autofill puts a 4-digit
   // postcode in the field (autofill never fires blur, so the field's own
-  // error stays hidden).
-  const blockingHints: string[] = [];
+  // error stays hidden). Steps still to do read as neutral text; only
+  // entries that are actually wrong are shown as errors.
+  const blockingHints: Array<{ text: string; isError: boolean }> = [];
   if (selectedKey && selectedTime && !canSubmit && status !== "submitting") {
+    const todo = (text: string) => blockingHints.push({ text, isError: false });
+    const wrong = (text: string) => blockingHints.push({ text, isError: true });
     const emptyFields = [
       !name.trim() || !nameOk ? t("name") : null,
       !email.trim() ? t("email") : null,
@@ -275,18 +278,18 @@ export function BookingPicker({
       !postalCode.trim() ? t("postalCode") : null,
     ].filter((field): field is string => field !== null);
     if (emptyFields.length > 0) {
-      blockingHints.push(t("fillIn", { fields: emptyFields.join(", ") }));
+      todo(t("fillIn", { fields: emptyFields.join(", ") }));
     }
-    if (email.trim() && !emailOk) blockingHints.push(t("checkEmail"));
-    if (phone.trim() && !phoneOk) blockingHints.push(t("checkPhone"));
-    if (address.trim() && !addressOk) blockingHints.push(t("checkAddress"));
+    if (email.trim() && !emailOk) wrong(t("checkEmail"));
+    if (phone.trim() && !phoneOk) wrong(t("checkPhone"));
+    if (address.trim() && !addressOk) wrong(t("checkAddress"));
     if (postalCode.trim() && !isCompletePostalCode(postalCode)) {
-      blockingHints.push(t("invalidPostalCode"));
+      wrong(t("invalidPostalCode"));
     } else if (showOutOfArea) {
-      blockingHints.push(t("outOfArea"));
+      wrong(t("outOfArea"));
     }
     if (!isSmootherly && !withdrawalConsent) {
-      blockingHints.push(t("acceptTerms"));
+      todo(t("acceptTerms"));
     }
   }
 
@@ -748,10 +751,19 @@ export function BookingPicker({
                   id="booking-blocking-hints"
                   role="status"
                   aria-live="polite"
-                  className="mt-3 space-y-1 text-sm font-medium text-pulse-hot"
+                  className="mt-3 space-y-1 text-sm"
                 >
                   {blockingHints.map((hint) => (
-                    <li key={hint}>{hint}</li>
+                    <li
+                      key={hint.text}
+                      className={
+                        hint.isError
+                          ? "font-medium text-pulse-hot"
+                          : "text-text-secondary"
+                      }
+                    >
+                      {hint.text}
+                    </li>
                   ))}
                 </ul>
               )}
