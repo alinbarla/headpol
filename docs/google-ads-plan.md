@@ -272,3 +272,14 @@ All four were removed; only the `_gcl_au` cookie and the consent keys remain.
 **Chrome profile names swap.** Around 13:38 both Claude in Chrome browsers reconnected and their
 labels flipped. The right profile is **deviceId `1031a318-3064-48da-a1e0-de6eae5014a6`**
 (labelled "Browser 2" since then). Pick the browser by deviceId, never by label.
+
+**GA4 restored (2026-12-04, owner: "Yes, add GA4").** GA4 property 551725693 had recorded no
+sessions since 2026-11-20: the site never loaded G-5FC03QW2M4 itself (it only came through
+GTM-5R4PWQ2N, which 404s), and GA4 was linked to another Ads account (297-757-5347). Commit
+71395c2 configures G-5FC03QW2M4 on the same gtag.js as AW-18407352152 (Consent Mode applies) and
+sends a GA4 `purchase` (key event) with the booking id as transaction_id next to the Ads booking
+conversion. CSP already allowed `*.google-analytics.com`. Live check: dataLayer configs AW, G-, AW
+call label; `region1.google-analytics.com/g/collect?tid=G-5FC03QW2M4` fires (gcs=G100 in a browser
+that has not accepted cookies, so it is a cookieless ping and not in Realtime); no console errors.
+GA4 → Google Ads link created to **186-123-3590** (googleAdsLinks/16481522139, personalization on).
+The old link to 297-757-5347 is left in place for the owner to decide.
