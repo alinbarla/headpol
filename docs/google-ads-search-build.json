@@ -1,0 +1,263 @@
+{
+  "campaign": {
+    "name": "Sök | Strålkastarpolering | Stockholm",
+    "type": "Search",
+    "networks": "Google Search only (no Search Partners, no Display)",
+    "locations": "Stockholms län, Presence: people in or regularly in",
+    "languages": "nothing to set: the 2026 wizard has no language setting (Google matches the searcher's language)",
+    "goals": ["Purchases (Bokning (webb))", "Phone call leads"],
+    "bidding": "Maximize clicks, max CPC 20 kr",
+    "budgetPerDaySek": 100,
+    "startDate": "2027-01-04 (lock: nothing can spend before the owner picks the real start)",
+    "adSchedule": "Mon-Sun 06:00-22:00",
+    "aiMax": "off",
+    "broadMatch": "off (phrase + exact only)"
+  },
+  "negatives": [
+    "gör det själv", "diy", "själv", "kit", "tandkräm", "biltema", "jula", "clas ohlson",
+    "mekonomen", "köpa", "polermedel", "polish", "jobb", "lediga jobb", "utbildning", "kurs",
+    "begagnad", "glödlampa", "lampa", "xenon", "led", "h7", "h4", "gratis", "youtube", "video"
+  ],
+  "adGroups": [
+    {
+      "name": "Besiktning",
+      "finalUrl": "https://stralkastarpolering.se/stralkastare-besiktning",
+      "path1": "besiktning",
+      "path2": "strålkastare",
+      "keywords": [
+        "[strålkastare besiktning]", "\"strålkastare besiktning\"",
+        "\"anmärkning strålkastare\"", "\"grumliga strålkastare besiktning\"",
+        "\"matta strålkastare besiktning\"", "\"strålkastare underkänd besiktning\""
+      ],
+      "headlines": [
+        "Strålkastare inför besiktning",
+        "Matta glas inför besiktningen?",
+        "Strålkastarpolering 899 kr",
+        "Vi kommer till dig",
+        "12 månaders garanti",
+        "UV-skydd ingår",
+        "Klart på 45–60 minuter",
+        "Mobil service i Stockholm",
+        "Gula glas blir klara igen",
+        "Billigare än nya strålkastare",
+        "Fast pris 899 kr per par",
+        "Slipning, polering & UV-skydd",
+        "Bättre ljusbild på vägen",
+        "Boka tid online",
+        "Hela Stockholms län"
+      ],
+      "descriptions": [
+        "Matta eller gula strålkastare ger ofta anmärkning. Vi slipar, polerar och UV-skyddar.",
+        "899 kr per par inkl. moms och 12 månaders garanti. Vi kommer till uppfarten eller jobbet.",
+        "Boka tid online på en minut. Mobil strålkastarpolering i hela Stockholms län.",
+        "Renovera i stället för att byta. Klara glas och bättre ljusbild på 45–60 minuter."
+      ]
+    },
+    {
+      "name": "Polering",
+      "finalUrl": "https://stralkastarpolering.se/stralkastarpolering",
+      "path1": "polering",
+      "path2": "stockholm",
+      "keywords": [
+        "[strålkastarpolering]", "\"strålkastarpolering\"", "\"polera strålkastare\"",
+        "\"polering strålkastare\"", "\"strålkastarpolering stockholm\"",
+        "\"renovera strålkastare\"", "\"strålkastarrenovering\""
+      ],
+      "headlines": [
+        "Strålkastarpolering Stockholm",
+        "Polera strålkastare 899 kr",
+        "Vi kommer till dig",
+        "12 månaders garanti",
+        "UV-keramiskt skydd ingår",
+        "Klart på 45–60 minuter",
+        "Mobil service i Stockholm",
+        "Gula glas blir klara igen",
+        "Fast pris 899 kr per par",
+        "Slipning, polering & UV-skydd",
+        "Bättre ljusbild på vägen",
+        "Boka tid online",
+        "Hela Stockholms län",
+        "På uppfarten eller jobbet",
+        "Renovera istället för att byta"
+      ],
+      "descriptions": [
+        "Vi slipar, polerar och lägger UV-keramiskt skydd på plats hos dig. 899 kr per par.",
+        "12 månaders garanti och moms ingår. Klart på 45–60 minuter på din uppfart eller jobbet.",
+        "Boka tid online på en minut. Mobil strålkastarpolering i hela Stockholms län.",
+        "Matta, gula strålkastare blir klara igen. Bättre ljusbild för en bråkdel av nypriset."
+      ]
+    },
+    {
+      "name": "Problem",
+      "finalUrl": "https://stralkastarpolering.se/gula-stralkastare",
+      "path1": "gula",
+      "path2": "strålkastare",
+      "keywords": [
+        "\"gula strålkastare\"", "\"gulnade strålkastare\"", "\"matta strålkastare\"",
+        "\"grumliga strålkastare\"", "\"suddiga strålkastare\"", "\"strålkastare dålig ljusbild\""
+      ],
+      "headlines": [
+        "Gula strålkastare?",
+        "Matta strålkastare blir klara",
+        "Klara glas på 45–60 minuter",
+        "Strålkastarpolering 899 kr",
+        "Vi kommer till dig",
+        "12 månaders garanti",
+        "UV-skydd ingår",
+        "Mobil service i Stockholm",
+        "Bättre ljusbild på vägen",
+        "Billigare än nya strålkastare",
+        "Fast pris 899 kr per par",
+        "Slipning, polering & UV-skydd",
+        "Boka tid online",
+        "Hela Stockholms län",
+        "Glansen håller med UV-skydd"
+      ],
+      "descriptions": [
+        "Gula eller matta glas beror på slitet UV-skydd. Vi slipar, polerar och skyddar på nytt.",
+        "899 kr per par inkl. moms och 12 månaders garanti. Vi kommer till uppfarten eller jobbet.",
+        "Boka tid online på en minut. Mobil strålkastarpolering i hela Stockholms län.",
+        "Renovera i stället för att byta. Klara glas och bättre ljusbild på 45–60 minuter."
+      ]
+    },
+    {
+      "name": "Pris",
+      "finalUrl": "https://stralkastarpolering.se/priser",
+      "path1": "priser",
+      "path2": "",
+      "keywords": [
+        "\"strålkastarpolering pris\"", "\"polera strålkastare pris\"",
+        "\"vad kostar strålkastarpolering\"", "\"renovera strålkastare pris\"",
+        "\"pris polering strålkastare\""
+      ],
+      "headlines": [
+        "Strålkastarpolering 899 kr",
+        "Fast pris 899 kr per par",
+        "Moms och garanti ingår",
+        "Vi kommer till dig",
+        "12 månaders garanti",
+        "UV-skydd ingår",
+        "Klart på 45–60 minuter",
+        "Mobil service i Stockholm",
+        "Billigare än nya strålkastare",
+        "Inga dolda avgifter",
+        "Slipning, polering & UV-skydd",
+        "PPF-folie 1 899 kr",
+        "Boka tid online",
+        "Hela Stockholms län",
+        "Se alla priser"
+      ],
+      "descriptions": [
+        "Polering med UV-skydd 899 kr per par. PPF-folie 1 899 kr, paket 2 599 kr. Moms ingår.",
+        "12 månaders garanti ingår. Vi kommer till din uppfart eller jobbet i Stockholms län.",
+        "Boka tid online på en minut och betala efter utfört jobb.",
+        "Renovera i stället för att byta. En bråkdel av vad nya strålkastare kostar."
+      ]
+    },
+    {
+      "name": "Byta vs renovera",
+      "finalUrl": "https://stralkastarpolering.se/byta-stralkastare-pris",
+      "path1": "byta",
+      "path2": "eller-renovera",
+      "keywords": [
+        "\"byta strålkastare pris\"", "\"ny strålkastare pris\"", "\"byta strålkastarglas\"",
+        "\"byta strålkastare\""
+      ],
+      "headlines": [
+        "Renovera istället för att byta",
+        "Billigare än nya strålkastare",
+        "Strålkastarpolering 899 kr",
+        "Fast pris 899 kr per par",
+        "Vi kommer till dig",
+        "12 månaders garanti",
+        "UV-skydd ingår",
+        "Klart på 45–60 minuter",
+        "Mobil service i Stockholm",
+        "Gula glas blir klara igen",
+        "Slipning, polering & UV-skydd",
+        "Bättre ljusbild på vägen",
+        "Boka tid online",
+        "Ny strålkastare? Polera först",
+        "Ska du byta strålkastare?"
+      ],
+      "descriptions": [
+        "Nya strålkastare kostar ofta tusentals kronor. Polering med UV-skydd: 899 kr per par.",
+        "Är glaset bara matt eller gult räcker det att renovera. 12 månaders garanti ingår.",
+        "Boka tid online på en minut. Mobil strålkastarpolering i hela Stockholms län.",
+        "Vi slipar, polerar och UV-skyddar på plats på 45–60 minuter. Moms ingår i priset."
+      ]
+    },
+    {
+      "name": "Område",
+      "finalUrl": "https://stralkastarpolering.se/stralkastarpolering-stockholm",
+      "path1": "stockholm",
+      "path2": "",
+      "keywords": [
+        "\"strålkastarpolering solna\"", "\"strålkastarpolering nacka\"",
+        "\"strålkastarpolering täby\"", "\"strålkastarpolering huddinge\"",
+        "\"strålkastarpolering södertälje\"", "\"strålkastarpolering sollentuna\"",
+        "\"strålkastarpolering järfälla\"", "\"strålkastarpolering lidingö\"",
+        "\"strålkastarpolering haninge\"", "\"strålkastarpolering tyresö\"",
+        "\"polera strålkastare stockholm\""
+      ],
+      "keywordFinalUrls": {
+        "strålkastarpolering solna": "https://stralkastarpolering.se/stralkastarpolering-solna",
+        "strålkastarpolering nacka": "https://stralkastarpolering.se/stralkastarpolering-nacka",
+        "strålkastarpolering täby": "https://stralkastarpolering.se/stralkastarpolering-taby",
+        "strålkastarpolering huddinge": "https://stralkastarpolering.se/stralkastarpolering-huddinge",
+        "strålkastarpolering södertälje": "https://stralkastarpolering.se/stralkastarpolering-sodertalje",
+        "strålkastarpolering sollentuna": "https://stralkastarpolering.se/stralkastarpolering-sollentuna",
+        "strålkastarpolering järfälla": "https://stralkastarpolering.se/stralkastarpolering-jarfalla",
+        "strålkastarpolering lidingö": "https://stralkastarpolering.se/stralkastarpolering-lidingo",
+        "strålkastarpolering haninge": "https://stralkastarpolering.se/stralkastarpolering-haninge",
+        "strålkastarpolering tyresö": "https://stralkastarpolering.se/stralkastarpolering-tyreso",
+        "polera strålkastare stockholm": "https://stralkastarpolering.se/stralkastarpolering-stockholm"
+      },
+      "headlines": [
+        "Strålkastarpolering nära dig",
+        "Vi kommer till din adress",
+        "Hela Stockholms län",
+        "Strålkastarpolering 899 kr",
+        "12 månaders garanti",
+        "UV-skydd ingår",
+        "Klart på 45–60 minuter",
+        "Fast pris 899 kr per par",
+        "Gula glas blir klara igen",
+        "Billigare än nya strålkastare",
+        "Slipning, polering & UV-skydd",
+        "Bättre ljusbild på vägen",
+        "Boka tid online",
+        "På uppfarten eller jobbet",
+        "Solna, Nacka, Täby med flera"
+      ],
+      "descriptions": [
+        "Mobil strålkastarpolering i hela Stockholms län. Vi kommer till uppfarten eller jobbet.",
+        "899 kr per par inkl. moms och 12 månaders garanti. Klart på 45–60 minuter.",
+        "Boka tid online på en minut. Vi slipar, polerar och UV-skyddar på plats.",
+        "Matta, gula strålkastare blir klara igen. Bättre ljusbild för en bråkdel av nypriset."
+      ]
+    }
+  ],
+  "assets": {
+    "level": "campaign (shared by all six ad groups)",
+    "sitelinks": [
+      { "text": "Priser", "d1": "Polering 899 kr per par", "d2": "Moms och garanti ingår", "url": "https://stralkastarpolering.se/priser" },
+      { "text": "Före och efter", "d1": "Se resultat från riktiga jobb", "d2": "Gula glas blir klara igen", "url": "https://stralkastarpolering.se/fore-bilder" },
+      { "text": "Inför besiktning", "d1": "Matta glas ger anmärkning", "d2": "Vi fixar dem på plats", "url": "https://stralkastarpolering.se/stralkastare-besiktning" },
+      { "text": "Vanliga frågor", "d1": "Pris, tid och garanti", "d2": "Svaren vi ger oftast", "url": "https://stralkastarpolering.se/faq" },
+      { "text": "PPF-skyddsfilm", "d1": "Skydd mot stenskott", "d2": "1 899 kr per par", "url": "https://stralkastarpolering.se/ppf" },
+      { "text": "Polering + PPF", "d1": "Polering och skyddsfilm", "d2": "2 599 kr per par", "url": "https://stralkastarpolering.se/polering-ppf" }
+    ],
+    "callouts": ["Vi kommer till dig", "12 månaders garanti", "UV-skydd ingår", "Fast pris", "Moms ingår", "Klart på 45–60 min"],
+    "call": "076-344 11 68 (Sweden)",
+    "price": [
+      { "header": "Polering", "price": 899, "desc": "Per par, UV-skydd ingår", "url": "https://stralkastarpolering.se/priser" },
+      { "header": "PPF-folie", "price": 1899, "desc": "Skyddsfilm mot stenskott", "url": "https://stralkastarpolering.se/ppf" },
+      { "header": "Polering + PPF", "price": 2599, "desc": "Paket, bästa skyddet", "url": "https://stralkastarpolering.se/polering-ppf" }
+    ],
+    "businessName": "Strålkastarpolering (needs Google's approval; until then Google shows a name made from the URL)",
+    "logo": "the site's yellow \"S\" icon (never the Google \"G\" images that sit in the asset library)",
+    "images": "7: six 1:1 photos from the site (\"Website image\") + IMG_2583 (1.91:1)",
+    "location": "not added: mobile service with no storefront address to show"
+  }
+}

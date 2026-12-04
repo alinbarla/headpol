@@ -35,45 +35,97 @@ paket 2,599 kr, 12 månaders garanti, mobil service i Stockholms län.
       permission check, so the owner does it: Campaigns → green dot → Pause.
 
 ## 2. Conversion tracking (Google Ads)
-- [ ] 2.1 Get the label of the existing **Purchase** action (ctId 7733540846) and rename it
-      "Bokning (webb)". It stays primary, value from the booking, count every.
-- [ ] 2.2 Create **"Samtal från webbplats"**: calls to the phone number on the website
-      (Google forwarding number), count one, call length ≥ 60 s, primary.
-- [ ] 2.3 Create **"Klick på telefonnummer"**: website, manual event, count one, **secondary**.
-- [ ] 2.4 Set the Business Profile / local actions (directions, other engagements) to
-      **secondary**, so they don't count as leads in bidding.
-- [ ] 2.5 Turn on enhanced conversions for web (Google tag).
+- [x] 2.1 Existing **Purchase** action (ctId 7733540846) renamed **"Bokning (webb)"**, label
+      `nfWqCO7v0eccENjOp8lE`. Primary, account default, value from the booking, count every,
+      click window changed 1 week → **30 days**.
+- [x] 2.2 Created **"Samtal från webbplats"** (label `bXv8CLOKgcUdENjOp8lE`): calls to
+      076-344 11 68 shown on the site via Google forwarding number, count one, ≥ 60 s,
+      value 400 kr, primary, 30 days.
+- [x] 2.3 Created **"Klick på telefonnummer"** (label `2ETWCLaKgcUdENjOp8lE`): click on the
+      number, count one, value 1 kr, **secondary**.
+- [x] 2.4 Not needed: Business Profile / local actions are not in the account-level goals
+      (only Purchases is). The Search campaign uses campaign goals Purchases + Phone call leads.
+- [x] 2.5 Enhanced conversions were already on ("Recording Enhanced Conversions", customer
+      data terms accepted). Also set the account **call conversion action = Calls from ads**
+      (was "Not set yet").
 
 ## 3. Site (repo `alinbarla/headpol`, push to master)
-- [ ] 3.1 `GoogleAdsCallTracking.tsx`: AW-18409115873 → **AW-18407352152** with the new
-      labels (phone_conversion_number + click-to-call).
-- [ ] 3.2 New `BookingConversion` client component on `/bokningsbekraftelse`: fires the
-      "Bokning (webb)" conversion once per booking (value in SEK, transaction_id = booking
-      reference, enhanced conversions user_data = email + phone).
-- [ ] 3.3 Typecheck, lint, build; push; verify live that gtag loads AW-18407352152.
+- [x] 3.1 `GoogleAdsCallTracking.tsx`: AW-18409115873 → **AW-18407352152**, base config with
+      enhanced conversions, forwarding-number config and click-to-call on the new labels.
+- [x] 3.2 New `components/analytics/BookingConversion.tsx` on `/bokningsbekraftelse`: fires
+      "Bokning (webb)" once per booking (value in SEK, transaction_id = booking id,
+      user_data = email + E.164 phone), deduped in localStorage.
+- [x] 3.3 tsc, eslint and `next build` pass; pushed as 0731183. Live check 2026-12-04: the
+      page loads `gtag/js?id=AW-18407352152`, config + remarketing pings return 200,
+      forwarding-number config `076-344 11 68` is in the HTML. (GTM-5R4PWQ2N still 404s:
+      harmless, gtag no longer depends on it.)
 
-## 4. Search campaign (built **paused**)
-- [ ] 4.1 Campaign `Sök | Strålkastarpolering | Stockholm`: Search network only (no partners,
-      no Display), Stockholms län "Presence", Swedish + English, goals = Bokning + calls,
-      Maximize clicks with max CPC 20 kr, placeholder budget 100 kr/day, **paused**.
-- [ ] 4.2 Ad groups + keywords (phrase + exact) and one RSA each:
+## 4. Search campaign (built so it cannot spend)
+Every keyword, headline, description and asset is in **`docs/google-ads-search-build.json`**;
+that file is the spec, this section tracks progress.
 
-| Ad group | Keywords | Final URL |
-|---|---|---|
-| Besiktning | strålkastare besiktning · anmärkning strålkastare · grumliga strålkastare besiktning · matta strålkastare besiktning · strålkastare underkänd besiktning | /stralkastare-besiktning |
-| Polering | strålkastarpolering · polera strålkastare · polering strålkastare · strålkastarpolering stockholm · renovera strålkastare · strålkastarrenovering | /stralkastarpolering |
-| Problem | gula strålkastare · gulnade strålkastare · matta strålkastare · grumliga strålkastare · suddiga strålkastare | /gula-stralkastare |
-| Pris | strålkastarpolering pris · polera strålkastare pris · vad kostar strålkastarpolering · renovera strålkastare pris | /priser |
-| Byta vs renovera | byta strålkastare pris · ny strålkastare pris · byta strålkastarglas | /byta-stralkastare-pris |
-| Område | strålkastarpolering + solna · nacka · täby · huddinge · södertälje · sollentuna · järfälla · lidingö · haninge · tyresö | /stralkastarpolering-<ort> |
+Spend lock: start date **2027-01-04** and, after publishing, **Paused**. Nothing can spend
+before the owner sets the real start date and budget (5.3).
 
-- [ ] 4.3 Campaign negatives: gör det själv, diy, kit, tandkräm, biltema, jula, clas ohlson,
-      mekonomen, köpa, polermedel, polish, jobb, lediga jobb, utbildning, kurs, begagnad,
-      glödlampa, lampa, xenon, led, h7, h4, gratis, youtube, video.
-- [ ] 4.4 Assets: call 076-344 11 68 · sitelinks Priser / Före och efter / Besiktning /
-      Vanliga frågor · callouts Vi kommer till dig / 12 mån garanti / UV-skydd ingår /
-      Fast pris · price asset · location (Business Profile) · images.
-- [ ] 4.5 Ad schedule all days 06–22.
+- [x] 4.1 Campaign settings in the wizard: `Sök | Strålkastarpolering | Stockholm`, Google
+      Search only (Search partners off, Display off), Stockholms län "Presence", goals
+      Purchases (Bokning (webb)) + Phone call leads, Maximize clicks with max CPC 20 kr,
+      ad schedule Mon–Sun 06–22, AI Max off, broad match off, budget 100 kr/day placeholder.
+      Languages: nothing to set (the 2026 wizard has none; Google matches the searcher's
+      language). *Checked on the live campaign settings after publishing. The wizard's
+      Review page wrongly says "Text customization and Final URL expansion turned on" and
+      hides the start date; the live settings say AI Max off and start 2027-01-04.*
+- [x] 4.2 First ad group in the wizard (Polering): 7 keywords, RSA with 15 headlines,
+      4 descriptions, paths polering/stockholm.
+      *2026-12-04: I removed this draft ad group by mistake (the ⋮ menu only had "Remove")
+      and rebuilt it the same day. Nothing was published.*
+- [x] 4.3 Campaign assets in the wizard: call 076-344 11 68 · 6 sitelinks (Priser, Före och
+      efter, Inför besiktning, Vanliga frågor, PPF-skyddsfilm → /ppf, Polering + PPF →
+      /polering-ppf) · 6 callouts · price asset (Polering 899 / PPF-folie 1 899 /
+      Polering + PPF 2 599) · 7 images · logo "S" · business name "Strålkastarpolering".
+      Location asset not added: mobile service with no storefront address to show.
+      *Live ad showed 42 assets; sitelink and price URLs checked on hover. The business
+      name waits for Google's approval.*
+- [x] 4.4 Published 2026-12-04 as campaign **ID 24590193252** with start date 2027-01-04,
+      then set to **Paused**. Keywords show "Campaign is pending, Campaign is paused", so
+      both locks hold.
+- [x] 4.5 Rename "Ad group 1" to Polering and add the other five ad groups from the JSON,
+      each with phrase + exact keywords and one RSA (15 headlines, 4 descriptions).
+      Every ad was compared field by field with the JSON before saving, and Google's
+      policy check passed for each. *Byta vs renovera: headlines 14–15 changed to
+      "Ny strålkastare? Polera först" and "Ska du byta strålkastare?" to get the keywords
+      into the headlines (JSON updated).*
+
+| Ad group | Final URL |
+|---|---|
+| Besiktning | /stralkastare-besiktning |
+| Polering | /stralkastarpolering |
+| Problem | /gula-stralkastare |
+| Pris | /priser |
+| Byta vs renovera | /byta-stralkastare-pris |
+| Område | /stralkastarpolering-stockholm, with keyword final URLs to each city page (solna, nacka, taby, huddinge, sodertalje, sollentuna, jarfalla, lidingo, haninge, tyreso) |
+
+- [x] 4.6 26 campaign negatives (broad) from the JSON, including "själv" and "gör det själv".
+      All 26 show Level "Campaign", Broad match. None of them occurs in a keyword.
+- [x] 4.7 Read-back 2026-12-04:
+      - Keywords: 39/39 as in the JSON (Besiktning 6, Polering 7, Problem 6, Pris 5,
+        Byta vs renovera 4, Område 11), match types right, å/ä/ö intact. The 11 Område
+        keywords carry their city-page final URLs.
+      - Ads: 6 RSAs, each with 15 headlines. Ad strength: Pris Excellent, Polering
+        Good, Besiktning Good; Problem, Byta vs renovera and Område still "Pending".
+        (While editing, the ad editor showed "Poor" for every ad; that was a draft
+        rating.)
+      - Status: Paused, start date 2027-01-04.
+
+All 9 landing pages and the 11 city pages returned 200 on 2026-12-04.
+
+**Low search volume (watch after launch):** 22 of 39 keywords show "Low search volume"
+and stay inactive until Google sees enough searches. That covers all 11 Område keywords,
+"strålkastarpolering stockholm" and most long-tail Besiktning/Pris keywords. Those
+searches are still caught by the active phrase keywords ("strålkastarpolering",
+"polera strålkastare", "strålkastare besiktning", "strålkastarpolering pris" …), but they
+land on that ad group's page instead of the city page. If the search terms report shows
+city searches, check the landing page match before adding more city keywords.
 
 ## 5. Audit and hand-over
 - [ ] 5.1 Independent audit agent in Chrome reviews the campaign against this plan.
