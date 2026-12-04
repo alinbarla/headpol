@@ -234,6 +234,5 @@ terms (not needed); the financial-services certification banner (not applicable 
 9. GTM-5R4PWQ2N still returns 404 (unpublished container). Harmless; remove the tag or publish
    the container.
 10. Out of scope for this run and left to the owner: booking buttons to "/#booking" (A2 #19) and
-    the "ord. 1 499 kr" reference price on the site. Under Swedish price-information rules a
-    shown reduction is measured from the lowest price actually charged in the previous 30 days,
-    so check that 1 499 kr qualifies before keeping it.
+    the "ord. 1 499 kr" reference price on the site. An "ord." price must be one that was really
+    charged; check Konsumentverket's guidance on price reductions before keeping it.
