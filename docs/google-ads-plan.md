@@ -127,7 +127,7 @@ before the owner sets the real start date and budget (5.3).
 
 All 9 landing pages and the 11 city pages returned 200 on 2026-12-04.
 
-**Low search volume (watch after launch):** 22 of 39 keywords show "Low search volume"
+**Low search volume (watch after launch):** 21 of 39 keywords show "Low search volume"
 and stay inactive until Google sees enough searches. That covers all 11 Område keywords,
 "strålkastarpolering stockholm" and most long-tail Besiktning/Pris keywords. Those
 searches are still caught by the active phrase keywords ("strålkastarpolering",
