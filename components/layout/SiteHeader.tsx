@@ -3,7 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { isClusterSlug } from "@/lib/content/slugs";
+import { isAdLandingSlug, isClusterSlug } from "@/lib/content/slugs";
+import { routing } from "@/lib/i18n";
+
+/**
+ * The path the visitor sees. Pages are prerendered under the hidden locale
+ * segment ("/sv/…", localePrefix "never"), so the server render reads that
+ * form while the browser shows "/…". Comparing without it keeps both renders
+ * the same.
+ */
+function visiblePath(pathname: string): string {
+  for (const locale of routing.locales) {
+    if (pathname === `/${locale}`) return "/";
+    if (pathname.startsWith(`/${locale}/`)) {
+      return pathname.slice(locale.length + 1);
+    }
+  }
+  return pathname;
+}
 
 type NavItem = {
   href: string;
@@ -55,10 +72,12 @@ function NavLinks({
 
 export function SiteHeader() {
   const t = useTranslations("nav");
-  const pathname = usePathname();
+  const pathname = visiblePath(usePathname());
   const isHome = pathname === "/";
+  // The home page and the ad landing pages have the booking form on the page.
+  const bookingOnPage = isHome || isAdLandingSlug(pathname.slice(1));
 
-  const bookingHref = isHome ? "#booking" : "/#booking";
+  const bookingHref = bookingOnPage ? "#booking" : "/#booking";
 
   const items: NavItem[] = [
     { href: "/stralkastarpolering", label: t("polishing") },

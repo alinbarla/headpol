@@ -5,7 +5,12 @@ import { PhoneCallLink } from "@/components/analytics/PhoneCallLink";
 import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY } from "@/lib/booking";
 import { AREA_PAGE_SLUGS, SERVICE_AREAS } from "@/lib/seo";
 
-export async function Footer() {
+export async function Footer({
+  bookingOnPage = false,
+}: {
+  /** The page has the booking form, so "Boka" jumps to it here. */
+  bookingOnPage?: boolean;
+} = {}) {
   const t = await getTranslations("footer");
   const tContact = await getTranslations("contact");
   const tNav = await getTranslations("nav");
@@ -26,7 +31,7 @@ export async function Footer() {
     { href: "/fore-bilder", label: "Före & efter" },
     { href: "/faq", label: tNav("faq") },
     { href: "/om-oss", label: tNav("about") },
-    { href: "/#booking", label: tNav("booking") },
+    { href: bookingOnPage ? "#booking" : "/#booking", label: tNav("booking") },
   ];
 
   const areaLinks = SERVICE_AREAS.map((area) => ({
@@ -53,12 +58,21 @@ export async function Footer() {
               <ul className="mt-4 space-y-2 text-sm text-text-secondary">
                 {links.map((link) => (
                   <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="cursor-pointer transition-colors hover:text-beam"
-                    >
-                      {link.label}
-                    </Link>
+                    {link.href.startsWith("#") ? (
+                      <a
+                        href={link.href}
+                        className="cursor-pointer transition-colors hover:text-beam"
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link
+                        href={link.href}
+                        className="cursor-pointer transition-colors hover:text-beam"
+                      >
+                        {link.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

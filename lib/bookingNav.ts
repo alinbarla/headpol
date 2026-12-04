@@ -1,7 +1,17 @@
-import { getProduct, type ProductId } from "@/lib/products";
+import { getProduct, isProductId, type ProductId } from "@/lib/products";
 
 /** Dispatched when a same-page CTA selects a booking service without navigation. */
 export const BOOKING_SET_SERVICE_EVENT = "booking:set-service";
+
+/**
+ * Reads a link to the home page's booking form: "/?service=ppf#booking" gives
+ * "ppf", "/#booking" gives null (no service). Any other link gives undefined.
+ */
+export function bookingHrefService(href: string): ProductId | null | undefined {
+  const match = /^\/(?:\?service=([a-z-]+))?#booking$/.exec(href);
+  if (!match) return undefined;
+  return isProductId(match[1]) ? match[1] : null;
+}
 
 /**
  * If the booking section is already on the page, update `?service=` + `#booking`,

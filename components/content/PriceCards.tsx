@@ -4,13 +4,21 @@ import {
   LayersIcon,
   ShieldIcon,
 } from "lucide-react";
+import { PageCtaButton } from "@/components/booking/PageCta";
 import { Button } from "@/components/ui/Button";
 import { PriceSticker } from "@/components/ui/PriceSticker";
 import type { ClusterPriceTier } from "@/lib/content/types";
 
 const ICONS = [CarFrontIcon, ShieldIcon, LayersIcon];
 
-export function PriceCards({ tiers }: { tiers: ClusterPriceTier[] }) {
+export function PriceCards({
+  tiers,
+  bookingOnPage = false,
+}: {
+  tiers: ClusterPriceTier[];
+  /** The page has the booking form: "Boka" selects the tier's service there. */
+  bookingOnPage?: boolean;
+}) {
   return (
     <div className="mt-10 grid items-stretch gap-6 md:grid-cols-3">
       {tiers.map((tier, index) => {
@@ -80,13 +88,14 @@ export function PriceCards({ tiers }: { tiers: ClusterPriceTier[] }) {
             ) : null}
 
             <div className="mt-8 flex flex-col gap-3">
-              <Button
+              <PageCtaButton
                 href={tier.href}
+                bookingOnPage={bookingOnPage}
                 variant={featured ? "primary" : "outline"}
                 className="w-full"
               >
                 {tier.cta}
-              </Button>
+              </PageCtaButton>
               {tier.moreHref && tier.moreCta ? (
                 <Button href={tier.moreHref} variant="ghost" className="w-full">
                   {tier.moreCta}

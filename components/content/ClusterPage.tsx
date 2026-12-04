@@ -8,9 +8,11 @@ import { ResultCompareDynamic } from "@/components/reviews/ResultCompareDynamic"
 import { LiveReviewRating } from "@/components/reviews/LiveReviewRating";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PhoneCallButton } from "@/components/analytics/PhoneCallLink";
-import { Button } from "@/components/ui/Button";
+import { BookingPickerDynamic } from "@/components/booking/BookingPickerDynamic";
+import { PageCtaButton, PageCtaLink } from "@/components/booking/PageCta";
 import { Container } from "@/components/ui/Container";
 import type { ClusterDoc } from "@/lib/content/types";
+import { isAdLandingSlug } from "@/lib/content/slugs";
 import { CONTACT_PHONE_DISPLAY } from "@/lib/booking";
 import { bookingUrl, type ProductId } from "@/lib/products";
 import { PpfYoutubeEmbed } from "@/components/media/PpfYoutubeEmbed";
@@ -33,6 +35,8 @@ export async function ClusterPage({
   jsonLd: Record<string, unknown>;
 }) {
   const t = await getTranslations({ locale: "sv", namespace: "cluster" });
+  // Ad landing pages carry the booking form; their booking links stay on the page.
+  const bookingOnPage = isAdLandingSlug(page.slug);
 
   return (
     <>
@@ -99,14 +103,21 @@ export async function ClusterPage({
                 </ul>
               ) : null}
               <div className="mt-5 flex flex-wrap gap-3">
-                <Button href={page.offerStrip.primaryHref}>
+                <PageCtaButton
+                  href={page.offerStrip.primaryHref}
+                  bookingOnPage={bookingOnPage}
+                >
                   {page.offerStrip.primaryCta}
-                </Button>
+                </PageCtaButton>
                 {page.offerStrip.secondaryHref &&
                 page.offerStrip.secondaryCta ? (
-                  <Button href={page.offerStrip.secondaryHref} variant="outline">
+                  <PageCtaButton
+                    href={page.offerStrip.secondaryHref}
+                    bookingOnPage={bookingOnPage}
+                    variant="outline"
+                  >
                     {page.offerStrip.secondaryCta}
-                  </Button>
+                  </PageCtaButton>
                 ) : null}
                 {page.offerStrip.tertiaryHref?.startsWith("tel:") &&
                 page.offerStrip.tertiaryCta ? (
@@ -115,9 +126,13 @@ export async function ClusterPage({
                   </PhoneCallButton>
                 ) : page.offerStrip.tertiaryHref &&
                   page.offerStrip.tertiaryCta ? (
-                  <Button href={page.offerStrip.tertiaryHref} variant="outline">
+                  <PageCtaButton
+                    href={page.offerStrip.tertiaryHref}
+                    bookingOnPage={bookingOnPage}
+                    variant="outline"
+                  >
                     {page.offerStrip.tertiaryCta}
-                  </Button>
+                  </PageCtaButton>
                 ) : null}
               </div>
             </aside>
@@ -157,7 +172,7 @@ export async function ClusterPage({
           ) : null}
 
           {page.priceTiers && page.priceTiers.length > 0 ? (
-            <PriceCards tiers={page.priceTiers} />
+            <PriceCards tiers={page.priceTiers} bookingOnPage={bookingOnPage} />
           ) : null}
 
           {!page.priceTiers &&
@@ -225,12 +240,13 @@ export async function ClusterPage({
                   ) : null}
                   {section.href && section.linkLabel ? (
                     <p className="mt-4">
-                      <Link
+                      <PageCtaLink
                         href={section.href}
+                        bookingOnPage={bookingOnPage}
                         className="text-sm font-semibold text-beam hover:underline"
                       >
                         {section.linkLabel}
-                      </Link>
+                      </PageCtaLink>
                     </p>
                   ) : null}
                 </section>
@@ -253,19 +269,24 @@ export async function ClusterPage({
                   )}
                   {section.href && section.linkLabel ? (
                     <p>
-                      <Link
+                      <PageCtaLink
                         href={section.href}
+                        bookingOnPage={bookingOnPage}
                         className="font-semibold text-beam hover:underline"
                       >
                         {section.linkLabel}
-                      </Link>
+                      </PageCtaLink>
                     </p>
                   ) : null}
                 </section>
               ))}
             </div>
           )}
+        </Container>
 
+        {bookingOnPage ? <BookingPickerDynamic /> : null}
+
+        <Container>
           {page.faqs && page.faqs.length > 0 && (
             <section className="mt-16 max-w-3xl">
               <h2 className="headline-display text-2xl font-bold text-text-primary sm:text-3xl">
@@ -289,12 +310,13 @@ export async function ClusterPage({
                       <p>{item.answer}</p>
                       {item.href && item.linkLabel ? (
                         <p className="mt-2">
-                          <Link
+                          <PageCtaLink
                             href={item.href}
+                            bookingOnPage={bookingOnPage}
                             className="font-semibold text-beam hover:underline"
                           >
                             {item.linkLabel}
-                          </Link>
+                          </PageCtaLink>
                         </p>
                       ) : null}
                     </div>
@@ -312,8 +334,9 @@ export async function ClusterPage({
               <ul className="mt-6 grid gap-4 sm:grid-cols-3">
                 {page.intentLinks.map((item) => (
                   <li key={item.href}>
-                    <Link
+                    <PageCtaLink
                       href={item.href}
+                      bookingOnPage={bookingOnPage}
                       className="flex h-full flex-col rounded-2xl border border-white/10 bg-void-elevated p-5 transition-colors hover:border-beam/40"
                     >
                       <span className="font-semibold text-text-primary">
@@ -322,7 +345,7 @@ export async function ClusterPage({
                       <span className="mt-2 text-sm leading-relaxed text-text-secondary">
                         {item.description}
                       </span>
-                    </Link>
+                    </PageCtaLink>
                   </li>
                 ))}
               </ul>
@@ -355,7 +378,12 @@ export async function ClusterPage({
             </h2>
             <p className="mt-3 text-text-secondary">{t("ctaBody")}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Button href={ctaBookingHref(page.kind)}>{t("ctaBook")}</Button>
+              <PageCtaButton
+                href={ctaBookingHref(page.kind)}
+                bookingOnPage={bookingOnPage}
+              >
+                {t("ctaBook")}
+              </PageCtaButton>
               <PhoneCallButton variant="outline">
                 {t("ctaCall")} · {CONTACT_PHONE_DISPLAY}
               </PhoneCallButton>
@@ -363,7 +391,7 @@ export async function ClusterPage({
           </aside>
         </Container>
       </main>
-      <Footer />
+      <Footer bookingOnPage={bookingOnPage} />
     </>
   );
 }
