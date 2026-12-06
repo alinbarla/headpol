@@ -256,6 +256,9 @@ terms (not needed); the financial-services certification banner (not applicable 
     upload the RETRACT row there; (b) send the one RETRACT through the Google Ads API
     (ConversionAdjustmentUploadService, order ID). The `stralkastarpolering-google` tools have no
     adjustment-upload tool yet, so this would be a small addition.
+    **2026-12-06, 22:46 Stockholm: done (option b), on the owner's instruction.** RETRACTION
+    uploaded through the API, validated first, accepted by Google (job 6013831653723968949).
+    Verify on 2026-12-07 that 12-04 shows 0 conversions for Bokning (webb).
 12. Daily review: scheduled task `stralkastarpolering-daily-ads-review` runs every day at 22:00
     (Opus 5.5) through the `stralkastarpolering-google` API tools (Google Ads, Search Console,
     GA4), the terminal and Chrome (deviceId 1031a318). It applies changes the data justifies
@@ -305,3 +308,11 @@ The old link to 297-757-5347 (googleAdsLinks/16118774890) was removed the same e
   auto-apply is still paused), adding 8 exact keywords to Polering. 6 of them are DIY wordings
   ("…med tandkräm", "…för hand", 4 × "biltema") that the campaign negatives block, so they cannot
   serve; "polera bilstrålkastare" and "polera strålkastare av glas" are fine. Keywords 53 → 61.
+  Owner confirmed that evening: they applied that card themselves.
+- **2026-12-06, evening:** the account is paused for payment ("Your account is paused – make a
+  payment", Ads web UI); no impressions since the 19:00 hour on 12-05. Owner item; nothing changed
+  for it. On the owner's instruction ("remove it") the test conversion (follow-up 11) was
+  retracted through the API: ConversionAdjustmentUploadService, RETRACTION on Bokning (webb),
+  order ID `d0653be3-7a37-497d-a878-6c3aee9912aa`, 22:46 Stockholm, accepted (job
+  6013831653723968949), script `stralkastarpolering-google/retract_test_conversion.py`, logged in
+  changes.jsonl. Check on 12-07 that 12-04 shows 0 Bokning (webb) conversions.
