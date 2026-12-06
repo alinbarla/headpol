@@ -295,3 +295,13 @@ call label; `region1.google-analytics.com/g/collect?tid=G-5FC03QW2M4` fires (gcs
 that has not accepted cookies, so it is a cookieless ping and not in Realtime); no console errors.
 GA4 → Google Ads link created to **186-123-3590** (googleAdsLinks/16481522139, personalization on).
 The old link to 297-757-5347 (googleAdsLinks/16118774890) was removed the same evening on the owner's go-ahead; 186-123-3590 is now the only linked Ads account.
+
+## 9. Daily review log
+- **2026-12-06:** 2 campaign negatives added, broad: "slipa" (search terms "slipa strålkastare",
+  "slipa lyktglas") and "polerkit" ("polerkit strålkastare"; the broad negative "kit" does not
+  match the compound word). Checked against all keywords: none blocked. Negatives 54 → 56.
+  Noted, not changed: on 2026-12-05 22:10 Stockholm someone signed in as teo@ applied an
+  "Add new keywords" recommendation in the web UI (client type Recommendations; KEYWORD
+  auto-apply is still paused), adding 8 exact keywords to Polering. 6 of them are DIY wordings
+  ("…med tandkräm", "…för hand", 4 × "biltema") that the campaign negatives block, so they cannot
+  serve; "polera bilstrålkastare" and "polera strålkastare av glas" are fine. Keywords 53 → 61.
