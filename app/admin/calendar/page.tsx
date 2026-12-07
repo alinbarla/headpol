@@ -8,6 +8,15 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { BookingCalendar } from "@/components/admin/BookingCalendar";
 import { CsvDownloadButton } from "@/components/admin/CsvDownloadButton";
 import { Button } from "@/components/shadcn/button";
+import {
+  OverrideForm,
+  OverrideList,
+} from "@/components/admin/AvailabilityForms";
+import { WEEKDAY_LABELS, WEEKDAY_ORDER } from "@/lib/admin/labels";
+
+function hh(hour: number): string {
+  return `${String(hour).padStart(2, "0")}:00`;
+}
 
 export const dynamic = "force-dynamic";
 
@@ -20,11 +29,18 @@ export default async function CalendarPage() {
   const from = addDaysToDateKey(today, -90);
   const to = addDaysToDateKey(today, 180);
 
-  const [bookings, overrides, rules] = await Promise.all([
+  const [bookings, overrides, rules, upcomingOverrides] = await Promise.all([
     listBookingsBetween(from, to),
     listOverrides(from, to),
     getBookingRules(),
+    // Days blocked or opened by hand: a little history so yesterday's mistake
+    // is still visible, and a year ahead for holidays.
+    listOverrides(addDaysToDateKey(today, -14), addDaysToDateKey(today, 365)),
   ]);
+
+  const openDays = WEEKDAY_ORDER.filter((day) => rules.weekdays.includes(day))
+    .map((day) => WEEKDAY_LABELS[day])
+    .join(", ");
 
   return (
     <AdminShell>
@@ -94,6 +110,25 @@ export default async function CalendarPage() {
           anchorTime={stockholmTime()}
         />
       </div>
+
+      <section id="availability" className="mt-10 scroll-mt-24">
+        <h2 className="text-lg font-semibold">Block or open whole days</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Regular hours: {openDays || "no days"}. Weekdays {hh(rules.startHour)}–
+          {hh(rules.endHour)}, Saturday {hh(rules.saturdayStartHour)}–
+          {hh(rules.saturdayEndHour)}, Sunday {hh(rules.sundayStartHour)}–
+          {hh(rules.sundayEndHour)}. Change them under Settings. Use this for
+          holidays, sick days or an extra open evening.
+        </p>
+        <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,24rem)_1fr]">
+          <OverrideForm
+            defaultDate={today}
+            defaultStart={hh(rules.startHour)}
+            defaultEnd={hh(rules.endHour)}
+          />
+          <OverrideList overrides={upcomingOverrides} today={today} />
+        </div>
+      </section>
     </AdminShell>
   );
 }

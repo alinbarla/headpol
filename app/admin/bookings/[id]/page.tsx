@@ -20,7 +20,6 @@ import {
   telLink,
 } from "@/lib/admin/labels";
 import { formatOre, fromDbTime } from "@/lib/booking";
-import { getReviewRequestSentAt } from "@/lib/reviewRequest";
 import { bookingConfirmationPath } from "@/lib/routes";
 import { SITE_URL } from "@/lib/seo";
 import { formatDateKey, formatTimestamp } from "@/lib/time";
@@ -58,10 +57,7 @@ export default async function BookingDetailPage({
   const booking = await getBookingById(id);
   if (!booking) notFound();
 
-  const [payments, reviewRequestSentAt] = await Promise.all([
-    getPaymentsForBooking(id),
-    getReviewRequestSentAt(id),
-  ]);
+  const payments = await getPaymentsForBooking(id);
 
   const phone = telLink(booking.customer_phone);
   const maps = mapsLink(booking.customer_address);
@@ -176,12 +172,6 @@ export default async function BookingDetailPage({
                     ? ` — ${booking.cancellation_reason}`
                     : ""
                 }`}
-              />
-            )}
-            {reviewRequestSentAt && (
-              <Row
-                label="Review request"
-                value={`Sent ${formatTimestamp(reviewRequestSentAt)}`}
               />
             )}
           </CardContent>

@@ -25,7 +25,7 @@ export default async function MailListPage() {
 
   return (
     <AdminShell>
-      <h1 className="text-2xl font-bold">Mail list</h1>
+      <h1 className="text-2xl font-bold">Leads</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Visitors who typed an email in the booking form and have no matching
         booking. The list updates automatically from heatmap form input.
