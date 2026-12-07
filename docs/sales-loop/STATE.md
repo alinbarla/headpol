@@ -1,13 +1,31 @@
 # Sales loop: state
 
-- Runs so far: 0 (created 2026-12-07).
-- Last run: none.
-- Discovery angles used: none yet.
+- Runs so far: 1.
+- Last run: 2026-12-07 22:25 (first run, started 25 min after the merged 22:00 Ads review).
+- Discovery angles used: run 1 = own funnel on mobile at 375 px + measurement audit (DB fields, GA4 events).
+  Next angles, in order: competitors' booking flows (Swedish headlight / mobile car-care), copy and offer on
+  /priser and /stralkastarpolering (ad landing page), chat/Lumi quality, partnerships (besiktning, garages).
+
+## Baseline (30 d to 2026-12-07, bots and test gclids excluded)
+
+| Segment | Sessions | Bookings | Conv. |
+|---|---|---|---|
+| Organic mobile | 157 | 3 | 1.9 % |
+| Direct mobile | 88 | 1 | 1.1 % |
+| Direct desktop (likely internal) | 105 | 0 | 0 |
+| Organic desktop | 35 | 0 | 0 |
+| Google Ads (real clicks) | ~18 | 0 | 0 |
+| All | 436 | 4 (net 4 397 kr) | 0.9 % |
+
+Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130. Mobile sessions typing a name (60 d): 8,
+of which 4 booked.
 
 ## Decisions
 
-(none yet)
+- 2026-12-07: first lever = mobile picker assist (cheap, safe, no copy or price change). Bigger picker redesign waits
+  until the funnel is measurable (ROADMAP 1).
 
 ## Waiting on data
 
-(none yet)
+- Mobile picker assist (0be03b8): judge when ≥ 60 mobile sessions reach the booking zone after deploy.
+- Ads: 0 conversions since launch 12-04 (176 kr spent); bidding stays Maximize clicks per plan A2 #8.

@@ -53,7 +53,8 @@
    proven relevant terms to phrase/exact keywords.
 4. Keywords: no impressions, low volume, low Quality Score parts, disapprovals.
 5. Ads and assets: Ad Strength, replace "Low" assets, at least 2 RSAs per ad group (unless the owner decided
-   otherwise in the plan), sitelinks/callouts/snippets/price assets valid and pointing at the right pages.
+   otherwise in the plan; on 2026-12-07 the owner removed the second Polering RSA because "renovering" can mean a
+   bathroom and "lyktor" can mean buying lights, so Polering keeps one RSA and those words stay out of its ads), sitelinks/callouts/snippets/price assets valid and pointing at the right pages.
 6. Bidding: follow the plan (A2 #8). Change strategy or targets only when its conditions are met, about 20 % at a
    time at most, not the same lever two days in a row; allow for learning periods and conversion delay.
 7. Recommendations: apply only those that fit the plan, dismiss wrong ones with a reason; never "Apply all", never

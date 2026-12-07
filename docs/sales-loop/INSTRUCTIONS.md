@@ -47,11 +47,14 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
 
 1. **Load.** Read this file, `ADS.md`, `LEARNINGS.md`, `STATE.md`, `DONE.md`, `ROADMAP.md`, the last 3 reports here
    and the last 7 Ads reports. Fix anything stale before acting. `git -C <repo> pull` first; check `git status` for other
-   sessions' work.
+   sessions' work. If the run starts within a few hours of an Ads review that already ran (an Ads report for today
+   exists), do only an Ads health check and append to that report; don't pull the same levers twice in one day.
 2. **Measure.** From the database (Stockholm dates, real bookings only, aggregates only): visitors, bookings,
    revenue, average order value, conversion rate per landing page and channel, booking funnel drop-off
    (`dropped_visitors`, `analytics_events`), chat → booking, callbacks → booking, gift cards issued/redeemed, repeat
-   customers. Compare with the previous period and with the numbers each shipped change was meant to move (in
+   customers. Exclude bots and `gclid like 'test%'`; read `analytics_events.input` only where `value <> ''`
+   (`booking-service` is always filled); treat desktop direct as probably internal until ROADMAP item 5 ships. Use
+   the baseline table in `STATE.md` and update it. Compare with the previous period and with the numbers each shipped change was meant to move (in
    `DONE.md`). Judge your past changes: kept, improved or reverted.
    **Then do the Google Ads and Search Console review in `ADS.md`** (yesterday is complete by the morning run):
    analyse, make the changes the data justifies within 60 kr/day, write the Ads report. Ads and search findings that
@@ -70,6 +73,11 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    commit, push, wait for the Vercel deploy, verify on the live site. Use parallel agents for independent items.
    If another session has uncommitted changes in the checkout, work in a separate git worktree from `origin/master`
    and push `HEAD:master`; never overwrite changes you didn't make.
+   Live verification: never type into the live booking, chat, gift-card or callback forms and never accept the
+   Analys consent (typing creates a `dropped_visitors` lead). Tap-only checks on the live site; anything with typing
+   runs on a local build (`npm run build && npm start`).
+   Measurement: custom `dataLayer` events do not reach GA4 yet (ROADMAP 2), and heatmap/input data needs consent.
+   Until a cookieless funnel counter exists (ROADMAP 1), judge changes on bookings and booking-zone sessions.
 5. **Keep going** until every roadmap item is shipped, dropped (with a reason) or truly waiting on data (name the
    number and threshold), or about 6 hours have passed, or a usage limit blocks. Two failures with the same cause
    on one item: stop that item, write a lesson, move on.
@@ -96,3 +104,7 @@ with the research rule: at least 5 comparable Stockholm offers found online, lin
 - 2026-12-07: first version, written from the owner's request.
 - 2026-12-07: owner added the "Never edit" section: the 60 kr/day Google Ads limit can never be raised or edited.
 - 2026-12-07: owner merged the 22:00 Ads review task into this loop. Its steps are now `ADS.md`, run in step 2.
+- 2026-12-07 (run 1): added the same-day Ads rule (health check only when today's Ads review already ran), the
+  data-cleaning rules for measurement (bots, test gclids, empty input rows, internal desktop traffic), the live
+  verification rule (tap only, no typing, no consent) and the measurement caveat (dataLayer → GA4 broken). Why: all
+  four cost time or risked a fake lead in run 1.
