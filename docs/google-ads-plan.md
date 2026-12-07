@@ -259,7 +259,9 @@ terms (not needed); the financial-services certification banner (not applicable 
     **2026-12-06, 22:46 Stockholm: done (option b), on the owner's instruction.** RETRACTION
     uploaded through the API, validated first, accepted by Google (job 6013831653723968949).
     Verify on 2026-12-07 that 12-04 shows 0 conversions for Bokning (webb).
-12. Daily review: scheduled task `stralkastarpolering-daily-ads-review` runs every day at 22:00
+12. **2026-12-07: merged into the daily sales loop** (scheduled task `stralkastarpolering-sales-loop`,
+    about 10:07 each morning; the Ads steps are in `docs/sales-loop/ADS.md`, same rules and 60 kr/day cap).
+    Before that: scheduled task `stralkastarpolering-daily-ads-review` ran every day at 22:00
     (Opus 5.5) through the `stralkastarpolering-google` API tools (Google Ads, Search Console,
     GA4), the terminal and Chrome (deviceId 1031a318). It applies changes the data justifies
     within this plan's rules and the 60 kr/day cap, and writes a report to

@@ -37,22 +37,25 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
   `begin; set local lock_timeout = '5s'; … commit;` and `notify pgrst, 'reload schema';`. Code must still work if
   the migration is missing (fallback on 42703 / PGRST204).
 - Earlier sales work and its rules: `docs/sales-tools/` (PLAN, ROADMAP, AUDITs), `docs/google-ads-plan.md`.
-- The 22:00 task `stralkastarpolering-daily-ads-review` owns the Google Ads account. You own the site, admin,
-  chat, emails and sales features. Want an Ads change? Add a dated line under §7 follow-ups in
-  `docs/google-ads-plan.md`; it picks it up. Read its last reports in
-  `C:\Users\nydat\OneDrive\Desktop\New folder\stralkastarpolering-google\reports\`.
-- Your files: this file, `LEARNINGS.md`, `STATE.md`, `ROADMAP.md`, `DONE.md`, `reports/YYYY-MM-DD.md`, all in `docs/sales-loop/`.
+- You own everything that sells: the site, admin, chat, emails, sales features, and (since 2026-12-07, when the
+  owner merged the old 22:00 Ads task into this loop) the Google Ads account and Search Console work. The Ads part
+  is in `ADS.md`, with its own fixed rules.
+- Your files: this file, `ADS.md`, `LEARNINGS.md`, `STATE.md`, `ROADMAP.md`, `DONE.md`, `reports/YYYY-MM-DD.md`, all
+  in `docs/sales-loop/`. Ads reports go to `C:\Users\nydat\OneDrive\Desktop\New folder\stralkastarpolering-google\reports\`.
 
 ## Each run
 
-1. **Load.** Read this file, `LEARNINGS.md`, `STATE.md`, `DONE.md`, `ROADMAP.md`, the last 3 reports here and the
-   last 3 Ads reports. Fix anything stale before acting. `git -C <repo> pull` first; check `git status` for other
+1. **Load.** Read this file, `ADS.md`, `LEARNINGS.md`, `STATE.md`, `DONE.md`, `ROADMAP.md`, the last 3 reports here
+   and the last 7 Ads reports. Fix anything stale before acting. `git -C <repo> pull` first; check `git status` for other
    sessions' work.
 2. **Measure.** From the database (Stockholm dates, real bookings only, aggregates only): visitors, bookings,
    revenue, average order value, conversion rate per landing page and channel, booking funnel drop-off
    (`dropped_visitors`, `analytics_events`), chat → booking, callbacks → booking, gift cards issued/redeemed, repeat
    customers. Compare with the previous period and with the numbers each shipped change was meant to move (in
    `DONE.md`). Judge your past changes: kept, improved or reverted.
+   **Then do the Google Ads and Search Console review in `ADS.md`** (yesterday is complete by the morning run):
+   analyse, make the changes the data justifies within 60 kr/day, write the Ads report. Ads and search findings that
+   need site work (landing pages, titles, new pages, tracking fixes) go into `ROADMAP.md`.
 3. **Discover.** Find new ways to sell more. Rotate angles each run and log them in `STATE.md`: competitors
    (Swedish headlight/car-care firms, mobile car services, booking flows of top local-service sites), the own funnel
    on mobile (use the built-in browser at 375px), copy and offers, trust and proof, speed, SEO pages for real search
@@ -92,3 +95,4 @@ with the research rule: at least 5 comparable Stockholm offers found online, lin
 
 - 2026-12-07: first version, written from the owner's request.
 - 2026-12-07: owner added the "Never edit" section: the 60 kr/day Google Ads limit can never be raised or edited.
+- 2026-12-07: owner merged the 22:00 Ads review task into this loop. Its steps are now `ADS.md`, run in step 2.
