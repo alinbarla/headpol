@@ -48,7 +48,12 @@ async function claimPushSlot(chatId: string): Promise<boolean> {
 }
 
 /** A chat was handed to Teo: phone notification plus an email with the transcript. */
-export async function notifyHandover(chat: ChatRow, reason: string, summary: string | null): Promise<void> {
+export async function notifyHandover(
+  chat: ChatRow,
+  reason: string,
+  summary: string | null,
+  options: { pushTitle?: string } = {}
+): Promise<void> {
   const [lines, visitor] = await Promise.all([
     listLines(chat.id).catch(() => []),
     getVisitor(chat.visitor_id).catch(() => null),
@@ -58,7 +63,7 @@ export async function notifyHandover(chat: ChatRow, reason: string, summary: str
 
   if (await claimPushSlot(chat.id)) {
     await pushToOwner({
-      title: visitor?.name ? `Chat: ${visitor.name} is waiting` : "New chat to answer",
+      title: options.pushTitle ?? (visitor?.name ? `Chat: ${visitor.name} is waiting` : "New chat to answer"),
       body: stripUrls(headline).slice(0, 160),
       url: chatUrl(chat.id),
       tag: `chat-${chat.id}`,
@@ -107,6 +112,17 @@ export async function notifyVisitorMessage(chat: ChatRow, text: string): Promise
   await pushToOwner({
     title: "New chat message",
     body: stripUrls(text).slice(0, 160),
+    url: chatUrl(chat.id),
+    tag: `chat-${chat.id}`,
+  });
+}
+
+/** A photo arrived in a chat that already is with Teo (the photo itself is never pushed or mailed). */
+export async function notifyVisitorPhoto(chat: ChatRow, caption: string | null): Promise<void> {
+  if (!(await claimPushSlot(chat.id))) return;
+  await pushToOwner({
+    title: "Photo from a visitor",
+    body: caption ? stripUrls(caption).slice(0, 160) : "Open the chat to see the photo.",
     url: chatUrl(chat.id),
     tag: `chat-${chat.id}`,
   });

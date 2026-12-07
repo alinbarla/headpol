@@ -13,6 +13,10 @@ export type ChatLine = {
   at: string;
   /** Booking button the AI attached to this answer. */
   book?: string | null;
+  /** The visitor sent a photo with this line (the file itself is never in the line). */
+  photo?: boolean;
+  /** The AI suggests sending a photo; the widget shows a "Skicka en bild" button. */
+  suggestPhoto?: boolean;
 };
 
 export const CHAT_ID_RE = /^[A-Za-z0-9_-]{22,64}$/;

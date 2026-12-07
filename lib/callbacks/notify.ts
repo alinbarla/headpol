@@ -88,3 +88,72 @@ export async function notifyCallback(row: CallbackRow): Promise<void> {
     console.error("[callback] email failed", error instanceof Error ? error.message.slice(0, 200) : error);
   }
 }
+
+/** Requests from everyone in the last hour (this one included); unknown counts as quiet. */
+async function recentCount(): Promise<number> {
+  try {
+    return await countRecentAll();
+  } catch (error) {
+    console.error("[business] count failed", error instanceof Error ? error.message.slice(0, 200) : error);
+    return 0;
+  }
+}
+
+/**
+ * A company sent the /foretag quote form: a push "Business request: <company>"
+ * and an email with every field. Runs after the response; failures are
+ * logged and swallowed. No email goes to the visitor.
+ */
+export async function notifyBusinessRequest(row: CallbackRow): Promise<void> {
+  const company = row.company ? plain(row.company, 80) : "Unknown company";
+  const name = row.name ? plain(row.name, 60) : "";
+  const cars = typeof row.fleet_size === "number" ? `${row.fleet_size} ${row.fleet_size === 1 ? "car" : "cars"}` : "";
+  const message = row.message ? plain(row.message, 1500) : "";
+  const email = row.email ? plain(row.email, 200) : "";
+  const headline = `Business request: ${company}`;
+
+  const recent = await recentCount();
+
+  try {
+    if (recent <= CALLBACK_PUSH_HOURLY_MAX) {
+      await pushToOwner({
+        title: headline.slice(0, 100),
+        body: [cars, name, row.phone].filter(Boolean).join(" · ").slice(0, 160),
+        url: "/callbacks?filter=business",
+        tag: `business-${row.id}`,
+      });
+    } else if (recent === CALLBACK_PUSH_HOURLY_MAX + 1) {
+      await pushToOwner({
+        title: "Many callback requests",
+        body: `More than ${CALLBACK_PUSH_HOURLY_MAX} in the last hour. Further ones this hour are only listed in Callbacks.`,
+        url: "/callbacks",
+        tag: "callback-flood",
+      });
+    }
+  } catch (error) {
+    console.error("[business] push failed", error instanceof Error ? error.message.slice(0, 200) : error);
+  }
+
+  try {
+    if (recent > CALLBACK_MAIL_HOURLY_MAX) return;
+    const lines = [
+      `Company: ${escapeHtml(company)}`,
+      name ? `Contact: ${escapeHtml(name)}` : null,
+      `Phone: <a href="${escapeHtml(phoneHref(row.phone))}">${escapeHtml(row.phone)}</a>`,
+      email ? `Email: ${escapeHtml(email)}` : null,
+      cars ? `Fleet: ${escapeHtml(cars)}` : null,
+      row.page ? `Page: ${escapeHtml(row.page)}` : null,
+    ].filter(Boolean);
+    await sendOwnerMail({
+      subject: headline.slice(0, 120),
+      html: `
+        <p>A company asked for a fleet quote on the business page (/foretag). The page promises one price for the whole fleet as a quote, and no response time.</p>
+        <p>${lines.join("<br/>")}</p>
+        ${message ? `<p>Message:<br/>${escapeHtml(message)}</p>` : ""}
+        <p><a href="${ADMIN_ORIGIN}/callbacks?filter=business">Open Callbacks in the admin</a> to mark it Called, No answer, Booked or Closed.</p>
+      `,
+    });
+  } catch (error) {
+    console.error("[business] email failed", error instanceof Error ? error.message.slice(0, 200) : error);
+  }
+}

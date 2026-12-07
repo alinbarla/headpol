@@ -3,6 +3,7 @@ import { z } from "zod";
 import { clientIpFromRequest } from "@/lib/analytics/rateLimit";
 import { CONTACT_PHONE_DISPLAY } from "@/lib/booking";
 import { hashIp } from "@/lib/chat/flow";
+import { cleanPage, NO_STORE, originAllowed } from "@/lib/callbacks/http";
 import { notifyCallback } from "@/lib/callbacks/notify";
 import {
   CALLBACK_WHEN,
@@ -19,8 +20,6 @@ import {
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-const NO_STORE = { "Cache-Control": "no-store" };
-
 /** What the visitor sees (Swedish). No promise of when Teo calls. */
 const MESSAGES = {
   bad: "Kontrollera uppgifterna och försök igen.",
@@ -35,25 +34,11 @@ const Body = z.object({
   when: z.enum(CALLBACK_WHEN).optional(),
   topic: z.string().max(600).optional(),
   page: z.string().max(600).optional(),
+  // Business requests have their own route (/api/callback/business); never accepted here.
   source: z.enum(["site", "chat"]).optional(),
   /** Honeypot: hidden from people, filled in by form-filling bots. */
   website: z.string().max(500).optional(),
 });
-
-/** Same-origin only, like the chat endpoint. */
-function originAllowed(request: Request): boolean {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  try {
-    const host = new URL(origin).host;
-    const self = request.headers.get("host");
-    if (self && host === self) return true;
-    const site = process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL).host : null;
-    return host === site || host === `www.${site}` || host === "stralkastarpolering.se" || host === "www.stralkastarpolering.se";
-  } catch {
-    return false;
-  }
-}
 
 function fail(code: keyof typeof MESSAGES, status: number) {
   return NextResponse.json({ error: { code, message: MESSAGES[code] } }, { status, headers: NO_STORE });
@@ -68,13 +53,6 @@ function clean(value: string | undefined, max: number): string | null {
   if (!value) return null;
   const text = value.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
   return text || null;
-}
-
-/** Only the path of the page the visitor was on, never a query string. */
-function cleanPage(value: string | undefined): string | null {
-  if (!value || !value.startsWith("/")) return null;
-  const path = value.split(/[?#]/)[0] ?? "";
-  return /^\/[\w\-./%]*$/.test(path) ? path.slice(0, 300) : null;
 }
 
 /**

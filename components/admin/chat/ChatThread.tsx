@@ -324,6 +324,27 @@ export function ChatThread({
   );
 }
 
+/** A visitor photo, loaded through the admin-only route (the bucket is private). */
+function PhotoView({ messageId }: { messageId: number }) {
+  const [failed, setFailed] = useState(false);
+  const src = `/api/chat/photo/${messageId}`;
+  if (failed) {
+    return <span className="mb-1 block text-xs text-muted-foreground">Photo not available (deleted or expired).</span>;
+  }
+  return (
+    <a href={src} target="_blank" rel="noopener noreferrer" className="mb-1 block">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt="Photo from the visitor"
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="max-h-72 w-full max-w-xs rounded-lg border border-border object-cover"
+      />
+    </a>
+  );
+}
+
 function Line({ line }: { line: ChatLine }) {
   if (line.role === "system") {
     return <p className="text-center text-[11px] text-muted-foreground">{line.text} · {time(line.at)}</p>;
@@ -343,7 +364,8 @@ function Line({ line }: { line: ChatLine }) {
         <span className="mb-0.5 block text-[10px] font-medium text-muted-foreground">
           {line.role === "visitor" ? "Visitor" : line.role === "ai" ? `${ASSISTANT_NAME} (AI)` : TEAM_NAME} · {time(line.at)}
         </span>
-        {line.text}
+        {line.photo ? <PhotoView messageId={line.id} /> : null}
+        {line.photo && line.text === "[Photo]" ? null : line.text}
         {book ? <span className="mt-1 block text-[11px] text-primary">Booking button: {book.nameSv} {book.priceLabel}</span> : null}
       </div>
     </div>

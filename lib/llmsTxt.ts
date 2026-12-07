@@ -59,6 +59,16 @@ export function buildLlmsTxt(): string {
     "## Information",
     "",
     ...info.map(pageLink),
+    link(
+      "Strålkastarpolering för företag",
+      localeUrl("sv", "foretag"),
+      "Offert med ett pris för hela flottan för bilhandlare, biluthyrare, taxibolag och servicebilar."
+    ),
+    link(
+      "Presentkort",
+      localeUrl("sv", "presentkort"),
+      "Presentkort på strålkastarpolering och PPF-folie. Inget betalas online; värdet dras av från priset."
+    ),
     "",
     "## Områden",
     "",

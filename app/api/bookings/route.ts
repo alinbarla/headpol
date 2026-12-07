@@ -5,6 +5,7 @@ import {
 } from "@/lib/attribution/classify";
 import {
   applyDailyBookingCaps,
+  bookingCountsByDate,
   buildAvailabilityMap,
   isDateAtBookingCap,
   isSlotOpen,
@@ -25,6 +26,8 @@ import {
 } from "@/lib/giftcards/engine";
 import { REFUSAL_LABELS_EN } from "@/lib/giftcards/rules";
 import { getProduct } from "@/lib/products";
+import { slotDealAmountOre } from "@/lib/slotDeals/rule";
+import { getSlotDealSettings } from "@/lib/slotDeals/settings";
 import { pushToOwner } from "@/lib/push";
 import { GIFT_RATE_MESSAGE, giftGate } from "@/app/api/giftcards/_lib/guard";
 import { bookingConfirmationPath } from "@/lib/routes";
@@ -45,12 +48,20 @@ export type BookingsGetResponse = {
   /** Open slot times per date. Dates absent from the map are closed. */
   availability: AvailabilityMap;
   rules: BookingRules;
+  /**
+   * The slot deal: the discount in öre and the open dates it applies to. Left
+   * out when the bookings could not be read (every day would look empty).
+   */
+  deal?: { amountOre: number; dates: string[] };
   error?: string;
 };
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const rules = await getBookingRules();
+  const [rules, dealSettings] = await Promise.all([
+    getBookingRules(),
+    getSlotDealSettings(),
+  ]);
 
   const today = stockholmDateKey();
   const from = normalizeDateKey(searchParams.get("from")) ?? today;
@@ -103,6 +114,20 @@ export async function GET(request: Request) {
     // them out without removing them from the schedule.
     const slots = applyDailyBookingCaps(availability, booked, rules);
 
+    // Slot deal: open days with no active booking inside the deal window. The
+    // same rule the booking route applies, so the picker never promises more.
+    const dealNow = new Date();
+    const bookedPerDate = bookingCountsByDate(booked);
+    const dealDates = Object.keys(availability).filter(
+      (dateKey) =>
+        slotDealAmountOre({
+          date: dateKey,
+          now: dealNow,
+          hasActiveBooking: (bookedPerDate.get(dateKey) ?? 0) > 0,
+          settings: dealSettings,
+        }) > 0
+    );
+
     // Vercel Hobby cannot run the 5-minute release cron, so tidy up here
     // instead. Only fires when a lapsed hold was actually observed, and never
     // blocks the response.
@@ -110,7 +135,12 @@ export async function GET(request: Request) {
       after(() => sweepExpiredHolds());
     }
 
-    return NextResponse.json({ slots, availability, rules });
+    return NextResponse.json({
+      slots,
+      availability,
+      rules,
+      deal: { amountOre: dealSettings.amountOre, dates: dealDates },
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json(
@@ -190,20 +220,37 @@ export async function POST(request: Request) {
 
     const product = getProduct(body.serviceId);
     // Always the catalog price: never trust a price or discount from the client.
-    const priceOre = product.priceOre;
+    const catalogPriceOre = product.priceOre;
 
     const giftCode =
       typeof body.giftCode === "string" && body.giftCode.trim()
         ? body.giftCode.trim().slice(0, 40)
         : null;
 
-    const dayCap = await dayBookingCount(date);
+    const dayCount = await dayBookingCount(date);
+    const dayCap = dayCount ?? 0;
     if (isDateAtBookingCap(date, dayCap, rules)) {
       return NextResponse.json(
         { error: "This time slot is already booked" },
         { status: 409 }
       );
     }
+
+    // Price order: catalog price, then the slot deal, then a gift card on what
+    // is left (never below 0). The deal is decided here from the clock and the
+    // bookings table; nothing the client sends can ask for it. If the day's
+    // bookings could not be read there is no deal rather than a guessed one.
+    const slotDiscountOre =
+      dayCount === null
+        ? 0
+        : slotDealAmountOre({
+            date,
+            now: new Date(),
+            hasActiveBooking: dayCount > 0,
+            settings: await getSlotDealSettings(),
+            priceOre: catalogPriceOre,
+          });
+    const priceOre = Math.max(0, catalogPriceOre - slotDiscountOre);
 
     // A code the visitor typed is checked before anything is stored, so a
     // refused code never leaves them with a booking at full price they
@@ -237,6 +284,7 @@ export async function POST(request: Request) {
       time,
       contact,
       priceOre,
+      slotDiscountOre,
       serviceId: product.id,
       attribution: body.attribution ?? null,
       analyticsSessionId: body.analyticsSessionId ?? null,
@@ -251,10 +299,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // The booking was stored at the full product price. Reserving the card
+    // The booking was stored at the catalog price minus the slot deal. Reserving the card
     // lowers bookings.price_ore and sets discount_ore (the engine is the only
     // writer of both). If the card was taken in the moment between the check
-    // and now, the booking still stands at full price and the visitor is told
+    // and now, the booking still stands without the card and the visitor is told
     // on the confirmation page and in the email.
     let gift: { code: string; discountOre: number } | null = null;
     let giftRefusal: string | null = null;
@@ -291,8 +339,10 @@ export async function POST(request: Request) {
         amountOre,
         address,
         serviceId: product.id,
+        slotDiscountOre,
+        catalogPriceOre,
         giftCard: gift
-          ? { code: gift.code, discountOre, fullPriceOre: priceOre }
+          ? { code: gift.code, discountOre, fullPriceOre: catalogPriceOre }
           : null,
         giftCodeNotApplied: Boolean(giftCode && !gift),
       }),
@@ -306,8 +356,10 @@ export async function POST(request: Request) {
         amountOre,
         source: "web",
         serviceId: product.id,
+        slotDiscountOre,
+        catalogPriceOre,
         giftCard: gift
-          ? { code: gift.code, discountOre, fullPriceOre: priceOre }
+          ? { code: gift.code, discountOre, fullPriceOre: catalogPriceOre }
           : null,
         giftCodeRefused: giftCode && !gift ? (giftRefusal ?? "unknown") : null,
       }),
@@ -326,6 +378,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         booking: booking.data,
+        slotDiscountOre,
         giftCard: giftCode
           ? gift
             ? { applied: true, discountOre }
@@ -339,8 +392,11 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[booking] create failed", error);
+    return NextResponse.json(
+      { error: "Could not save the booking. Please try again." },
+      { status: 500 }
+    );
   }
 }
 
@@ -375,6 +431,8 @@ async function insertBooking(input: {
     locale: string;
   };
   priceOre: number;
+  /** Already taken off priceOre; stored on its own column. */
+  slotDiscountOre: number;
   serviceId: string;
   attribution?: Partial<AttributionInput> | null;
   analyticsSessionId?: string | null;
@@ -391,6 +449,11 @@ async function insertBooking(input: {
     status: "confirmed" as const,
     payment_status: "unpaid" as const,
     price_ore: input.priceOre,
+    // Only sent when there is a deal, so a booking without one never depends
+    // on the column existing.
+    ...(input.slotDiscountOre > 0
+      ? { slot_discount_ore: input.slotDiscountOre }
+      : {}),
     service_id: input.serviceId,
     source: "web" as const,
     hold_expires_at: null,
@@ -444,13 +507,15 @@ async function insertBooking(input: {
     if (error.code === "23505") {
       return { error: "This time slot is already booked", status: 409 };
     }
-    return { error: error.message, status: 500 };
+    console.error("[booking] insert failed", error.code, error.message);
+    return { error: "Could not save the booking. Please try again.", status: 500 };
   }
 
   return { data: data as InsertedBooking };
 }
 
-async function dayBookingCount(dateKey: string): Promise<number> {
+/** Active bookings on a day, or null when they could not be read. */
+async function dayBookingCount(dateKey: string): Promise<number | null> {
   const supabase = getSupabaseAdminClient();
   const { data, error } = await withSupabaseTimeout(
     supabase
@@ -460,7 +525,7 @@ async function dayBookingCount(dateKey: string): Promise<number> {
       .in("status", [...SLOT_OCCUPYING_STATUSES])
   );
 
-  if (error || !data) return 0;
+  if (error || !data) return null;
 
   const now = Date.now();
   return data.filter((row) => {

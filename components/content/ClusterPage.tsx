@@ -16,6 +16,7 @@ import { isAdLandingSlug } from "@/lib/content/slugs";
 import { CONTACT_PHONE_DISPLAY } from "@/lib/booking";
 import { bookingUrl, type ProductId } from "@/lib/products";
 import { PpfYoutubeEmbed } from "@/components/media/PpfYoutubeEmbed";
+import { SendPhotoButton } from "@/components/chat/SendPhotoButton";
 
 function ctaBookingHref(kind: ClusterDoc["kind"]): string {
   const byKind: Partial<Record<ClusterDoc["kind"], ProductId>> = {
@@ -79,6 +80,28 @@ export async function ClusterPage({
             {page.lead}
           </p>
 
+          {page.notice ? (
+            <aside
+              className="mt-6 max-w-3xl rounded-2xl border border-pulse/40 bg-pulse/10 p-5 sm:p-6"
+              aria-labelledby="page-notice-heading"
+            >
+              <h2
+                id="page-notice-heading"
+                className="headline-display text-lg font-bold text-text-primary sm:text-xl"
+              >
+                {page.notice.heading}
+              </h2>
+              {page.notice.body.map((paragraph) => (
+                <p
+                  key={paragraph.slice(0, 48)}
+                  className="mt-2 text-sm leading-relaxed text-text-secondary sm:text-base"
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </aside>
+          ) : null}
+
           {page.offerStrip ? (
             <aside
               className="mt-8 max-w-3xl rounded-2xl border border-beam/25 bg-beam/5 p-5 sm:p-6"
@@ -136,6 +159,77 @@ export async function ClusterPage({
                 ) : null}
               </div>
             </aside>
+          ) : null}
+
+          {page.photoPrompt ? (
+            <aside
+              className="mt-4 flex max-w-3xl flex-col gap-4 rounded-2xl border border-white/10 bg-void-elevated p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+              aria-labelledby="page-photo-heading"
+            >
+              <div>
+                <h2
+                  id="page-photo-heading"
+                  className="headline-display text-lg font-bold text-text-primary"
+                >
+                  {page.photoPrompt.heading}
+                </h2>
+                <p className="mt-1 text-sm leading-relaxed text-text-secondary">
+                  {page.photoPrompt.body}
+                </p>
+              </div>
+              <SendPhotoButton
+                label={page.photoPrompt.label}
+                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/80 bg-transparent px-6 py-3 font-display text-sm font-semibold text-white transition-colors hover:border-beam hover:bg-beam hover:text-void focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-beam"
+              />
+            </aside>
+          ) : null}
+
+          {page.fitCheck ? (
+            <section className="mt-10 max-w-4xl" aria-labelledby="page-fit-heading">
+              <h2
+                id="page-fit-heading"
+                className="headline-display text-xl font-bold text-text-primary sm:text-2xl"
+              >
+                {page.fitCheck.heading}
+              </h2>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl border border-beam/25 bg-beam/5 p-5">
+                  <h3 className="font-semibold text-text-primary">
+                    {page.fitCheck.fixesTitle}
+                  </h3>
+                  <ul className="mt-3 space-y-2 text-sm text-text-secondary">
+                    {page.fitCheck.fixes.map((item) => (
+                      <li key={item} className="flex gap-2">
+                        <span className="text-beam" aria-hidden="true">
+                          ✓
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-void-elevated p-5">
+                  <h3 className="font-semibold text-text-primary">
+                    {page.fitCheck.notFixesTitle}
+                  </h3>
+                  <ul className="mt-3 space-y-2 text-sm text-text-secondary">
+                    {page.fitCheck.notFixes.map((item) => (
+                      <li key={item} className="flex gap-2">
+                        <span className="text-text-muted" aria-hidden="true">
+                          ✕
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              {page.fitCheck.note ? (
+                <p className="mt-4 max-w-3xl text-sm leading-relaxed text-text-muted">
+                  {page.fitCheck.note}
+                </p>
+              ) : null}
+            </section>
           ) : null}
 
           {page.kind === "service-ppf" ? (
@@ -282,6 +376,27 @@ export async function ClusterPage({
               ))}
             </div>
           )}
+
+          {page.sources && page.sources.length > 0 ? (
+            <aside className="mt-10 max-w-3xl border-t border-white/10 pt-6" aria-labelledby="page-sources-heading">
+              <h2 id="page-sources-heading" className="text-sm font-semibold text-text-primary">
+                Källor
+              </h2>
+              <ul className="mt-2 space-y-1 text-sm text-text-muted">
+                {page.sources.map((source) => (
+                  <li key={source.href}>
+                    <a
+                      href={source.href}
+                      rel="noopener"
+                      className="underline-offset-4 transition-colors hover:text-beam hover:underline"
+                    >
+                      {source.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          ) : null}
         </Container>
 
         {bookingOnPage ? <BookingPickerDynamic /> : null}

@@ -464,13 +464,27 @@ export async function rescheduleBooking(input: {
   // follows the booking with no extra step. Flows that replace a booking with
   // a new row must call moveBookingReservation (lib/giftcards/engine.ts).
   const supabase = getSupabaseAdminClient();
-  const { error } = await supabase
+  const moved = {
+    booking_date: parsed.data.date,
+    booking_time: toDbTime(parsed.data.time),
+    // The new time gets its own reminder (cron/reminders), also when the
+    // old one was already sent.
+    reminder_sent_at: null,
+  };
+  let { error } = await supabase
     .from("bookings")
     .update({
-      booking_date: parsed.data.date,
-      booking_time: toDbTime(parsed.data.time),
+      ...moved,
+      reminder_attempts: 0,
+      // The reminder lead time counts from the move (lib/reminders/schedule).
+      rescheduled_at: new Date().toISOString(),
     })
     .eq("id", parsed.data.id);
+
+  if (error && (error.code === "42703" || error.code === "PGRST204")) {
+    // Migration 202612080104 not applied yet: move without the new columns.
+    ({ error } = await supabase.from("bookings").update(moved).eq("id", parsed.data.id));
+  }
 
   if (error) {
     if (error.code === "23505") return fail("That slot is already booked");

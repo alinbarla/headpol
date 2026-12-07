@@ -173,7 +173,9 @@ export default async function AdminTodayPage({
                     ) : null}
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    {whenLabelEn(callback.preferred_time)}
+                    {callback.source === "business"
+                      ? `Business: ${callback.company ?? "?"}${callback.fleet_size ? ` · ${callback.fleet_size} cars` : ""}`
+                      : whenLabelEn(callback.preferred_time)}
                     {callback.topic ? ` · ${callback.topic}` : ""}
                     {` · ${formatTimestamp(callback.created_at)}`}
                   </span>

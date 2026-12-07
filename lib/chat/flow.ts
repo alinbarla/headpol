@@ -1,8 +1,9 @@
 import "server-only";
 
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { after } from "next/server";
 import {
+  ASSISTANT_NAME,
   asksForPerson,
   isChatId,
   MAX_LINES_PER_CHAT,
@@ -15,7 +16,15 @@ import {
 } from "@/lib/chat/core";
 import { estimateUsd, runAi } from "@/lib/chat/ai";
 import { knowledge, nextOpenTimes } from "@/lib/chat/knowledge";
-import { notifyHandover, notifyVisitorMessage } from "@/lib/chat/notify";
+import { notifyHandover, notifyVisitorMessage, notifyVisitorPhoto } from "@/lib/chat/notify";
+import {
+  detectImageType,
+  MAX_PHOTO_BYTES,
+  MAX_PHOTOS_PER_CHAT,
+  PHOTO_PLACEHOLDER,
+  photoPath,
+} from "@/lib/chat/photo";
+import { listChatPhotoNames, removePhotoQuietly, uploadPhoto } from "@/lib/chat/photoStore";
 import { getChatSettings, isAiConfigured } from "@/lib/chat/settings";
 import {
   addLine,
@@ -45,6 +54,12 @@ export const LINES = {
   rate: "Du har skickat många meddelanden på kort tid. Vänta en stund och försök igen.",
   tooLong: "Chatten har blivit lång. Starta en ny chatt eller ring oss.",
   error: "Något gick fel. Försök igen om en stund.",
+  handoverPhoto: `Tack för bilden! ${TEAM_NAME} tittar på den själv (${ASSISTANT_NAME} kan inte se bilder) och svarar dig här i chatten. Lämna gärna ditt telefonnummer eller din e-post, så når han dig även om du lämnar sidan.`,
+  handoverPhotoNoAi: `Tack för bilden! ${TEAM_NAME} tittar på den själv och svarar dig här i chatten. Lämna gärna ditt telefonnummer eller din e-post, så når han dig även om du lämnar sidan.`,
+  photoRate: "Du har skickat många bilder på kort tid. Vänta en stund och försök igen.",
+  photoTooMany: `Du har skickat många bilder i den här chatten. Beskriv resten i text, så svarar ${TEAM_NAME} här.`,
+  photoBad: "Bilden gick inte att använda. Välj en JPEG-, PNG- eller WebP-bild.",
+  photoBig: "Bilden är för stor. Försök med en annan bild eller ta en ny.",
 } as const;
 
 export class ChatError extends Error {
@@ -131,11 +146,17 @@ export async function monthSpendUsd(): Promise<number> {
  * Hands the chat to Teo once (conditional update), tells the visitor, and
  * notifies the owner after the response is sent.
  */
-async function handover(chat: ChatRow, reason: string, summary: string | null, line: string): Promise<ChatLine | null> {
+async function handover(
+  chat: ChatRow,
+  reason: string,
+  summary: string | null,
+  line: string,
+  pushTitle?: string
+): Promise<ChatLine | null> {
   const claimed = await claimHandover(chat.id, reason, summary);
   if (!claimed) return null;
   const system = await addLine(chat.id, "system", line, { reason });
-  after(() => notifyHandover({ ...chat, status: "waiting", summary }, reason, summary).catch((error) => console.error("[chat] handover notify", error)));
+  after(() => notifyHandover({ ...chat, status: "waiting", summary }, reason, summary, { pushTitle }).catch((error) => console.error("[chat] handover notify", error)));
   return system;
 }
 
@@ -245,6 +266,7 @@ export async function postChat(input: PostInput): Promise<PostResult> {
   }
 
   let book: string | null = null;
+  let suggestPhoto = false;
   let handoff: { reason: string; summary: string } | null = null;
   for (const tool of reply.tools) {
     if (tool.name === "save_contact") {
@@ -257,6 +279,8 @@ export async function postChat(input: PostInput): Promise<PostResult> {
       });
     } else if (tool.name === "suggest_booking" && isProductId(tool.input.service)) {
       book = tool.input.service;
+    } else if (tool.name === "suggest_photo") {
+      suggestPhoto = true;
     } else if (tool.name === "handoff_to_team") {
       handoff = {
         reason: String(tool.input.reason ?? "AI handoff").slice(0, 200),
@@ -266,7 +290,12 @@ export async function postChat(input: PostInput): Promise<PostResult> {
   }
 
   if (reply.text) {
-    out.push(await addLine(chat.id, "ai", reply.text, { book, usd: reply.usd, stop: reply.stop }));
+    out.push(await addLine(chat.id, "ai", reply.text, {
+        book,
+        usd: reply.usd,
+        stop: reply.stop,
+        ...(suggestPhoto ? { suggest_photo: true } : {}),
+      }));
     if (book) await updateChat(chat.id, { booking_suggested_at: new Date().toISOString() });
   }
 
@@ -294,4 +323,133 @@ export async function pollChat(visitor: string, chatId: string, afterId: number)
   const lines = (await listLines(chatId, { after: afterId, limit: 50 })).filter((line) => line.role !== "visitor");
   const typing = Boolean(chat.team_typing_until && new Date(chat.team_typing_until).getTime() > Date.now());
   return { status: chat.status, lines, typing };
+}
+
+// ── Photo to Teo ────────────────────────────────────────────────────────────
+
+export type PhotoInput = {
+  visitor: string;
+  chat: string | null;
+  text: string;
+  page: string | null;
+  ip: string | null;
+  file: File;
+};
+
+/** Parses the multipart form of the upload route. Throws ChatError on bad input. */
+export function parsePhotoForm(form: FormData, ip: string | null): PhotoInput {
+  const visitor = form.get("visitor");
+  const chatRaw = form.get("chat");
+  const file = form.get("file");
+  if (!isChatId(visitor)) throw new ChatError("bad", 400, "bad visitor");
+  const chat = typeof chatRaw !== "string" || chatRaw === "" ? null : isChatId(chatRaw) ? chatRaw : undefined;
+  if (chat === undefined) throw new ChatError("bad", 400, "bad chat");
+  if (!(file instanceof File)) throw new ChatError("bad", 400, "no file");
+  const pageRaw = form.get("page");
+  const page = typeof pageRaw === "string" && pageRaw.startsWith("/") ? pageRaw.slice(0, 300) : null;
+  return { visitor, chat, text: cleanText(form.get("text")), page, ip, file };
+}
+
+/**
+ * Photo limits on top of the shared chat gate (which already counted this
+ * request): 6 an hour per visitor and 15 an hour per IP, from the same ledger.
+ */
+async function countPhotoHits(column: "visitor_id" | "ip_hash", value: string): Promise<number> {
+  const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+  const { count: n, error } = await withSupabaseTimeout(
+    getSupabaseAdminClient()
+      .from("chat_hits")
+      .select("id", { count: "exact", head: true })
+      .eq(column, value)
+      .eq("kind", "photo")
+      .gt("created_at", hourAgo)
+  );
+  if (error) throw new ChatError("server", 500, error.message);
+  return n ?? 0;
+}
+
+/** A request without a readable IP shares one bucket ("none"), like the shared gate. */
+async function photoGate(visitor: string, ipHash: string | null): Promise<boolean> {
+  if ((await countPhotoHits("visitor_id", visitor)) > 6) return false;
+  if ((await countPhotoHits("ip_hash", ipHash ?? "none")) > 15) return false;
+  return true;
+}
+
+/**
+ * Per-IP photo limit checked by the upload route BEFORE the body is read, so a
+ * flood of big uploads is refused without parsing them. Throws ChatError.
+ */
+export async function photoPreGate(ip: string | null): Promise<void> {
+  if ((await countPhotoHits("ip_hash", hashIp(ip) ?? "none")) > 15) {
+    throw new ChatError("rate", 429, LINES.photoRate);
+  }
+}
+
+/**
+ * A visitor sends a photo. It is never required and the AI never sees it:
+ * the line is stored with the file's path, the chat goes to Teo (the same
+ * handover as "Prata med Teo") and he gets a push.
+ */
+export async function postPhoto(input: PhotoInput): Promise<PostResult> {
+  const settings = await getChatSettings();
+  if (!settings.enabled) throw new ChatError("off", 403, "chat is off");
+
+  // Cheap checks first, before any database work.
+  if (input.file.size > MAX_PHOTO_BYTES) throw new ChatError("bad", 413, LINES.photoBig);
+  if (input.file.size < 12) throw new ChatError("bad", 400, LINES.photoBad);
+  const bytes = new Uint8Array(await input.file.arrayBuffer());
+  const type = detectImageType(bytes);
+  if (!type) throw new ChatError("bad", 415, LINES.photoBad);
+
+  const ipHash = hashIp(input.ip);
+  if (!(await gate(input.visitor, ipHash, "photo")) || !(await photoGate(input.visitor, ipHash))) {
+    throw new ChatError("rate", 429, LINES.photoRate);
+  }
+  await touchVisitor({ id: input.visitor, ipHash, locale: "sv" });
+
+  // Same ownership rule as the chat route: the visitor id must match the chat's.
+  let chat = input.chat ? await getChat(input.chat) : null;
+  if (chat && chat.visitor_id !== input.visitor) throw new ChatError("bad", 404, "not found");
+  if (!chat || chat.status === "closed") {
+    const id = chat ? newChatId() : (input.chat ?? newChatId());
+    chat = await createChat({ id, visitorId: input.visitor, page: input.page, locale: "sv" });
+  } else if (input.page && input.page !== chat.page) {
+    await updateChat(chat.id, { page: input.page });
+    chat = { ...chat, page: input.page };
+  }
+
+  if ((await countLines(chat.id)) >= MAX_LINES_PER_CHAT) throw new ChatError("gone", 409, LINES.tooLong);
+  if ((await listChatPhotoNames(chat.id)).length >= MAX_PHOTOS_PER_CHAT) {
+    throw new ChatError("rate", 429, LINES.photoTooMany);
+  }
+
+  const path = photoPath(chat.id, randomUUID(), type);
+  await uploadPhoto(path, bytes, type);
+
+  const out: ChatLine[] = [];
+  try {
+    out.push(await addLine(chat.id, "visitor", input.text || PHOTO_PLACEHOLDER, { photo: path, bytes: bytes.length, type }));
+  } catch (error) {
+    await removePhotoQuietly(path);
+    throw error;
+  }
+  const contact = sniffContact(input.text);
+  if (contact.email || contact.phone) await saveVisitorContact(input.visitor, contact);
+
+  if (chat.status === "waiting" || chat.status === "human") {
+    const current = chat;
+    after(() => notifyVisitorPhoto(current, input.text || null).catch((error) => console.error("[chat] photo notify", error)));
+    return { chat: chat.id, status: chat.status, lines: out };
+  }
+
+  const summary = input.text ? `Photo from a visitor: ${input.text}` : "Photo from a visitor";
+  const system = await handover(
+    chat,
+    "sent a photo",
+    summary,
+    settings.aiEnabled && isAiConfigured() ? LINES.handoverPhoto : LINES.handoverPhotoNoAi,
+    "Photo from a visitor"
+  );
+  if (system) out.push(system);
+  return { chat: chat.id, status: "waiting", lines: out };
 }

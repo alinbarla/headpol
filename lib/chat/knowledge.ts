@@ -20,7 +20,9 @@ import {
   type GiftCardSettings,
 } from "@/lib/giftcards/settings";
 import { TEAM_NAME } from "@/lib/chat/core";
-import { PRODUCT_LIST } from "@/lib/products";
+import { COMBO_SAVINGS_ORE, PRODUCT_LIST, PRODUCTS } from "@/lib/products";
+import { DEFAULT_SLOT_DEAL_SETTINGS, type SlotDealSettings } from "@/lib/slotDeals/rule";
+import { getSlotDealSettings } from "@/lib/slotDeals/settings";
 import {
   getSupabaseAdminClient,
   withSupabaseTimeout,
@@ -80,10 +82,33 @@ ${lines.join("\n")}
 
 ## Ring mig upp
 Besökaren kan be ${TEAM_NAME} ringa upp: välj "Ring mig upp" i chattens meny (⋮ uppe till höger) och fyll i telefonnummer och när det passar (så snart som möjligt, idag, ikväll eller imorgon). Det finns också en knapp "Ring mig upp" bredvid bokningsknapparna på sidorna. Lova aldrig när ${TEAM_NAME} ringer.
+
+## Skicka en bild
+Besökaren kan skicka en bild på strålkastarna: kameraikonen vid meddelanderutan, "Skicka en bild" i chattens meny (⋮) eller knappen du själv visar. Bilden är alltid frivillig. Den går direkt till ${TEAM_NAME}, som tittar på den själv, och chatten lämnas då över till honom. Du kan inte se bilder. Bilden förminskas i besökarens webbläsare och platsdata tas bort innan den skickas; bara ${TEAM_NAME} ser den. Föreslå en bild bara när besökaren är osäker på om polering hjälper. Lova aldrig en svarstid.
 `;
 }
 
-export function staticKnowledge(rules: BookingRules, gift: GiftCardSettings = DEFAULT_GIFT_CARD_SETTINGS): string {
+/** One-click PPF add-on and the "Lediga tider i veckan" slot deal, from the catalog and the owner's settings. */
+function bookingExtrasKnowledge(deal: SlotDealSettings): string {
+  const addOn = PRODUCTS["polering-ppf"].priceOre - PRODUCTS.polering.priceOre;
+  const lines = [
+    `- PPF-tillval: när man väljer Polering i bokningen kan man med ett klick lägga till PPF-folie (${kr(addOn)} extra, totalt ${kr(PRODUCTS["polering-ppf"].priceOre)} för Polering + PPF). Det är ${kr(COMBO_SAVINGS_ORE)} billigare än att köpa båda var för sig. Hitta aldrig på andra priser.`,
+  ];
+  if (deal.enabled) {
+    lines.push(
+      `- Tidsrabatt: en tid på en dag utan andra bokningar, tidigast ${deal.minDaysAhead} och senast ${deal.maxDaysAhead} dagar fram, ger ${kr(deal.amountOre)} rabatt. Sådana tider märks "−${kr(deal.amountOre)}" under "Lediga tider i veckan" i bokningen. Idag och i morgon gäller ordinarie pris. Rabatten dras av före ett eventuellt presentkort. Lova aldrig rabatt på en viss tid; det är bokningen som visar om den gäller.`
+    );
+  }
+  return `## Tillval och rabatter i bokningen
+${lines.join("\n")}
+`;
+}
+
+export function staticKnowledge(
+  rules: BookingRules,
+  gift: GiftCardSettings = DEFAULT_GIFT_CARD_SETTINGS,
+  deal: SlotDealSettings = DEFAULT_SLOT_DEAL_SETTINGS
+): string {
   const products = PRODUCT_LIST.map(
     (p) =>
       `- ${p.nameSv} (id: ${p.id}): ${kr(p.priceOre)} per par (ordinarie ${kr(p.listPriceOre)}), inklusive moms. ${p.shortSv}.`
@@ -125,6 +150,19 @@ ${trust}
 ${benefits}
 
 ${giftAndCallbackKnowledge(gift)}
+${bookingExtrasKnowledge(deal)}
+## Besiktning
+- Sidan /stralkastare-besiktning förklarar vad besiktningen kontrollerar på strålkastarna och vad polering fixar.
+- Står det efterkontroll på protokollet (bedömning 2) är tiden normalt en månad, en vecka om bilen har underkänts vid fler än två kontrollbesiktningar i följd. Sista dagen står på protokollet. Görs efterkontrollen inte i tid får bilen körförbud (Transportstyrelsen). 2x är en enkel brist: den ska åtgärdas men kräver ingen efterkontroll, om det inte är fem eller fler eller samma brist finns kvar vid nästa besiktning.
+- Polering hjälper när felet sitter i glasets yta: gula, matta eller grumliga glas som ger svagt eller utspritt ljus. Polering hjälper inte mot sprickor, imma eller vatten på insidan, felinställning, trasig lampa eller skadad reflektor.
+- Lova aldrig att bilen går igenom efterkontrollen. Är besökaren osäker: föreslå en bild på strålkastarna (frivilligt).
+- Säg inget om besiktningsregler utöver det här; hänvisa till protokollet eller Transportstyrelsen.
+
+## Företagskunder
+- Bilhandlare, biluthyrare, taxibolag och företag med servicebilar: sidan /foretag. Vi kommer till företaget och polerar flera bilar under samma besök.
+- Det finns inga fasta företagspriser. Företaget får ett pris för hela flottan i en offert. Nämn inga siffror och ingen rabatt.
+- Hänvisa till formuläret "Begär offert" på /foretag, eller "Ring mig upp" / telefon. Lova aldrig när Teo hör av sig.
+
 ## Vanliga frågor (svaren är godkända av företaget)
 ${faq}
 `;
@@ -134,8 +172,12 @@ let cache: { text: string; at: number } | null = null;
 
 export async function knowledge(): Promise<string> {
   if (cache && Date.now() - cache.at < 10 * 60_000) return cache.text;
-  const [rules, gift] = await Promise.all([getBookingRules(), getGiftCardSettings()]);
-  const text = staticKnowledge(rules, gift);
+  const [rules, gift, deal] = await Promise.all([
+    getBookingRules(),
+    getGiftCardSettings(),
+    getSlotDealSettings(),
+  ]);
+  const text = staticKnowledge(rules, gift, deal);
   cache = { text, at: Date.now() };
   return text;
 }

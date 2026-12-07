@@ -475,6 +475,8 @@
       }
     ],
     "giftLabel": "Presentkort",
+    "dealLabel": "Tidsrabatt",
+    "dealHint": "Rabatt för en ledig tid i veckan. Den ingår redan i priset ovan.",
     "giftHint": "Reserverat för den här bokningen och dras av när jobbet är klart. Avbokar du får du tillbaka presentkortet.",
     "payAfterNoteGift": "Ingen betalning nu. Du betalar resten när jobbet är klart.",
     "giftNoVatNote": "Presentkortet är avdraget.",

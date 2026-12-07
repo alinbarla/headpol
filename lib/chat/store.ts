@@ -5,6 +5,7 @@ import {
   withSupabaseTimeout,
 } from "@/lib/supabase/server";
 import type { ChatLine, ChatRole, ChatStatus } from "@/lib/chat/core";
+import { removeChatPhotos } from "@/lib/chat/photoStore";
 
 export type ChatRow = {
   id: string;
@@ -56,7 +57,10 @@ async function must<T>(query: PromiseLike<{ data: T; error: { message: string } 
 
 export function toLine(row: MessageRow): ChatLine {
   const book = row.meta && typeof row.meta.book === "string" ? row.meta.book : null;
-  return { id: row.id, role: row.role, text: row.text, at: row.created_at, book };
+  const line: ChatLine = { id: row.id, role: row.role, text: row.text, at: row.created_at, book };
+  if (row.meta && typeof row.meta.photo === "string") line.photo = true;
+  if (row.meta && row.meta.suggest_photo === true) line.suggestPhoto = true;
+  return line;
 }
 
 export async function touchVisitor(input: {
@@ -301,15 +305,48 @@ export async function chatCounts(): Promise<{ waiting: number; unread: number; a
 }
 
 export async function deleteChat(chatId: string): Promise<void> {
+  // Photos first: if storage fails the chat stays, so the owner can try again
+  // and no photo is left behind without a chat.
+  await removeChatPhotos([chatId]);
   await must(db().from("chats").delete().eq("id", chatId));
 }
 
-/** Retention: chats idle for 12 months and rate-limit rows older than 2 days. */
+const PRUNE_BATCH = 100;
+const PRUNE_ROUNDS = 5;
+
+/**
+ * Retention: chats idle for 12 months (photos included) and rate-limit rows
+ * older than 2 days. Photos are deleted before the rows that point at them;
+ * a night handles up to 500 old chats and the rest wait for the next night.
+ */
 export async function pruneOldChats(): Promise<void> {
   const yearAgo = new Date(Date.now() - 365 * 86_400_000).toISOString();
   const twoDays = new Date(Date.now() - 2 * 86_400_000).toISOString();
-  await must(db().from("chats").delete().lt("updated_at", yearAgo));
-  await must(db().from("chat_visitors").delete().lt("last_seen_at", yearAgo));
+
+  for (let round = 0; round < PRUNE_ROUNDS; round += 1) {
+    const stale = await must(
+      db().from("chats").select("id").lt("updated_at", yearAgo).limit(PRUNE_BATCH).returns<Array<{ id: string }>>()
+    );
+    const ids = (stale ?? []).map((row) => row.id);
+    if (ids.length === 0) break;
+    await removeChatPhotos(ids);
+    await must(db().from("chats").delete().in("id", ids));
+  }
+
+  // Deleting a visitor deletes their chats too, so clear those photos first.
+  for (let round = 0; round < PRUNE_ROUNDS; round += 1) {
+    const visitors = await must(
+      db().from("chat_visitors").select("id").lt("last_seen_at", yearAgo).limit(PRUNE_BATCH).returns<Array<{ id: string }>>()
+    );
+    const visitorIds = (visitors ?? []).map((row) => row.id);
+    if (visitorIds.length === 0) break;
+    const theirChats = await must(
+      db().from("chats").select("id").in("visitor_id", visitorIds).limit(1000).returns<Array<{ id: string }>>()
+    );
+    await removeChatPhotos((theirChats ?? []).map((row) => row.id));
+    await must(db().from("chat_visitors").delete().in("id", visitorIds));
+  }
+
   await must(db().from("chat_hits").delete().lt("created_at", twoDays));
   await must(
     db().from("chat_spend").delete().lt("created_at", new Date(Date.now() - 400 * 86_400_000).toISOString())

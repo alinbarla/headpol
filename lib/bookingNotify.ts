@@ -10,6 +10,7 @@ import {
 } from "@/lib/booking";
 import { BRAND } from "@/lib/seo";
 import { productName } from "@/lib/products";
+import { addDaysToDateKey, stockholmDateKey } from "@/lib/time";
 
 export const BOOKING_MAILBOX = "teo@stralkastarpolering.se";
 
@@ -162,7 +163,11 @@ async function sendToCustomer(
     });
     return true;
   } catch (error) {
-    console.error(`Email failed: ${copy.subject}`, error);
+    // Message only, recipient addresses redacted (the SMTP error names them).
+    const reason = (error instanceof Error ? error.message : String(error))
+      .replace(/[^ <>"',;]+@[^ <>"',;]+/g, "[email]")
+      .slice(0, 300);
+    console.error(`[mail] failed (${reason})`, { to: "[redacted]", kind: copy.subject.slice(0, 40) });
     return false;
   }
 }
@@ -269,6 +274,10 @@ export async function notifyBookingConfirmed(
     giftCard?: BookingGiftCardNotice | null;
     /** A code was sent with the booking but could not be used. */
     giftCodeNotApplied?: boolean;
+    /** Slot deal ("Lediga tider i veckan") taken off the catalog price (öre). */
+    slotDiscountOre?: number;
+    /** The catalog price before any deal or gift card (öre). */
+    catalogPriceOre?: number;
   }
 ): Promise<void> {
   const locale = localeOf(notice);
@@ -276,26 +285,31 @@ export async function notifyBookingConfirmed(
   const address = escapeHtml(notice.address);
   const service = escapeHtml(productName(notice.serviceId, locale));
   const gift = notice.giftCard && notice.giftCard.discountOre > 0 ? notice.giftCard : null;
+  const deal = notice.slotDiscountOre && notice.slotDiscountOre > 0 ? notice.slotDiscountOre : 0;
+  const fullOre = notice.catalogPriceOre ?? gift?.fullPriceOre ?? notice.amountOre;
+  const breakdown = gift !== null || deal > 0;
 
-  const priceSv = gift
-    ? `<p>Ordinarie pris: <s>${escapeHtml(formatOre(gift.fullPriceOre))}</s><br/>
-        Presentkort ${escapeHtml(gift.code)}: −${escapeHtml(formatOre(gift.discountOre))}<br/>
+  const priceSv = breakdown
+    ? `<p>Ordinarie pris: <s>${escapeHtml(formatOre(fullOre))}</s><br/>
+        ${deal > 0 ? `Tidsrabatt: −${escapeHtml(formatOre(deal))}<br/>` : ""}
+        ${gift ? `Presentkort ${escapeHtml(gift.code)}: −${escapeHtml(formatOre(gift.discountOre))}<br/>` : ""}
         Att betala efter jobbet: <strong>${amount}</strong> inkl. moms</p>
-        <p>Presentkortet är reserverat för den här bokningen och dras av när jobbet är klart. Avbokar du får du tillbaka det.</p>`
+        ${gift ? "<p>Presentkortet är reserverat för den här bokningen och dras av när jobbet är klart. Avbokar du får du tillbaka det.</p>" : ""}`
     : `<p>Pris: <strong>${amount}</strong> inkl. moms</p>`;
-  const priceEn = gift
-    ? `<p>Regular price: <s>${escapeHtml(formatOre(gift.fullPriceOre))}</s><br/>
-        Gift card ${escapeHtml(gift.code)}: −${escapeHtml(formatOre(gift.discountOre))}<br/>
+  const priceEn = breakdown
+    ? `<p>Regular price: <s>${escapeHtml(formatOre(fullOre))}</s><br/>
+        ${deal > 0 ? `Time discount: −${escapeHtml(formatOre(deal))}<br/>` : ""}
+        ${gift ? `Gift card ${escapeHtml(gift.code)}: −${escapeHtml(formatOre(gift.discountOre))}<br/>` : ""}
         To pay after the job: <strong>${amount}</strong> incl. VAT</p>
-        <p>The gift card is reserved for this booking and used when the job is done. If you cancel, you get it back.</p>`
+        ${gift ? "<p>The gift card is reserved for this booking and used when the job is done. If you cancel, you get it back.</p>" : ""}`
     : `<p>Price: <strong>${amount}</strong> incl. VAT</p>`;
   const notAppliedSv = notice.giftCodeNotApplied
-    ? `<p>Presentkortskoden du angav kunde inte användas på den här bokningen, så priset ovan är ordinarie pris. Ring ${escapeHtml(
+    ? `<p>Presentkortskoden du angav kunde inte användas på den här bokningen, så priset ovan gäller utan presentkort. Ring ${escapeHtml(
         CONTACT_PHONE_DISPLAY
       )} så hjälper vi dig.</p>`
     : "";
   const notAppliedEn = notice.giftCodeNotApplied
-    ? `<p>The gift card code you entered could not be used on this booking, so the price above is the regular price. Call ${escapeHtml(
+    ? `<p>The gift card code you entered could not be used on this booking, so the price above is without a gift card. Call ${escapeHtml(
         CONTACT_PHONE_DISPLAY
       )} and we will help you.</p>`
     : "";
@@ -334,42 +348,70 @@ export async function notifyBookingConfirmed(
   await sendToCustomer(notice, copy);
 }
 
+/**
+ * "idag kl 14:00" / "i morgon kl 08:00" (en: "today at" / "tomorrow at"), worked
+ * out from Stockholm dates at send time. Further out it falls back to the
+ * formatted date, so the wording is never wrong when a send runs late or early.
+ */
+export function reminderWhenPhrase(
+  date: string,
+  time: string,
+  locale: "sv" | "en",
+  now: Date = new Date()
+): string {
+  const today = stockholmDateKey(now);
+  const at = locale === "en" ? "at" : "kl";
+  if (date === today) return `${locale === "en" ? "today" : "idag"} ${at} ${time}`;
+  if (date === addDaysToDateKey(today, 1)) {
+    return `${locale === "en" ? "tomorrow" : "i morgon"} ${at} ${time}`;
+  }
+  return `${formatBookingDate(parseDateKey(date), locale)} ${at} ${time}`;
+}
+
+/**
+ * The one reminder email (5 h or 1 h before, see lib/reminders/schedule.ts).
+ * Resolves to whether Gmail took the message, so the cron can undo its claim
+ * on a failure. Plain reminder only: no review request, no marketing.
+ * There is no self-service reschedule or cancel link, so it says call or reply.
+ */
 export async function notifyReminder(
-  notice: CustomerNotice & { address: string }
-): Promise<void> {
+  notice: CustomerNotice & { address: string },
+  now: Date = new Date()
+): Promise<boolean> {
   const locale = localeOf(notice);
   const address = escapeHtml(notice.address);
+  const service = escapeHtml(productName(notice.serviceId, locale));
+  const when = reminderWhenPhrase(notice.date, notice.time, locale, now);
+  const phone = escapeHtml(CONTACT_PHONE_DISPLAY);
 
   const copy =
     locale === "en"
       ? {
-          subject: `Reminder: we see you tomorrow — ${BRAND} ${notice.time}`,
+          subject: `Reminder: your appointment ${when} — ${BRAND}`,
           html: `
         <p>Hi ${escapeHtml(notice.name)},</p>
-        <p>A reminder about your headlight restoration tomorrow.</p>
-        <p><strong>${whenLine(notice)}</strong></p>
+        <p>A reminder about your appointment <strong>${escapeHtml(when)}</strong>.</p>
+        <p>Service: <strong>${service}</strong></p>
         <p>We come to you at:<br/>${address}</p>
-        <p>Please make sure the car is accessible and parked outside. If anything has changed, call ${escapeHtml(
-          CONTACT_PHONE_DISPLAY
-        )}.</p>
+        <p>Please make sure the car is accessible and parked outside.</p>
+        <p>Need to move or cancel? Call ${phone} or reply to this email.</p>
         ${signature()}
       `,
         }
       : {
-          subject: `Påminnelse: vi ses imorgon — ${BRAND} ${notice.time}`,
+          subject: `Påminnelse: din tid ${when} — ${BRAND}`,
           html: `
         <p>Hej ${escapeHtml(notice.name)},</p>
-        <p>En påminnelse om din strålkastarpolering imorgon.</p>
-        <p><strong>${whenLine(notice)}</strong></p>
+        <p>En påminnelse om din tid <strong>${escapeHtml(when)}</strong>.</p>
+        <p>Tjänst: <strong>${service}</strong></p>
         <p>Vi kommer till dig på:<br/>${address}</p>
-        <p>Se gärna till att bilen står tillgänglig utomhus. Har något ändrats, ring ${escapeHtml(
-          CONTACT_PHONE_DISPLAY
-        )}.</p>
+        <p>Se gärna till att bilen står tillgänglig utomhus.</p>
+        <p>Behöver du flytta eller avboka? Ring ${phone} eller svara på det här mejlet.</p>
         ${signature()}
       `,
         };
 
-  await sendToCustomer(notice, copy);
+  return sendToCustomer(notice, copy);
 }
 
 /**
@@ -390,6 +432,10 @@ export async function notifyOwnerBooking(notice: {
   giftCard?: BookingGiftCardNotice | null;
   /** A code came with the booking but could not be used: the internal reason. */
   giftCodeRefused?: string | null;
+  /** Slot deal taken off the catalog price (öre). */
+  slotDiscountOre?: number;
+  /** The catalog price before any deal or gift card (öre). */
+  catalogPriceOre?: number;
 }): Promise<void> {
   const mailbox = process.env.GMAIL_USER ?? BOOKING_MAILBOX;
   const heading =
@@ -398,6 +444,7 @@ export async function notifyOwnerBooking(notice: {
       : "Bokning inlagd från admin.";
   const title = notice.source === "web" ? "Ny bokning" : "Manuell bokning";
   const gift = notice.giftCard && notice.giftCard.discountOre > 0 ? notice.giftCard : null;
+  const ownerDeal = notice.slotDiscountOre && notice.slotDiscountOre > 0 ? notice.slotDiscountOre : 0;
 
   const lines = [
     `Namn: ${escapeHtml(notice.name)}`,
@@ -405,14 +452,15 @@ export async function notifyOwnerBooking(notice: {
     `Telefon: ${escapeHtml(notice.phone)}`,
     notice.email ? `E-post: ${escapeHtml(notice.email)}` : null,
     `Adress: ${escapeHtml(notice.address)}`,
-    gift
-      ? `Ordinarie pris: ${escapeHtml(formatOre(gift.fullPriceOre))}`
+    gift || ownerDeal > 0
+      ? `Ordinarie pris: ${escapeHtml(formatOre(notice.catalogPriceOre ?? gift?.fullPriceOre ?? notice.amountOre ?? 0))}`
       : null,
+    ownerDeal > 0 ? `Tidsrabatt (lediga tider): −${escapeHtml(formatOre(ownerDeal))}` : null,
     gift
       ? `Presentkort ${escapeHtml(gift.code)}: −${escapeHtml(formatOre(gift.discountOre))} (reserverat, dras när jobbet markeras Completed)`
       : null,
     typeof notice.amountOre === "number"
-      ? `${gift ? "Att ta betalt" : "Pris"}: ${escapeHtml(formatOre(notice.amountOre))}`
+      ? `${gift || ownerDeal > 0 ? "Att ta betalt" : "Pris"}: ${escapeHtml(formatOre(notice.amountOre))}`
       : null,
     notice.giftCodeRefused
       ? `Kunden skrev en presentkortskod som inte kunde användas (${escapeHtml(

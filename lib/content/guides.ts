@@ -1,5 +1,10 @@
 import type { ClusterDoc } from "@/lib/content/types";
-import { bookingUrl } from "@/lib/products";
+import { CONTACT_PHONE, CONTACT_PHONE_DISPLAY, formatOre } from "@/lib/booking";
+import { bookingUrl, PRODUCTS } from "@/lib/products";
+
+/** Prices from the catalog (lib/products.ts), e.g. "899 kr". */
+const POLERING_PRICE = formatOre(PRODUCTS.polering.priceOre);
+const COMBO_PRICE = formatOre(PRODUCTS["polering-ppf"].priceOre);
 
 /**
  * Problem- and question-led guides. Each one owns a search intent the service
@@ -95,81 +100,161 @@ export const GUIDE_PAGES: ClusterDoc[] = [
     ],
   },
   {
+    // Google Ads landing page (ad group Besiktning: "strålkastare besiktning",
+    // "anmärkning strålkastare", "matta/grumliga strålkastare besiktning",
+    // "strålkastare underkänd besiktning"). Rules about the inspection come from
+    // TSFS 2017:54 (kontrollprogram bil, 4 kap. föreläggandetid) and
+    // Transportstyrelsen's kontrollbesiktning page, checked 2026-12-07; see
+    // docs/sales-tools/reports/round2-B.md. Don't add a rule that isn't in them.
     slug: "stralkastare-besiktning",
     kind: "other",
-    title: "Strålkastare och besiktning: anmärkning för matta glas?",
-    description:
-      "Vad kontrolleras på strålkastarna vid besiktningen, när matta eller gula glas ger anmärkning och hur du fixar det före efterkontrollen. Polering 899 kr/par.",
-    h1: "Strålkastare och besiktning",
-    lead: "Vid besiktningen kontrolleras att strålkastarna fungerar, sitter rätt och ger en korrekt ljusbild. Gulnade, matta eller spruckna glas försämrar ljusbilden och är en vanlig orsak till anmärkning. Det mesta går att åtgärda på en timme.",
+    title: `Strålkastare och besiktning: underkänd? Polering ${POLERING_PRICE}/par`,
+    description: `Underkänd eller anmärkning på strålkastarna? Så läser du protokollet, vad besiktningen kontrollerar och vad polering fixar. Vi kommer till dig: ${POLERING_PRICE}/par.`,
+    h1: "Underkänd på besiktningen för strålkastarna?",
+    lead: "Fel på halvljuset är den vanligaste anmärkningen när personbilar besiktas, enligt Transportstyrelsen. Är glasen gula, matta eller grumliga polerar vi dem där bilen står, så att ljuset kommer ut som det ska igen. Ska du besikta snart? Då gäller samma sak.",
+    notice: {
+      heading: "Står det efterkontroll på protokollet? Då har du normalt en månad",
+      body: [
+        "En brist med bedömningen 2 betyder att bilen ska på efterkontroll. Tiden är normalt en månad, eller en vecka om bilen har underkänts vid fler än två kontrollbesiktningar i följd. Sista dagen står på ditt protokoll.",
+        "Görs efterkontrollen inte i tid får bilen körförbud. Därför lönar det sig att boka åtgärden tidigt.",
+      ],
+    },
+    offerStrip: {
+      priceLine: `Polering ${POLERING_PRICE}/par · vi kommer till dig`,
+      proofLine: "Slipning, polering och UV-keramiskt skydd · cirka en timme · betala efter jobbet",
+      bullets: [
+        "Båda strålkastarna ingår",
+        "Vi kommer till din adress i Stockholms län",
+        "Vi säger till innan vi börjar om polering inte hjälper",
+      ],
+      primaryCta: "Välj tid för polering",
+      primaryHref: bookingUrl("polering"),
+      tertiaryCta: `Ring ${CONTACT_PHONE_DISPLAY}`,
+      tertiaryHref: `tel:${CONTACT_PHONE}`,
+    },
+    photoPrompt: {
+      heading: "Osäker på om polering räcker?",
+      body: "Ta en bild på strålkastarna i dagsljus och skicka den i chatten. Teo tittar på bilden och säger vad han tror. Bilden är frivillig, du kan lika gärna boka direkt.",
+    },
+    fitCheck: {
+      heading: "Det här fixar polering, och det här gör den inte",
+      fixesTitle: "Polering hjälper mot",
+      fixes: [
+        "Gula, matta eller grumliga glas",
+        "Svagt eller utspritt ljus när orsaken är oxiderad plast på glasets utsida",
+        "Fina repor och lätta stenskott i ytan",
+      ],
+      notFixesTitle: "Polering hjälper inte mot",
+      notFixes: [
+        "Spricka eller hål i glaset",
+        "Imma eller vatten inne i strålkastaren",
+        "Felinställda strålkastare, i höjd eller i sidled",
+        "Trasig lampa eller fel på elen",
+        "Skadad reflektor på insidan",
+      ],
+      note: "Vi kan inte lova vad besiktningsteknikern bedömer vid efterkontrollen. Det vi kan lova är att säga till innan vi börjar om bristen inte sitter i glasets yta.",
+    },
     sections: [
       {
         heading: "Vad kontrolleras på strålkastarna?",
         paragraphs: [
-          "Besiktningsteknikern tittar på hela belysningen, inte bara på om lamporna lyser.",
+          "Besiktningsteknikern tittar på glaset och reflektorn och känner efter att strålkastaren sitter fast. Sedan lyser strålkastaren mot ett mätinstrument som visar ljusbildens färg, ljusstyrka och form, och om strålkastaren är rätt inställd.",
+          "I Transportstyrelsens kontrollprogram finns bland annat de här bristerna för strålkastare:",
         ],
         bullets: [
-          "Att halvljus, helljus och övriga lampor fungerar",
-          "Att strålkastarna är rätt inställda och ger en korrekt ljusbild",
-          "Glasens skick: sprickor, kraftig oxidation och skador som påverkar ljuset",
-          "Att strålkastarna sitter fast och har rätt typ av ljuskälla",
+          "Påtagligt svagt ljus (bedömning 2)",
+          "Glas eller reflektor påtagligt skadad (2x). En vattenfylld strålkastare räknas hit",
+          "Påtagligt felaktig ljusbild på halvljuset (2x)",
+          "Bländande ljus, alltså fel ljusbild eller felriktat i sidled (2)",
+          "Halvljuset för lågt inställt (2x)",
+          "Halvljus ur funktion (2x på ena sidan, 2 på båda)",
         ],
       },
       {
-        heading: "Kan matta eller gula strålkastare ge anmärkning?",
+        heading: "Vad betyder 2 och 2x på protokollet?",
         paragraphs: [
-          "Ja, om glasen är så matta eller gula att ljusbilden påverkas. Oxiderad plast sprider ljuset, vilket ger kortare räckvidd och mer bländning för mötande trafik.",
-          "Lätt gulnade glas brukar inte ge anmärkning, men de blir sämre för varje säsong. Det är billigare och enklare att polera i tid än att vänta tills glaset ger anmärkning.",
+          "2 betyder att bilen är underkänd och ska tillbaka på efterkontroll inom tiden på protokollet. Efterkontrollen gör du hos ett besiktningsföretag. Du kan också låta en ackrediterad verkstad åtgärda bristen och skicka ett intyg till Transportstyrelsen.",
+          "2x är en enkel brist. Den ska åtgärdas, men du behöver inte komma tillbaka bara för den. Har bilen fem eller fler enkla brister blir det efterkontroll ändå. Finns samma enkla brist kvar vid nästa besiktning blir den en 2:a.",
+        ],
+      },
+      {
+        heading: "Kan gula eller matta glas ge anmärkning?",
+        paragraphs: [
+          "Kontrollprogrammet nämner inte gula glas med namn. Det som bedöms är ljuset: hur starkt det är och hur ljusbilden ser ut, och om glaset är påtagligt skadat. Oxiderad plast sprider ljuset, så det blir svagare och mer utspritt.",
+          "Sitter felet i glasets yta tar poleringen bort orsaken. Sitter det i lampan, reflektorn eller inställningen behöver det fixas på annat sätt.",
         ],
         href: "/gula-stralkastare",
         linkLabel: "Gula strålkastare: orsak och åtgärd",
       },
       {
-        heading: "Fick du anmärkning? Så gör du",
+        heading: "Så går det till",
         paragraphs: [
-          "Blir bilen underkänd har du normalt en månad på dig att åtgärda felet och göra en efterkontroll. Gäller anmärkningen matta eller gula glas räcker polering i de flesta fall.",
-          "Vi kommer till din adress i Stockholms län, polerar och lägger UV-keramiskt skydd för 899 kr/par. Det tar cirka en timme och det finns ofta lediga tider samma vecka.",
+          "Välj en tid i kalendern, ring oss eller tryck på Ring mig upp. Vi kommer dit bilen står i Stockholms län. Vi maskerar lacken, våtslipar bort det oxiderade skiktet, polerar klart och lägger på UV-keramiskt skydd. Ett par tar normalt 45–60 minuter och du betalar när jobbet är klart.",
+          "Efter poleringen bokar du efterkontrollen som vanligt.",
         ],
         href: "/#booking",
-        linkLabel: "Boka tid",
+        linkLabel: "Se lediga tider",
       },
       {
         heading: "Ändras inställningen när strålkastarna poleras?",
         paragraphs: [
-          "Nej. Vi arbetar bara på glasets utsida och rör inte infästning eller justering. Var strålkastarna felinställda redan före poleringen behöver de ställas in på en verkstad.",
-          "Är lampan trasig, glaset sprucket eller enheten full av fukt hjälper inte polering. Då säger vi det innan vi börjar.",
+          "Nej. Vi arbetar bara på glasets utsida och rör inte infästning eller inställning. Var strålkastarna felinställda redan före poleringen behöver de ställas in på en verkstad.",
         ],
       },
       {
-        heading: "Inför besiktningen: snabb checklista",
+        heading: "Inför besiktningen: snabb koll",
         paragraphs: ["Gör en koll några dagar innan, gärna i mörker mot en vägg."],
         bullets: [
           "Testa halvljus, helljus, parkeringsljus, blinkers och bromsljus",
           "Titta efter gula, matta eller spruckna glas och imma på insidan",
-          "Kontrollera att ljusbilden ser jämn ut på båda sidor",
+          "Jämför ljusbilden från höger och vänster sida",
           "Torka bort smuts och vägsalt från glasen",
         ],
       },
     ],
     faqs: [
       {
-        question: "Blir bilen underkänd för gula strålkastare?",
+        question: "Hur lång tid har jag på mig efter en underkänd besiktning?",
         answer:
-          "Det beror på hur mycket ljusbilden påverkas. Kraftigt gulnade eller matta glas kan ge anmärkning, lätt gulnade brukar inte göra det. Polering återställer klarheten i de flesta fall.",
+          "Står det efterkontroll på protokollet är tiden normalt en månad. Har bilen underkänts vid fler än två kontrollbesiktningar i följd är den en vecka. Sista dagen står på protokollet, och missar du den får bilen körförbud.",
       },
       {
-        question: "Klarar bilen besiktningen efter polering?",
+        question: "Klarar bilen efterkontrollen efter polering?",
         answer:
-          "I de flesta fall ja, när anmärkningen gällde matta eller gula glas. Polering tar bort oxidationen så att ljuset kommer ut som det ska. Felinställning, trasiga lampor och sprickor behöver åtgärdas separat.",
+          "Gällde anmärkningen svagt ljus eller ljusbilden, och orsaken är gula eller matta glas, tar poleringen bort orsaken. Vad besiktningsteknikern bedömer kan vi inte lova. Sprickor, fukt på insidan, trasiga lampor och felinställning fixar polering inte.",
       },
       {
-        question: "Hur snabbt kan ni komma före en efterkontroll?",
+        question: "Blir det anmärkning för fukt i strålkastaren?",
         answer:
-          "Det finns ofta lediga tider samma vecka, vardagar efter 16 och helger 08–20. Välj tid i kalendern eller ring 076-344 11 68.",
-        href: "/#booking",
-        linkLabel: "Se lediga tider",
+          "En vattenfylld strålkastare räknas som påtagligt skadad glas eller reflektor i Transportstyrelsens kontrollprogram. Imma och vatten på insidan går inte att polera bort. Det behöver åtgärdas på en verkstad.",
+      },
+      {
+        question: "Vad kostar det?",
+        answer: `Polering kostar ${POLERING_PRICE} per par, båda strålkastarna. Vill du skydda glasen mot stenskott efteråt kostar polering + PPF-folie ${COMBO_PRICE} per par. Du betalar när jobbet är klart.`,
+        href: "/priser",
+        linkLabel: "Alla priser",
+      },
+      {
+        question: "Kan jag skicka en bild innan jag bokar?",
+        answer:
+          "Ja. Öppna chatten och skicka en bild på strålkastarna, så tittar Teo på den. Det är frivilligt. Du kan också boka direkt eller trycka på Ring mig upp.",
       },
     ],
+    sources: [
+      {
+        label: "Transportstyrelsen: Kontrollbesiktning",
+        href: "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsbesiktning/kontrollbesiktning/",
+      },
+      {
+        label: "TSFS 2017:54 om kontrollbesiktning (konsoliderad, t.o.m. TSFS 2026:1)",
+        href: "https://www.transportstyrelsen.se/TSFS/TSFS%202017_54k.pdf",
+      },
+      {
+        label: "Transportstyrelsen: Halvljus – vanligaste felet vid besiktning (2025)",
+        href: "https://www.transportstyrelsen.se/sv/om-oss/pressrum/nyhetsarkiv/2025/halvljus--vanligaste-felet-vid-besiktning/",
+      },
+    ],
+    updatedAt: "2026-12-07",
     related: [
       { slug: "gula-stralkastare", label: "Gula strålkastare" },
       { slug: "stralkastarpolering", label: "Polera strålkastare" },

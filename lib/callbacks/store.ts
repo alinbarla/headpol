@@ -6,7 +6,14 @@ import {
 } from "@/lib/supabase/server";
 import { OPEN_STATUSES, type CallbackStatus, type CallbackWhen } from "@/lib/callbacks/shared";
 
-/** One "Ring mig upp" request (table callback_requests, service role only). */
+export type CallbackSource = "site" | "chat" | "business";
+
+/**
+ * One request (table callback_requests, service role only): a "Ring mig upp"
+ * from the site or the chat, or a business quote request from /foretag.
+ * The business fields are optional: rows read with BASE_COLUMNS (before
+ * migration 202612080102 is applied) don't carry them.
+ */
 export type CallbackRow = {
   id: string;
   created_at: string;
@@ -15,13 +22,26 @@ export type CallbackRow = {
   preferred_time: string | null;
   topic: string | null;
   page: string | null;
-  source: "site" | "chat";
+  source: CallbackSource;
   status: CallbackStatus;
   note: string | null;
   handled_at: string | null;
+  company?: string | null;
+  email?: string | null;
+  fleet_size?: number | null;
+  message?: string | null;
 };
 
-const COLUMNS = "id, created_at, name, phone, preferred_time, topic, page, source, status, note, handled_at";
+/** The columns every row has had since 202612080001_sales_tools.sql. */
+const BASE_COLUMNS = "id, created_at, name, phone, preferred_time, topic, page, source, status, note, handled_at";
+/** Plus the business fields from 202612080102_business_leads.sql. */
+const COLUMNS = `${BASE_COLUMNS}, company, email, fleet_size, message`;
+
+/** Postgres "undefined_column": the business migration isn't applied yet. */
+function isMissingColumn(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /column .* does not exist/i.test(message) || message.includes("42703");
+}
 
 /** Per IP per hour (plan: 5). */
 export const CALLBACK_IP_HOURLY_MAX = 5;
@@ -108,7 +128,7 @@ export async function createCallback(input: {
         source: input.source,
         ip_hash: input.ipHash,
       })
-      .select(COLUMNS)
+      .select(BASE_COLUMNS)
       .returns<CallbackRow[]>()
   );
   const row = rows?.[0];
@@ -116,8 +136,62 @@ export async function createCallback(input: {
   return row;
 }
 
+/** A business quote request from /foretag (source 'business'). Needs migration 202612080102. */
+export async function createBusinessRequest(input: {
+  company: string;
+  name: string;
+  phone: string;
+  email: string;
+  fleetSize: number;
+  message: string | null;
+  page: string | null;
+  ipHash: string;
+}): Promise<CallbackRow> {
+  const rows = await must(
+    db()
+      .from("callback_requests")
+      .insert({
+        company: input.company,
+        name: input.name,
+        phone: input.phone,
+        email: input.email,
+        fleet_size: input.fleetSize,
+        message: input.message,
+        page: input.page,
+        source: "business",
+        ip_hash: input.ipHash,
+      })
+      .select(COLUMNS)
+      .returns<CallbackRow[]>()
+  );
+  const row = rows?.[0];
+  if (!row) throw new Error("business request insert returned no row");
+  return row;
+}
+
+/** A business request from the same phone still waiting from the last 30 minutes (a double tap). */
+export async function findRecentOpenBusinessByPhone(phone: string): Promise<string | null> {
+  const rows = await must(
+    db()
+      .from("callback_requests")
+      .select("id")
+      .eq("phone", phone)
+      .eq("source", "business")
+      .eq("status", "new")
+      .gt("created_at", new Date(Date.now() - 30 * 60_000).toISOString())
+      .limit(1)
+      .returns<Array<{ id: string }>>()
+  );
+  return rows?.[0]?.id ?? null;
+}
+
 export async function getCallback(id: string): Promise<CallbackRow | null> {
-  return must(db().from("callback_requests").select(COLUMNS).eq("id", id).maybeSingle<CallbackRow>());
+  try {
+    return await must(db().from("callback_requests").select(COLUMNS).eq("id", id).maybeSingle<CallbackRow>());
+  } catch (error) {
+    if (!isMissingColumn(error)) throw error;
+    return must(db().from("callback_requests").select(BASE_COLUMNS).eq("id", id).maybeSingle<CallbackRow>());
+  }
 }
 
 /** For admin "New booking?callback=<id>": the caller's name and phone. */
@@ -131,14 +205,25 @@ export async function callbackBookingPrefill(id: string | undefined): Promise<{ 
   }
 }
 
-export type CallbackFilter ="open" | CallbackStatus | "all";
+export type CallbackFilter = "open" | CallbackStatus | "business" | "all";
 
 /** Open requests first (oldest waiting longest on top), then the rest newest first. */
 export async function listCallbacks(filter: CallbackFilter, limit = 200): Promise<CallbackRow[]> {
-  let query = db().from("callback_requests").select(COLUMNS).order("created_at", { ascending: false }).limit(limit);
-  if (filter === "open") query = query.in("status", [...OPEN_STATUSES]);
-  else if (filter !== "all") query = query.eq("status", filter);
-  const rows = (await must(query.returns<CallbackRow[]>())) ?? [];
+  const load = (columns: string) => {
+    let query = db().from("callback_requests").select(columns).order("created_at", { ascending: false }).limit(limit);
+    if (filter === "open") query = query.in("status", [...OPEN_STATUSES]);
+    else if (filter === "business") query = query.eq("source", "business");
+    else if (filter !== "all") query = query.eq("status", filter);
+    return must(query.returns<CallbackRow[]>());
+  };
+  let rows: CallbackRow[];
+  try {
+    rows = (await load(COLUMNS)) ?? [];
+  } catch (error) {
+    // Deployed before migration 202612080102: list without the business fields.
+    if (!isMissingColumn(error)) throw error;
+    rows = filter === "business" ? [] : ((await load(BASE_COLUMNS)) ?? []);
+  }
   const isOpen = (row: CallbackRow) => OPEN_STATUSES.includes(row.status);
   return [...rows].sort((a, b) => {
     const openA = isOpen(a);

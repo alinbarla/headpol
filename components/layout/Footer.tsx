@@ -30,6 +30,7 @@ export async function Footer({
     { href: "/polera-stralkastare-kit", label: "Strålkastarpolering kit" },
     { href: "/priser", label: tNav("services") },
     { href: "/presentkort", label: "Presentkort" },
+    { href: "/foretag", label: "För företag" },
     { href: "/fore-bilder", label: "Före & efter" },
     { href: "/faq", label: tNav("faq") },
     { href: "/om-oss", label: tNav("about") },

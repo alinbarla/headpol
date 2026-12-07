@@ -441,6 +441,7 @@ export const HUB_PAGES: ClusterDoc[] = [
       { slug: "ppf", label: "PPF-folie" },
       { slug: "polering-ppf", label: "Polering + PPF" },
       { slug: "byta-stralkastare-pris", label: "Byta eller polera" },
+      { slug: "foretag", label: "Offert för företag" },
       { slug: "faq", label: "FAQ" },
     ],
   },
@@ -767,6 +768,7 @@ export const HUB_PAGES: ClusterDoc[] = [
       { slug: "priser", label: "Priser" },
       { slug: "ppf", label: "PPF-folie" },
       { slug: "stralkastarpolering-stockholm", label: "Områden i länet" },
+      { slug: "foretag", label: "För företag" },
     ],
   },
 ];

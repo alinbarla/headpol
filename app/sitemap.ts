@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { BUSINESS_PATH, BUSINESS_PUBLISHED } from "@/lib/content/business";
 import { CLUSTER_SLUGS, getClusterPage } from "@/lib/content/pages";
 import { DATE_MODIFIED, localeUrl } from "@/lib/seo";
 
@@ -49,5 +50,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  return [...home, ...cluster, ...giftCards, ...legal];
+  // Business customers (2026-12-07): its own route with the quote form.
+  const business: MetadataRoute.Sitemap = [
+    {
+      url: localeUrl("sv", BUSINESS_PATH),
+      lastModified: BUSINESS_PUBLISHED,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+  ];
+
+  return [...home, ...cluster, ...giftCards, ...business, ...legal];
 }

@@ -80,6 +80,11 @@ function PrivacySv() {
           e-post eller bilmodell om du lämnar dem där
         </li>
         <li>
+          Om du väljer att skicka en bild i chatten: bilden på dina
+          strålkastare. Den förminskas i din webbläsare och platsdata (EXIF)
+          tas bort innan den skickas
+        </li>
+        <li>
           Om du ber oss ringa upp: telefonnummer, namn om du anger det, vilken
           tid som passar, vad det gäller, vilken sida du var på och en saltad,
           förkortad kontrollsumma av din IP-adress (för att stoppa missbruk)
@@ -126,8 +131,21 @@ function PrivacySv() {
           intresse, och åtgärder innan ett avtal ingås när du vill boka.
         </li>
         <li>
+          För att Teo ska kunna titta på en bild du skickar i chatten och
+          svara om polering hjälper. Bilden sparas privat och ses bara av
+          oss; AI-assistenten Lumi ser aldrig bilder. Rättslig grund:
+          berättigat intresse.
+        </li>
+        <li>
           För att ringa upp dig när du har bett om det. Rättslig grund:
           berättigat intresse, och åtgärder innan ett avtal ingås.
+        </li>
+        <li>
+          För att ta fram en offert och kontakta ditt företag när du har
+          begärt offert på sidan För företag. Vi sparar företagets namn,
+          kontaktpersonens namn, telefonnummer, e-post, antal bilar och ditt
+          meddelande. Rättslig grund: berättigat intresse, och åtgärder innan
+          ett avtal ingås.
         </li>
         <li>
           För att sälja, skicka och lösa in presentkort, och dra av värdet
@@ -194,10 +212,12 @@ function PrivacySv() {
         enligt konsumenttjänstlagen. Underlag som räknas som
         räkenskapsinformation, till exempel betalningar och återbetalningar,
         sparas i sju år enligt bokföringslagen. Chattar raderas tolv månader
-        efter det senaste meddelandet. Besöksstatistik och heatmap raderas
+        efter det senaste meddelandet, och bilder i chatten raderas samtidigt
+        som chatten. Besöksstatistik och heatmap raderas
         efter 30 dagar. Uppgifter från en påbörjad men inte slutförd bokning
         raderas när du bokar, eller senast tolv månader efter ditt besök.
-        Förfrågningar om uppringning raderas efter tolv månader. Presentkort,
+        Förfrågningar om uppringning och offertförfrågningar från företag
+        raderas efter tolv månader. Presentkort,
         och vilka bokningar de har använts på, sparas medan kortet gäller och
         därefter så länge bokföringslagen kräver. Kontrollsummorna från
         kodkontrollen och presentkortsformuläret raderas efter två dygn; vid en

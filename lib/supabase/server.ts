@@ -49,6 +49,8 @@ export type BookingRecord = {
   cancelled_at: string | null;
   cancellation_reason: string | null;
   reminder_sent_at: string | null;
+  rescheduled_at?: string | null;
+  reminder_attempts?: number;
   acquisition_channel: AcquisitionChannel | null;
   utm_source: string | null;
   utm_medium: string | null;

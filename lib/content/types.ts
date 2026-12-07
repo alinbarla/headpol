@@ -59,6 +59,36 @@ export type ClusterPriceTier = {
   moreCta?: string;
 };
 
+/** A short callout under the lead (e.g. the re-inspection deadline). */
+export type ClusterNotice = {
+  heading: string;
+  body: string[];
+};
+
+/** "Polishing fixes this / doesn't fix this", side by side. */
+export type ClusterFitCheck = {
+  heading: string;
+  fixesTitle: string;
+  fixes: string[];
+  notFixesTitle: string;
+  notFixes: string[];
+  note?: string;
+};
+
+/** "Osäker? Skicka en bild": opens the chat's photo step (SendPhotoButton). */
+export type ClusterPhotoPrompt = {
+  heading: string;
+  body: string;
+  /** Button text; SendPhotoButton's default when left out. */
+  label?: string;
+};
+
+/** Official sources the page's rules come from, listed under the sections. */
+export type ClusterSource = {
+  label: string;
+  href: string;
+};
+
 export type ClusterKind =
   | "service-polering"
   | "service-renovering"
@@ -86,6 +116,10 @@ export type ClusterDoc = {
   /** Short routers for price / upsell / compare intents. */
   intentLinks?: ClusterIntentLink[];
   priceTiers?: ClusterPriceTier[];
+  notice?: ClusterNotice;
+  fitCheck?: ClusterFitCheck;
+  photoPrompt?: ClusterPhotoPrompt;
+  sources?: ClusterSource[];
   related: ClusterRelated[];
   /** `YYYY-MM-DD` the page first went live. Falls back to the site-wide date. */
   publishedAt?: string;

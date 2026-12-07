@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PhoneCallIcon, PhoneIcon, PlusIcon } from "lucide-react";
+import { BriefcaseBusinessIcon, MailIcon, PhoneCallIcon, PhoneIcon, PlusIcon } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/auth";
 import { STATUS_LABEL, phoneHref, whenLabelEn, type CallbackStatus } from "@/lib/callbacks/shared";
 import { listCallbacks, type CallbackFilter, type CallbackRow } from "@/lib/callbacks/store";
@@ -18,6 +18,7 @@ const FILTERS: Array<{ id: CallbackFilter; label: string }> = [
   { id: "called", label: "Called" },
   { id: "booked", label: "Booked" },
   { id: "closed", label: "Closed" },
+  { id: "business", label: "Business" },
   { id: "all", label: "All" },
 ];
 
@@ -33,6 +34,11 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 function one(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
+}
+
+function sourceLabel(row: CallbackRow): string {
+  if (row.source === "business") return "Business page (/foretag)";
+  return row.source === "chat" ? "Chat menu" : "Website button";
 }
 
 function ago(at: string): string {
@@ -64,9 +70,10 @@ export default async function CallbacksPage({ searchParams }: { searchParams: Se
       <div>
         <h1 className="text-2xl font-bold">Callbacks</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Visitors who pressed &ldquo;Ring mig upp&rdquo; on the website or in the chat menu. Call, then mark
-          the result. The visitor was told you will call, with no time promised. Requests are deleted after
-          12 months.
+          Visitors who pressed &ldquo;Ring mig upp&rdquo; on the website or in the chat menu, and companies that
+          sent the fleet quote form on /foretag (marked Business). Call, then mark the result. Nobody was promised a
+          time. Business requests were told they get one price for the whole fleet as a quote. Requests are deleted
+          after 12 months.
         </p>
       </div>
 
@@ -90,12 +97,18 @@ export default async function CallbacksPage({ searchParams }: { searchParams: Se
       {!loadError && rows.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
           <PhoneCallIcon className="mx-auto mb-2 size-6" />
-          {filter === "open" ? "Nobody is waiting for a call." : "No callbacks here."}
+          {filter === "open"
+            ? "Nobody is waiting for a call."
+            : filter === "business"
+              ? "No business requests yet."
+              : "No callbacks here."}
         </div>
       ) : null}
 
       <ul className="max-w-3xl space-y-3">
-        {rows.map((row) => (
+        {rows.map((row) => {
+          const business = row.source === "business";
+          return (
           <li
             key={row.id}
             className={cn(
@@ -105,7 +118,18 @@ export default async function CallbacksPage({ searchParams }: { searchParams: Se
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-semibold">{row.name || "No name given"}</p>
+                {business ? (
+                  <p className="mb-1 flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-violet-500/40 bg-violet-500/10 px-2 py-0.5 text-xs font-medium text-violet-200">
+                      <BriefcaseBusinessIcon className="size-3.5" />
+                      Business
+                    </span>
+                    <span className="font-semibold break-words">{row.company || "Company not given"}</span>
+                  </p>
+                ) : null}
+                <p className={business ? "text-sm text-muted-foreground" : "font-semibold"}>
+                  {row.name || "No name given"}
+                </p>
                 <a
                   href={phoneHref(row.phone)}
                   className="mt-1 inline-flex items-center gap-1.5 text-lg font-semibold text-primary hover:underline"
@@ -125,8 +149,41 @@ export default async function CallbacksPage({ searchParams }: { searchParams: Se
             </div>
 
             <dl className="mt-3 grid gap-1 text-sm sm:grid-cols-[7rem_minmax(0,1fr)]">
-              <dt className="text-muted-foreground">When</dt>
-              <dd>{whenLabelEn(row.preferred_time)}</dd>
+              {business ? (
+                <>
+                  <dt className="text-muted-foreground">Fleet</dt>
+                  <dd>
+                    {typeof row.fleet_size === "number"
+                      ? `${row.fleet_size} ${row.fleet_size === 1 ? "car" : "cars"}`
+                      : "—"}
+                  </dd>
+                  <dt className="text-muted-foreground">Email</dt>
+                  <dd className="break-all">
+                    {row.email ? (
+                      <a
+                        href={`mailto:${row.email}`}
+                        className="inline-flex items-center gap-1 text-primary hover:underline"
+                      >
+                        <MailIcon className="size-3.5" />
+                        {row.email}
+                      </a>
+                    ) : (
+                      "—"
+                    )}
+                  </dd>
+                  {row.message ? (
+                    <>
+                      <dt className="text-muted-foreground">Message</dt>
+                      <dd className="whitespace-pre-wrap break-words">{row.message}</dd>
+                    </>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <dt className="text-muted-foreground">When</dt>
+                  <dd>{whenLabelEn(row.preferred_time)}</dd>
+                </>
+              )}
               {row.topic ? (
                 <>
                   <dt className="text-muted-foreground">About</dt>
@@ -135,7 +192,7 @@ export default async function CallbacksPage({ searchParams }: { searchParams: Se
               ) : null}
               <dt className="text-muted-foreground">From</dt>
               <dd>
-                {row.source === "chat" ? "Chat menu" : "Website button"}
+                {sourceLabel(row)}
                 {row.page ? <span className="text-muted-foreground"> · {row.page}</span> : null}
               </dd>
               <dt className="text-muted-foreground">Received</dt>
@@ -163,7 +220,8 @@ export default async function CallbacksPage({ searchParams }: { searchParams: Se
               </Link>
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </AdminShell>
   );

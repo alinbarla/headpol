@@ -16,6 +16,8 @@ import { bookingUrl, getProduct, isProductId } from "@/lib/products";
 import { CONTACT_PHONE, CONTACT_PHONE_DISPLAY } from "@/lib/booking";
 import { Avatar, Chevron } from "@/components/chat/Avatar";
 import { CallbackForm } from "@/components/chat/CallbackForm";
+import { PhotoPickError, resizePhoto } from "@/components/chat/resizePhoto";
+import { PHOTO_PLACEHOLDER } from "@/lib/chat/photo";
 import { ChatTeaser, OPENED_KEY } from "@/components/chat/ChatTeaser";
 
 /**
@@ -91,7 +93,23 @@ function lastId(lines: ChatLine[]): number {
   return lines.reduce((max, line) => (line.role !== "visitor" && line.id > max ? line.id : max), 0);
 }
 
-export function ChatWidget({ aiOn }: { aiOn: boolean }) {
+const PHOTO_CAPTION_MAX = 300;
+
+/** Small camera outline used on the attach button, the chips and the photo step. */
+function CameraIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.2-1.8A1 1 0 0 1 9.5 4.8h5a1 1 0 0 1 .8.4L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
+      <circle cx="12" cy="13" r="3.4" />
+    </svg>
+  );
+}
+
+/**
+ * `photoRequest` changes whenever a "spc:open" photo event arrives while the
+ * widget is being loaded (LazyChatWidget keeps it), so no click is lost.
+ */
+export function ChatWidget({ aiOn, photoRequest = 0 }: { aiOn: boolean; photoRequest?: number }) {
   const [state, setState] = useState<Stored | null>(null);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -108,7 +126,17 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [menu, setMenu] = useState(false);
   /** "chat" or the "Ring mig upp" form inside the panel. */
-  const [view, setView] = useState<"chat" | "callback">("chat");
+  const [view, setView] = useState<"chat" | "callback" | "photo">("chat");
+  // The photo step: the resized picture waiting to be sent, its caption, and
+  // local previews of photos sent in this page view (the server never hands a
+  // visitor a link, so after a reload a sent photo shows as a small note).
+  const [picked, setPicked] = useState<{ blob: Blob; url: string } | null>(null);
+  const [caption, setCaption] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoErr, setPhotoErr] = useState<string | null>(null);
+  const [previews, setPreviews] = useState<Record<number, string>>({});
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const previewUrls = useRef<string[]>([]);
   /** The chat was opened in this page view, so the teaser stays away. */
   const [teaserGone, setTeaserGone] = useState(false);
   const openRef = useRef(false);
@@ -142,6 +170,53 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
     const frame = requestAnimationFrame(() => setState(initial));
     return () => cancelAnimationFrame(frame);
   }, []);
+
+  useEffect(() => {
+    const urls = previewUrls.current;
+    return () => {
+      for (const url of urls) URL.revokeObjectURL(url);
+    };
+  }, []);
+
+  const lastOpenEvent = useRef(0);
+
+  /** Opens the panel on the photo step (the ⋮ menu, the camera button, a chip, SendPhotoButton). */
+  const openPhoto = useCallback(() => {
+    const current = stateRef.current;
+    if (!current) return;
+    setMenu(false);
+    setNotice(null);
+    setPhotoErr(null);
+    if (current.status === "closed") {
+      // The old chat is over: a photo starts a fresh one.
+      setTyping(false);
+      update((prev) => ({ ...prev, chat: null, status: "ai", lines: [] }));
+    }
+    setView("photo");
+    setOpen(true);
+    setTeaserGone(true);
+    track("chat_photo_open");
+  }, [update]);
+
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      if ((event as CustomEvent<{ view?: string }>).detail?.view !== "photo") return;
+      lastOpenEvent.current = Date.now();
+      openPhoto();
+    };
+    window.addEventListener("spc:open", onOpen);
+    return () => window.removeEventListener("spc:open", onOpen);
+  }, [openPhoto]);
+
+  const handledRequest = useRef(0);
+  const ready = state !== null;
+  useEffect(() => {
+    if (!ready || photoRequest <= handledRequest.current) return;
+    handledRequest.current = photoRequest;
+    if (Date.now() - lastOpenEvent.current < 1000) return; // the widget's own listener already opened it
+    const frame = requestAnimationFrame(openPhoto);
+    return () => cancelAnimationFrame(frame);
+  }, [ready, photoRequest, openPhoto]);
 
   // Keep the newest line in view.
   useEffect(() => {
@@ -328,6 +403,86 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
     void post("human", "");
   };
 
+  const clearPicked = () => {
+    setPicked((prev) => {
+      if (prev) URL.revokeObjectURL(prev.url);
+      return null;
+    });
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const onPick = async (file: File | undefined) => {
+    if (!file) return;
+    setPhotoErr(null);
+    try {
+      const blob = await resizePhoto(file);
+      setPicked((prev) => {
+        if (prev) URL.revokeObjectURL(prev.url);
+        return { blob, url: URL.createObjectURL(blob) };
+      });
+    } catch (error) {
+      const reason = error instanceof PhotoPickError ? error.reason : "decode";
+      setPhotoErr(
+        reason === "big"
+          ? "Bilden är för stor. Välj en annan bild eller ta en ny."
+          : reason === "type"
+            ? "Välj en bild (JPEG, PNG eller WebP)."
+            : "Bilden gick inte att läsa. Prova en annan bild."
+      );
+      clearPicked();
+    }
+  };
+
+  const sendPhoto = async () => {
+    const current = stateRef.current;
+    if (!current || !picked || photoBusy) return;
+    setPhotoBusy(true);
+    setPhotoErr(null);
+    lastActivity.current = Date.now();
+    try {
+      const form = new FormData();
+      form.set("visitor", current.visitor);
+      if (current.chat) form.set("chat", current.chat);
+      form.set("text", caption.trim().slice(0, PHOTO_CAPTION_MAX));
+      form.set("page", window.location.pathname);
+      form.set("file", picked.blob, "bild.jpg");
+      const res = await fetch("/api/chat/photo", { method: "POST", body: form });
+      const data = (await res.json().catch(() => null)) as
+        | { chat: string; status: ChatStatus; lines: ChatLine[] }
+        | { error: { code: string; message: string } }
+        | null;
+      if (!res.ok || !data || "error" in data) {
+        const error = data && "error" in data ? data.error : null;
+        if (error?.code === "off") setHidden(true);
+        setPhotoErr(error?.message ?? "Något gick fel. Försök igen om en stund.");
+        return;
+      }
+      // Keep the local picture for the sent line; the object URL lives until the page closes.
+      const sent = data.lines.find((line) => line.photo);
+      if (sent) {
+        previewUrls.current.push(picked.url);
+        setPreviews((prev) => ({ ...prev, [sent.id]: picked.url }));
+      } else {
+        URL.revokeObjectURL(picked.url);
+      }
+      setPicked(null);
+      setCaption("");
+      if (fileRef.current) fileRef.current.value = "";
+      update((prev) => ({
+        ...prev,
+        chat: data.chat,
+        status: data.status,
+        lines: mergeLines(prev.lines, data.lines),
+      }));
+      track("chat_photo_sent");
+      setView("chat");
+    } catch {
+      setPhotoErr("Ingen anslutning. Försök igen.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
   const restart = () => {
     setView("chat");
     setNotice(null);
@@ -460,6 +615,9 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
                 Prata med {TEAM_NAME}
               </button>
             ) : null}
+            <button type="button" role="menuitem" onClick={openPhoto}>
+              Skicka en bild
+            </button>
             <button type="button" role="menuitem" onClick={showCallback}>
               Ring mig upp
             </button>
@@ -476,7 +634,70 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
           {online}
         </p>
 
-        {view === "callback" ? (
+        {view === "photo" ? (
+          <div className="spc-body">
+            <button type="button" className="spc-back" onClick={() => setView("chat")}>
+              <Chevron />
+              Tillbaka till chatten
+            </button>
+            <h2 className="spc-cb-t">Skicka en bild</h2>
+            <p className="spc-cb-sub">
+              Helt frivilligt. Visa strålkastarna så ser {TEAM_NAME} hur de ser ut. Bilden går direkt till {TEAM_NAME}, som tittar på den
+              själv.{aiOn ? ` ${ASSISTANT_NAME} kan inte se bilder.` : ""}
+            </p>
+            <input
+              ref={fileRef}
+              className="spc-hp"
+              type="file"
+              accept="image/*"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(event) => void onPick(event.target.files?.[0])}
+            />
+            {picked ? (
+              <figure className="spc-prev">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={picked.url} alt="Förhandsvisning av bilden du skickar" />
+                <button type="button" className="spc-prev-x" onClick={() => fileRef.current?.click()}>
+                  Byt bild
+                </button>
+              </figure>
+            ) : (
+              <button type="button" className="spc-pick" onClick={() => fileRef.current?.click()}>
+                <CameraIcon />
+                Ta eller välj en bild
+              </button>
+            )}
+            <label className="spc-field" htmlFor="spc-photo-text">
+              Något du vill tillägga? <small>(valfritt)</small>
+            </label>
+            <textarea
+              id="spc-photo-text"
+              className="spc-input"
+              rows={2}
+              value={caption}
+              maxLength={PHOTO_CAPTION_MAX}
+              onChange={(event) => setCaption(event.target.value)}
+            />
+            {photoErr ? (
+              <p className="spc-sys is-err" role="alert">
+                {photoErr}
+              </p>
+            ) : null}
+            <button
+              type="button"
+              className="spc-cta"
+              aria-disabled={!picked || photoBusy || undefined}
+              onClick={() => void sendPhoto()}
+            >
+              {photoBusy ? "Skickar…" : "Skicka bilden"}
+            </button>
+            <p className="spc-cb-priv">
+              Bilden förminskas och platsdata tas bort innan den skickas. Bara {TEAM_NAME} ser den.{" "}
+              <Link href="/integritetspolicy">Integritet</Link>
+            </p>
+          </div>
+        ) : view === "callback" ? (
           <div className="spc-body">
             <button type="button" className="spc-back" onClick={() => setView("chat")}>
               <Chevron />
@@ -491,10 +712,15 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
               <ol className="spc-log" role="log" aria-live="polite" aria-label="Meddelanden">
                 <Line role={aiOn ? "ai" : "team"} text={aiOn ? GREETING_AI : GREETING_TEAM} />
                 {state.lines.map((line) => (
-                  <Line key={line.id} role={line.role} text={line.text}>
+                  <Line key={line.id} role={line.role} text={line.text} photo={line.photo} photoSrc={previews[line.id]}>
                     {line.book && isProductId(line.book) ? (
                       <button type="button" className="spc-book" onClick={() => book(line.book as string)}>
                         Boka {getProduct(line.book).nameSv} – {getProduct(line.book).priceLabel}
+                      </button>
+                    ) : null}
+                    {line.suggestPhoto ? (
+                      <button type="button" className="spc-book" onClick={openPhoto}>
+                        Skicka en bild
                       </button>
                     ) : null}
                   </Line>
@@ -518,6 +744,9 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
                       {q}
                     </button>
                   ))}
+                  <button type="button" onClick={openPhoto}>
+                    Skicka en bild
+                  </button>
                 </div>
               ) : null}
               {typingWho ? (
@@ -565,6 +794,9 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
                     }
                   }}
                 />
+                <button className="spc-attach" type="button" aria-label="Skicka en bild" title="Skicka en bild" onClick={openPhoto}>
+                  <CameraIcon />
+                </button>
                 <button className="spc-send" type="submit" aria-label="Skicka" aria-disabled={busy || undefined}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12h13M12.5 6l6 6-6 6" />
@@ -604,13 +836,37 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
   );
 }
 
-function Line({ role, text, children }: { role: ChatLine["role"]; text: string; children?: React.ReactNode }) {
+function Line({
+  role,
+  text,
+  photo,
+  photoSrc,
+  children,
+}: {
+  role: ChatLine["role"];
+  text: string;
+  photo?: boolean;
+  photoSrc?: string;
+  children?: React.ReactNode;
+}) {
   if (role === "system") return <li className="spc-sys">{text}</li>;
   if (role === "visitor") {
+    const caption = text === PHOTO_PLACEHOLDER ? "" : text;
     return (
       <li className="spc-m is-visitor">
         <span className="sr">Du:</span>
-        <p className="spc-b">{text}</p>
+        {photo ? (
+          photoSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="spc-img" src={photoSrc} alt="Bilden du skickade" />
+          ) : (
+            <p className="spc-b spc-sent">
+              <CameraIcon />
+              Bild skickad
+            </p>
+          )
+        ) : null}
+        {!photo || caption ? <p className="spc-b">{photo ? caption : text}</p> : null}
       </li>
     );
   }

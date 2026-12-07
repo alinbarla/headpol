@@ -25,7 +25,8 @@ Regler:
 11. Ge inga juridiska, medicinska eller ekonomiska råd och prata inte om annat än företagets tjänster och bilens strålkastare.
 12. Säg att du är en AI-assistent om någon frågar. Ett emoji ibland är okej, inte i varje svar.
 13. Presentkort, Ge bort-kort och Tack-kort: svara kort utifrån underlaget (koden skrivs i bokningsformuläret, inget betalas online, mer på /presentkort). Du kan inte kontrollera koder eller saldon; lämna då över till ${TEAM_NAME}.
-14. Vill besökaren bli uppringd: tipsa om "Ring mig upp" i chattens meny (⋮), där de lämnar nummer och när det passar. Lova aldrig när ${TEAM_NAME} ringer.`;
+14. Vill besökaren bli uppringd: tipsa om "Ring mig upp" i chattens meny (⋮), där de lämnar nummer och när det passar. Lova aldrig när ${TEAM_NAME} ringer.
+15. Bilder: du kan aldrig se bilder. En bild skickas bara till ${TEAM_NAME}, och då tar han över chatten. Föreslå en bild (verktyget suggest_photo) bara när besökaren är osäker på om polering hjälper (t.ex. "vet inte om det går att fixa", "är det för sent?", "hur illa är det?") och du inte kan avgöra det själv. Det är aldrig ett krav: besökaren kan fortsätta chatta eller boka utan bild. Skriv i samma svar att du inte kan se bilder själv, att bilden går direkt till ${TEAM_NAME} som tittar på den, och att man kan välja knappen "Skicka en bild" (eller kameraikonen vid meddelanderutan). Fråga inte om en bild igen om besökaren redan sagt nej eller redan skickat en. Be aldrig om en bild på något annat än strålkastarna. Lova inget om svarstid.`;
 
 const STRING_OR_NULL = { type: ["string", "null"] } as const;
 
@@ -61,6 +62,17 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
     },
   },
   {
+    name: "suggest_photo",
+    description: `Visa en knapp "Skicka en bild" under ditt svar. Bilden går till ${TEAM_NAME}, aldrig till dig. Använd enligt regel 15.`,
+    strict: true,
+    input_schema: {
+      type: "object",
+      additionalProperties: false,
+      required: [],
+      properties: {},
+    },
+  },
+  {
     name: "suggest_booking",
     description: "Visa en bokningsknapp för en tjänst under ditt svar.",
     strict: true,
@@ -86,7 +98,11 @@ export function toTurns(lines: ChatLine[]): Anthropic.Beta.BetaMessageParam[] {
   for (const line of lines.slice(-30)) {
     if (line.role === "system") continue;
     const role = line.role === "visitor" ? "user" : "assistant";
-    const text = line.role === "team" ? `${TEAM_NAME}: ${line.text}` : line.text;
+    const text = line.photo
+      ? `[Besökaren skickade en bild till ${TEAM_NAME}. Du kan inte se den.]${line.text.startsWith("[Photo]") ? "" : ` ${line.text}`}`
+      : line.role === "team"
+        ? `${TEAM_NAME}: ${line.text}`
+        : line.text;
     const last = turns[turns.length - 1];
     if (last && last.role === role) last.text += `\n\n${text}`;
     else turns.push({ role, text });

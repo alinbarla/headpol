@@ -24,6 +24,9 @@ function consentAnswered(): boolean {
 export function LazyChatWidget({ aiOn }: { aiOn: boolean }) {
   const [idle, setIdle] = useState(false);
   const [answered, setAnswered] = useState(false);
+  // A "spc:open" photo event before the chat has loaded: load it now and hand
+  // the request on, because no listener exists yet to catch the event itself.
+  const [photoRequest, setPhotoRequest] = useState(0);
 
   useEffect(() => {
     let idleId: number | undefined;
@@ -44,7 +47,15 @@ export function LazyChatWidget({ aiOn }: { aiOn: boolean }) {
     window.addEventListener(CONSENT_UPDATED_EVENT, check);
     window.addEventListener("storage", check);
 
+    const onOpen = (event: Event) => {
+      if ((event as CustomEvent<{ view?: string }>).detail?.view !== "photo") return;
+      setIdle(true);
+      setPhotoRequest(Date.now());
+    };
+    window.addEventListener("spc:open", onOpen);
+
     return () => {
+      window.removeEventListener("spc:open", onOpen);
       cancelAnimationFrame(frame);
       window.removeEventListener("load", schedule);
       window.removeEventListener(CONSENT_UPDATED_EVENT, check);
@@ -54,6 +65,6 @@ export function LazyChatWidget({ aiOn }: { aiOn: boolean }) {
     };
   }, []);
 
-  if (!idle || !answered) return null;
-  return <ChatWidget aiOn={aiOn} />;
+  if (!idle || (!answered && !photoRequest)) return null;
+  return <ChatWidget aiOn={aiOn} photoRequest={photoRequest} />;
 }

@@ -46,6 +46,9 @@ import {
   storeGiftCode,
   takeGiftCodeFromUrl,
 } from "@/components/booking/giftCode";
+import { FreeTimesStrip, type SlotDealInfo } from "@/components/booking/FreeTimesStrip";
+import { PpfAddOn } from "@/components/booking/PpfAddOn";
+import { salesCopy } from "@/components/booking/salesCopy";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import "react-day-picker/style.css";
@@ -65,8 +68,27 @@ type BookingsResponse = {
   slots?: string[];
   availability?: AvailabilityMap;
   rules?: BookingRules;
+  /** The server's slot deal: amount and the open dates it applies to. */
+  deal?: SlotDealInfo;
   error?: string;
 };
+
+/** Same dataLayer push the other booking forms use. */
+function track(event: string, extra?: Record<string, string | number | boolean>) {
+  const w = window as unknown as { dataLayer?: unknown[] };
+  w.dataLayer?.push({ event, ...extra });
+}
+
+/** Keeps ?service= in the address bar in step with the chosen service. */
+function syncServiceUrl(id: ProductId) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("service", id);
+  window.history.replaceState(
+    null,
+    "",
+    `${url.pathname}${url.search}${url.hash || "#booking"}`
+  );
+}
 
 export type BookingPickerVariant = "default" | "smootherly";
 
@@ -98,6 +120,10 @@ export function BookingPicker({
   const [message, setMessage] = useState("");
   const [withdrawalConsent, setWithdrawalConsent] = useState(false);
   const [serviceId, setServiceId] = useState<ProductId>(DEFAULT_PRODUCT_ID);
+  /** The combo is selected because the PPF add-on put it there (so it can be undone). */
+  const [ppfAdded, setPpfAdded] = useState(false);
+  const [deal, setDeal] = useState<SlotDealInfo | null>(null);
+  const [month, setMonth] = useState<Date | undefined>();
 
   // Gift card code (not on the Smootherly partner form). The code the visitor
   // asked to use is `giftCandidate`; every change of code or a new press of
@@ -133,10 +159,18 @@ export function BookingPicker({
   const displayPriceOre = isSmootherly
     ? SMOOTHERLY_PRICE_ORE
     : getProduct(serviceId).priceOre;
+  // Slot deal first, then the gift card on what is left. Shown only; the
+  // server decides the real deal when the booking is made.
+  const dealOre =
+    !isSmootherly && deal && selectedDate && deal.dates.includes(toDateKey(selectedDate))
+      ? Math.min(deal.amountOre, displayPriceOre)
+      : 0;
+  const afterDealOre = displayPriceOre - dealOre;
   const giftDiscountOre = giftApplied
-    ? Math.min(giftApplied.discountOre, displayPriceOre)
+    ? Math.min(giftApplied.discountOre, afterDealOre)
     : 0;
-  const payPriceOre = displayPriceOre - giftDiscountOre;
+  const payPriceOre = afterDealOre - giftDiscountOre;
+  const copy = salesCopy(locale);
 
   const dateLocale = locale === "sv" ? sv : enGB;
 
@@ -165,6 +199,7 @@ export function BookingPicker({
       setBookedSlots(new Set(data.slots ?? []));
       if (data.availability) setAvailability(data.availability);
       if (data.rules) setRules(data.rules);
+      setDeal(data.deal ?? null);
       return true;
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : t("loadError"));
@@ -178,6 +213,7 @@ export function BookingPicker({
     const applyFromUrl = () => {
       const fromUrl = new URLSearchParams(window.location.search).get("service");
       setServiceId(getProduct(fromUrl).id);
+      setPpfAdded(false);
     };
 
     applyFromUrl();
@@ -185,6 +221,7 @@ export function BookingPicker({
     const onSetService = (event: Event) => {
       const detail = (event as CustomEvent<ProductId>).detail;
       setServiceId(getProduct(detail).id);
+      setPpfAdded(false);
       setErrorMessage(null);
       setStatus((current) => (current === "success" ? "idle" : current));
     };
@@ -274,6 +311,7 @@ export function BookingPicker({
         setBookedSlots(new Set(data.slots ?? []));
         setAvailability(data.availability ?? {});
         if (data.rules) setRules(data.rules);
+        setDeal(data.deal ?? null);
       } catch (error) {
         if (cancelled) return;
         setErrorMessage(error instanceof Error ? error.message : t("loadError"));
@@ -540,13 +578,8 @@ export function BookingPicker({
                       checked={active}
                       onChange={() => {
                         setServiceId(product.id);
-                        const url = new URL(window.location.href);
-                        url.searchParams.set("service", product.id);
-                        window.history.replaceState(
-                          null,
-                          "",
-                          `${url.pathname}${url.search}${url.hash || "#booking"}`
-                        );
+                        setPpfAdded(false);
+                        syncServiceUrl(product.id);
                       }}
                     />
                     <span className="block font-display text-base font-semibold text-text-primary">
@@ -562,7 +595,52 @@ export function BookingPicker({
                 );
               })}
             </div>
+            {(serviceId === "polering" ||
+              (serviceId === "polering-ppf" && ppfAdded)) && (
+              <PpfAddOn
+                locale={locale}
+                added={ppfAdded}
+                onAdd={() => {
+                  setServiceId("polering-ppf");
+                  setPpfAdded(true);
+                  syncServiceUrl("polering-ppf");
+                  track("ppf_add_on", { action: "add" });
+                }}
+                onUndo={() => {
+                  setServiceId("polering");
+                  setPpfAdded(false);
+                  syncServiceUrl("polering");
+                  track("ppf_add_on", { action: "undo" });
+                }}
+              />
+            )}
           </fieldset>
+        )}
+
+        {!isSmootherly && (
+          <FreeTimesStrip
+            locale={locale}
+            availability={availability}
+            bookedSlots={bookedSlots}
+            deal={deal}
+            today={today}
+            nowDate={nowDate}
+            nowTime={nowTime}
+            selectedDate={selectedKey}
+            selectedTime={selectedTime}
+            loading={slotsLoading}
+            onPick={(date, time) => {
+              const day = parseDateKey(date);
+              setSelectedDate(day);
+              setMonth(day);
+              setSelectedTime(time);
+              setErrorMessage(null);
+              if (status === "success") setStatus("idle");
+              track("free_time_pick", {
+                deal: Boolean(deal?.dates.includes(date)),
+              });
+            }}
+          />
         )}
 
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
@@ -575,6 +653,8 @@ export function BookingPicker({
                 <DayPicker
                   mode="single"
                   selected={selectedDate}
+                  month={month}
+                  onMonthChange={setMonth}
                   onSelect={(date) => {
                     setSelectedDate(date);
                     setSelectedTime(null);
@@ -811,12 +891,24 @@ export function BookingPicker({
                       <p className="text-sm font-semibold text-text-primary">
                         {t("payNow", { price: formatOre(payPriceOre) })}
                       </p>
-                      {giftApplied ? (
+                      {dealOre > 0 ? (
                         <p className="mt-0.5 text-xs text-text-secondary">
                           <s className="text-text-muted">
                             {t("giftFullPrice")} {formatOre(displayPriceOre)}
                           </s>{" "}
-                          ·{" "}
+                          · {copy.dealLine} −{formatOre(dealOre)}
+                        </p>
+                      ) : null}
+                      {giftApplied ? (
+                        <p className="mt-0.5 text-xs text-text-secondary">
+                          {dealOre === 0 ? (
+                            <>
+                              <s className="text-text-muted">
+                                {t("giftFullPrice")} {formatOre(displayPriceOre)}
+                              </s>{" "}
+                              ·{" "}
+                            </>
+                          ) : null}
                           {t("giftApplied", {
                             code: giftApplied.code,
                             amount: formatOre(giftDiscountOre),
