@@ -46,9 +46,7 @@ import {
   storeGiftCode,
   takeGiftCodeFromUrl,
 } from "@/components/booking/giftCode";
-import { FreeTimesStrip, type SlotDealInfo } from "@/components/booking/FreeTimesStrip";
 import { PpfAddOn } from "@/components/booking/PpfAddOn";
-import { salesCopy } from "@/components/booking/salesCopy";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import "react-day-picker/style.css";
@@ -68,8 +66,6 @@ type BookingsResponse = {
   slots?: string[];
   availability?: AvailabilityMap;
   rules?: BookingRules;
-  /** The server's slot deal: amount and the open dates it applies to. */
-  deal?: SlotDealInfo;
   error?: string;
 };
 
@@ -122,8 +118,6 @@ export function BookingPicker({
   const [serviceId, setServiceId] = useState<ProductId>(DEFAULT_PRODUCT_ID);
   /** The combo is selected because the PPF add-on put it there (so it can be undone). */
   const [ppfAdded, setPpfAdded] = useState(false);
-  const [deal, setDeal] = useState<SlotDealInfo | null>(null);
-  const [month, setMonth] = useState<Date | undefined>();
 
   // Gift card code (not on the Smootherly partner form). The code the visitor
   // asked to use is `giftCandidate`; every change of code or a new press of
@@ -159,18 +153,10 @@ export function BookingPicker({
   const displayPriceOre = isSmootherly
     ? SMOOTHERLY_PRICE_ORE
     : getProduct(serviceId).priceOre;
-  // Slot deal first, then the gift card on what is left. Shown only; the
-  // server decides the real deal when the booking is made.
-  const dealOre =
-    !isSmootherly && deal && selectedDate && deal.dates.includes(toDateKey(selectedDate))
-      ? Math.min(deal.amountOre, displayPriceOre)
-      : 0;
-  const afterDealOre = displayPriceOre - dealOre;
   const giftDiscountOre = giftApplied
-    ? Math.min(giftApplied.discountOre, afterDealOre)
+    ? Math.min(giftApplied.discountOre, displayPriceOre)
     : 0;
-  const payPriceOre = afterDealOre - giftDiscountOre;
-  const copy = salesCopy(locale);
+  const payPriceOre = displayPriceOre - giftDiscountOre;
 
   const dateLocale = locale === "sv" ? sv : enGB;
 
@@ -199,7 +185,6 @@ export function BookingPicker({
       setBookedSlots(new Set(data.slots ?? []));
       if (data.availability) setAvailability(data.availability);
       if (data.rules) setRules(data.rules);
-      setDeal(data.deal ?? null);
       return true;
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : t("loadError"));
@@ -311,7 +296,6 @@ export function BookingPicker({
         setBookedSlots(new Set(data.slots ?? []));
         setAvailability(data.availability ?? {});
         if (data.rules) setRules(data.rules);
-        setDeal(data.deal ?? null);
       } catch (error) {
         if (cancelled) return;
         setErrorMessage(error instanceof Error ? error.message : t("loadError"));
@@ -617,32 +601,6 @@ export function BookingPicker({
           </fieldset>
         )}
 
-        {!isSmootherly && (
-          <FreeTimesStrip
-            locale={locale}
-            availability={availability}
-            bookedSlots={bookedSlots}
-            deal={deal}
-            today={today}
-            nowDate={nowDate}
-            nowTime={nowTime}
-            selectedDate={selectedKey}
-            selectedTime={selectedTime}
-            loading={slotsLoading}
-            onPick={(date, time) => {
-              const day = parseDateKey(date);
-              setSelectedDate(day);
-              setMonth(day);
-              setSelectedTime(time);
-              setErrorMessage(null);
-              if (status === "success") setStatus("idle");
-              track("free_time_pick", {
-                deal: Boolean(deal?.dates.includes(date)),
-              });
-            }}
-          />
-        )}
-
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="glass-panel rounded-3xl p-6 sm:p-8">
             <h3 className="text-sm font-semibold uppercase tracking-wider text-beam">
@@ -653,8 +611,6 @@ export function BookingPicker({
                 <DayPicker
                   mode="single"
                   selected={selectedDate}
-                  month={month}
-                  onMonthChange={setMonth}
                   onSelect={(date) => {
                     setSelectedDate(date);
                     setSelectedTime(null);
@@ -891,24 +847,12 @@ export function BookingPicker({
                       <p className="text-sm font-semibold text-text-primary">
                         {t("payNow", { price: formatOre(payPriceOre) })}
                       </p>
-                      {dealOre > 0 ? (
+                      {giftApplied ? (
                         <p className="mt-0.5 text-xs text-text-secondary">
                           <s className="text-text-muted">
                             {t("giftFullPrice")} {formatOre(displayPriceOre)}
                           </s>{" "}
-                          · {copy.dealLine} −{formatOre(dealOre)}
-                        </p>
-                      ) : null}
-                      {giftApplied ? (
-                        <p className="mt-0.5 text-xs text-text-secondary">
-                          {dealOre === 0 ? (
-                            <>
-                              <s className="text-text-muted">
-                                {t("giftFullPrice")} {formatOre(displayPriceOre)}
-                              </s>{" "}
-                              ·{" "}
-                            </>
-                          ) : null}
+                          ·{" "}
                           {t("giftApplied", {
                             code: giftApplied.code,
                             amount: formatOre(giftDiscountOre),

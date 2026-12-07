@@ -21,8 +21,6 @@ import {
 } from "@/lib/giftcards/settings";
 import { TEAM_NAME } from "@/lib/chat/core";
 import { COMBO_SAVINGS_ORE, PRODUCT_LIST, PRODUCTS } from "@/lib/products";
-import { DEFAULT_SLOT_DEAL_SETTINGS, type SlotDealSettings } from "@/lib/slotDeals/rule";
-import { getSlotDealSettings } from "@/lib/slotDeals/settings";
 import {
   getSupabaseAdminClient,
   withSupabaseTimeout,
@@ -88,26 +86,21 @@ Besökaren kan skicka en bild på strålkastarna: kameraikonen vid meddelanderut
 `;
 }
 
-/** One-click PPF add-on and the "Lediga tider i veckan" slot deal, from the catalog and the owner's settings. */
-function bookingExtrasKnowledge(deal: SlotDealSettings): string {
+/** One-click PPF add-on, from the catalog. */
+function bookingExtrasKnowledge(): string {
   const addOn = PRODUCTS["polering-ppf"].priceOre - PRODUCTS.polering.priceOre;
   const lines = [
     `- PPF-tillval: när man väljer Polering i bokningen kan man med ett klick lägga till PPF-folie (${kr(addOn)} extra, totalt ${kr(PRODUCTS["polering-ppf"].priceOre)} för Polering + PPF). Det är ${kr(COMBO_SAVINGS_ORE)} billigare än att köpa båda var för sig. Hitta aldrig på andra priser.`,
   ];
-  if (deal.enabled) {
-    lines.push(
-      `- Tidsrabatt: en tid på en dag utan andra bokningar, tidigast ${deal.minDaysAhead} och senast ${deal.maxDaysAhead} dagar fram, ger ${kr(deal.amountOre)} rabatt. Sådana tider märks "−${kr(deal.amountOre)}" under "Lediga tider i veckan" i bokningen. Idag och i morgon gäller ordinarie pris. Rabatten dras av före ett eventuellt presentkort. Lova aldrig rabatt på en viss tid; det är bokningen som visar om den gäller.`
-    );
-  }
-  return `## Tillval och rabatter i bokningen
+  return `## Tillval i bokningen
+- Det finns inga rabatter på vissa tider eller dagar. Hitta aldrig på rabatter.
 ${lines.join("\n")}
 `;
 }
 
 export function staticKnowledge(
   rules: BookingRules,
-  gift: GiftCardSettings = DEFAULT_GIFT_CARD_SETTINGS,
-  deal: SlotDealSettings = DEFAULT_SLOT_DEAL_SETTINGS
+  gift: GiftCardSettings = DEFAULT_GIFT_CARD_SETTINGS
 ): string {
   const products = PRODUCT_LIST.map(
     (p) =>
@@ -150,7 +143,7 @@ ${trust}
 ${benefits}
 
 ${giftAndCallbackKnowledge(gift)}
-${bookingExtrasKnowledge(deal)}
+${bookingExtrasKnowledge()}
 ## Besiktning
 - Sidan /stralkastare-besiktning förklarar vad besiktningen kontrollerar på strålkastarna och vad polering fixar.
 - Står det efterkontroll på protokollet (bedömning 2) är tiden normalt en månad, en vecka om bilen har underkänts vid fler än två kontrollbesiktningar i följd. Sista dagen står på protokollet. Görs efterkontrollen inte i tid får bilen körförbud (Transportstyrelsen). 2x är en enkel brist: den ska åtgärdas men kräver ingen efterkontroll, om det inte är fem eller fler eller samma brist finns kvar vid nästa besiktning.
@@ -172,12 +165,11 @@ let cache: { text: string; at: number } | null = null;
 
 export async function knowledge(): Promise<string> {
   if (cache && Date.now() - cache.at < 10 * 60_000) return cache.text;
-  const [rules, gift, deal] = await Promise.all([
+  const [rules, gift] = await Promise.all([
     getBookingRules(),
     getGiftCardSettings(),
-    getSlotDealSettings(),
   ]);
-  const text = staticKnowledge(rules, gift, deal);
+  const text = staticKnowledge(rules, gift);
   cache = { text, at: Date.now() };
   return text;
 }

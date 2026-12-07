@@ -30,8 +30,6 @@ export type BookingConfirmation = {
   serviceId: string;
   /** What a gift card takes off this booking (öre); 0 without one. */
   discountOre: number;
-  /** The "Lediga tider" slot deal on this booking (öre); 0 without one. */
-  slotDiscountOre: number;
   /** The booked service's catalog price (öre): what the gift card came off. */
   productPriceOre: number;
   /**
@@ -53,7 +51,6 @@ type BookingRow = {
   payment_status: string;
   price_ore: number;
   discount_ore: number | null;
-  slot_discount_ore?: number | null;
   service_id: string | null;
 };
 
@@ -85,11 +82,7 @@ export async function getConfirmationByBooking(
           .maybeSingle()
       );
 
-    let { data, error } = await select(`${COLUMNS}, slot_discount_ore`);
-    if (error && (error.code === "42703" || error.code === "PGRST204")) {
-      // Migration 202612080103 not applied yet: show the page without the deal.
-      ({ data, error } = await select(COLUMNS));
-    }
+    const { data, error } = await select(COLUMNS);
     if (error) console.error("[booking] confirmation query failed", error.message);
 
     if (!data) return null;
@@ -112,7 +105,6 @@ export async function getConfirmationByBooking(
       amountOre: row.price_ore,
       serviceId: row.service_id ?? "polering",
       discountOre,
-      slotDiscountOre: Math.max(0, Number(row.slot_discount_ore) || 0),
       productPriceOre: getProduct(row.service_id).priceOre,
       giftCode,
     };

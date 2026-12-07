@@ -447,8 +447,6 @@
       }
     ],
     "giftLabel": "Gift card",
-    "dealLabel": "Time discount",
-    "dealHint": "Discount for a free slot this week. It is already included in the price above.",
     "giftHint": "Reserved for this booking and used when the job is done. If you cancel, you get the gift card back.",
     "payAfterNoteGift": "Nothing to pay now. You pay the rest when the job is done.",
     "giftNoVatNote": "The gift card has been taken off.",

@@ -2,7 +2,6 @@ import { logAdminAction, isAuthenticated } from "@/lib/admin/auth";
 import { listPayments } from "@/lib/admin/data";
 import { fromDbTime } from "@/lib/booking";
 import { paymentMethodLabel } from "@/lib/admin/labels";
-import { getSlotDiscounts } from "@/lib/slotDeals/settings";
 import { startOfMonth, stockholmDateKey } from "@/lib/time";
 
 export const runtime = "nodejs";
@@ -25,9 +24,6 @@ export async function GET(request: Request) {
   const to = readDate(searchParams.get("to"), today);
 
   const payments = await listPayments(from, to);
-  const slotDiscounts = await getSlotDiscounts(
-    payments.map((payment) => payment.booking_id)
-  );
 
   const rows: string[][] = [
     [
@@ -44,8 +40,6 @@ export async function GET(request: Request) {
       "vat_ore",
       // What a gift card took off the job (not a payment; see the gift card ledger).
       "giftcard_discount_ore",
-      // What the slot deal (empty day) took off the job. Already out of the amount.
-      "slot_discount_ore",
     ],
   ];
 
@@ -64,7 +58,6 @@ export async function GET(request: Request) {
       // 25% moms on a VAT-inclusive price is 20% of the gross.
       String(Math.round(payment.amount_ore * 0.2)),
       String(payment.booking?.discount_ore ?? 0),
-      String(slotDiscounts.get(payment.booking_id) ?? 0),
     ]);
   }
 

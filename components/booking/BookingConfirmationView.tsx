@@ -6,7 +6,6 @@ import {
   CircleCheckIcon,
   GiftIcon,
   HashIcon,
-  TagIcon,
   MailIcon,
   MapPinIcon,
   PhoneIcon,
@@ -52,8 +51,6 @@ export async function BookingConfirmationView({
   const payLater = confirmation?.payLater === true;
   const discountOre = confirmation?.discountOre ?? 0;
   const hasGift = discountOre > 0;
-  const slotDiscountOre = confirmation?.slotDiscountOre ?? 0;
-  const hasDeal = slotDiscountOre > 0;
   // A pay-after-the-job booking is as settled as a paid one.
   const paid = confirmation?.paid === true || payLater;
 
@@ -174,7 +171,7 @@ export async function BookingConfirmationView({
                 strikeValue={
                   // Struck through: the service's own price, which the card
                   // came off (a gift card bought with the job is not part of it).
-                  (hasGift || hasDeal) && confirmation.amountOre < confirmation.productPriceOre
+                  hasGift && confirmation.amountOre < confirmation.productPriceOre
                     ? formatOre(confirmation.productPriceOre)
                     : undefined
                 }
@@ -189,14 +186,6 @@ export async function BookingConfirmationView({
                 }
                 emphasize
               />
-              {hasDeal ? (
-                <Detail
-                  icon={TagIcon}
-                  label={t("dealLabel")}
-                  value={`−${formatOre(slotDiscountOre)}`}
-                  hint={t("dealHint")}
-                />
-              ) : null}
               {hasGift ? (
                 <Detail
                   icon={GiftIcon}

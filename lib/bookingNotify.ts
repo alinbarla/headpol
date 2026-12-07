@@ -274,9 +274,7 @@ export async function notifyBookingConfirmed(
     giftCard?: BookingGiftCardNotice | null;
     /** A code was sent with the booking but could not be used. */
     giftCodeNotApplied?: boolean;
-    /** Slot deal ("Lediga tider i veckan") taken off the catalog price (öre). */
-    slotDiscountOre?: number;
-    /** The catalog price before any deal or gift card (öre). */
+    /** The catalog price before any gift card (öre). */
     catalogPriceOre?: number;
   }
 ): Promise<void> {
@@ -285,20 +283,17 @@ export async function notifyBookingConfirmed(
   const address = escapeHtml(notice.address);
   const service = escapeHtml(productName(notice.serviceId, locale));
   const gift = notice.giftCard && notice.giftCard.discountOre > 0 ? notice.giftCard : null;
-  const deal = notice.slotDiscountOre && notice.slotDiscountOre > 0 ? notice.slotDiscountOre : 0;
   const fullOre = notice.catalogPriceOre ?? gift?.fullPriceOre ?? notice.amountOre;
-  const breakdown = gift !== null || deal > 0;
+  const breakdown = gift !== null;
 
   const priceSv = breakdown
     ? `<p>Ordinarie pris: <s>${escapeHtml(formatOre(fullOre))}</s><br/>
-        ${deal > 0 ? `Tidsrabatt: −${escapeHtml(formatOre(deal))}<br/>` : ""}
         ${gift ? `Presentkort ${escapeHtml(gift.code)}: −${escapeHtml(formatOre(gift.discountOre))}<br/>` : ""}
         Att betala efter jobbet: <strong>${amount}</strong> inkl. moms</p>
         ${gift ? "<p>Presentkortet är reserverat för den här bokningen och dras av när jobbet är klart. Avbokar du får du tillbaka det.</p>" : ""}`
     : `<p>Pris: <strong>${amount}</strong> inkl. moms</p>`;
   const priceEn = breakdown
     ? `<p>Regular price: <s>${escapeHtml(formatOre(fullOre))}</s><br/>
-        ${deal > 0 ? `Time discount: −${escapeHtml(formatOre(deal))}<br/>` : ""}
         ${gift ? `Gift card ${escapeHtml(gift.code)}: −${escapeHtml(formatOre(gift.discountOre))}<br/>` : ""}
         To pay after the job: <strong>${amount}</strong> incl. VAT</p>
         ${gift ? "<p>The gift card is reserved for this booking and used when the job is done. If you cancel, you get it back.</p>" : ""}`
@@ -432,9 +427,7 @@ export async function notifyOwnerBooking(notice: {
   giftCard?: BookingGiftCardNotice | null;
   /** A code came with the booking but could not be used: the internal reason. */
   giftCodeRefused?: string | null;
-  /** Slot deal taken off the catalog price (öre). */
-  slotDiscountOre?: number;
-  /** The catalog price before any deal or gift card (öre). */
+  /** The catalog price before any gift card (öre). */
   catalogPriceOre?: number;
 }): Promise<void> {
   const mailbox = process.env.GMAIL_USER ?? BOOKING_MAILBOX;
@@ -444,7 +437,6 @@ export async function notifyOwnerBooking(notice: {
       : "Bokning inlagd från admin.";
   const title = notice.source === "web" ? "Ny bokning" : "Manuell bokning";
   const gift = notice.giftCard && notice.giftCard.discountOre > 0 ? notice.giftCard : null;
-  const ownerDeal = notice.slotDiscountOre && notice.slotDiscountOre > 0 ? notice.slotDiscountOre : 0;
 
   const lines = [
     `Namn: ${escapeHtml(notice.name)}`,
@@ -452,15 +444,14 @@ export async function notifyOwnerBooking(notice: {
     `Telefon: ${escapeHtml(notice.phone)}`,
     notice.email ? `E-post: ${escapeHtml(notice.email)}` : null,
     `Adress: ${escapeHtml(notice.address)}`,
-    gift || ownerDeal > 0
+    gift
       ? `Ordinarie pris: ${escapeHtml(formatOre(notice.catalogPriceOre ?? gift?.fullPriceOre ?? notice.amountOre ?? 0))}`
       : null,
-    ownerDeal > 0 ? `Tidsrabatt (lediga tider): −${escapeHtml(formatOre(ownerDeal))}` : null,
     gift
       ? `Presentkort ${escapeHtml(gift.code)}: −${escapeHtml(formatOre(gift.discountOre))} (reserverat, dras när jobbet markeras Completed)`
       : null,
     typeof notice.amountOre === "number"
-      ? `${gift || ownerDeal > 0 ? "Att ta betalt" : "Pris"}: ${escapeHtml(formatOre(notice.amountOre))}`
+      ? `${gift ? "Att ta betalt" : "Pris"}: ${escapeHtml(formatOre(notice.amountOre))}`
       : null,
     notice.giftCodeRefused
       ? `Kunden skrev en presentkortskod som inte kunde användas (${escapeHtml(

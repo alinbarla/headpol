@@ -1,10 +1,8 @@
 import { COMBO_SAVINGS_ORE, PRODUCTS } from "@/lib/products";
 
 /**
- * Visitor copy for the PPF add-on and the "Lediga tider i veckan" strip.
- * Every number is passed in from the catalog and the server's deal, never
- * written here. Kept next to the booking components rather than in
- * messages/*.json so these two features ship as one piece.
+ * Visitor copy for the PPF add-on. Every number is passed in from the
+ * catalog, never written here.
  */
 
 /** Whole kronor with a regular space, e.g. 170000 -> "1700 kr". */
@@ -25,12 +23,6 @@ type Copy = {
   addOnButton: string;
   addOnAdded: string;
   addOnUndo: string;
-  freeTitle: string;
-  freeHint: string;
-  dealTag: (ore: number) => string;
-  dealNote: (ore: number) => string;
-  dealLine: string;
-  dealLineAria: (ore: number) => string;
 };
 
 const sv: Copy = {
@@ -41,13 +33,6 @@ const sv: Copy = {
   addOnButton: "Lägg till PPF-folie",
   addOnAdded: "PPF-folie tillagd. Du bokar Polering + PPF.",
   addOnUndo: "Ångra",
-  freeTitle: "Lediga tider i veckan",
-  freeHint: "Tryck på en tid så väljs den i bokningen nedan.",
-  dealTag: (ore) => `−${kr(ore)}`,
-  dealNote: (ore) =>
-    `Tider märkta −${kr(ore)} ligger på dagar utan andra bokningar och ger ${kr(ore)} rabatt.`,
-  dealLine: "Tidsrabatt",
-  dealLineAria: (ore) => `${kr(ore)} rabatt på den här tiden`,
 };
 
 const en: Copy = {
@@ -58,13 +43,6 @@ const en: Copy = {
   addOnButton: "Add PPF film",
   addOnAdded: "PPF film added. You are booking Polishing + PPF.",
   addOnUndo: "Undo",
-  freeTitle: "Free times this week",
-  freeHint: "Tap a time to select it in the booking below.",
-  dealTag: (ore) => `−${kr(ore)}`,
-  dealNote: (ore) =>
-    `Times marked −${kr(ore)} fall on days with no other bookings and take ${kr(ore)} off.`,
-  dealLine: "Time discount",
-  dealLineAria: (ore) => `${kr(ore)} off this time`,
 };
 
 export function salesCopy(locale: string): Copy {

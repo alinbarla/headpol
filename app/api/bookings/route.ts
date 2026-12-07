@@ -5,7 +5,6 @@ import {
 } from "@/lib/attribution/classify";
 import {
   applyDailyBookingCaps,
-  bookingCountsByDate,
   buildAvailabilityMap,
   isDateAtBookingCap,
   isSlotOpen,
@@ -26,8 +25,6 @@ import {
 } from "@/lib/giftcards/engine";
 import { REFUSAL_LABELS_EN } from "@/lib/giftcards/rules";
 import { getProduct } from "@/lib/products";
-import { slotDealAmountOre } from "@/lib/slotDeals/rule";
-import { getSlotDealSettings } from "@/lib/slotDeals/settings";
 import { pushToOwner } from "@/lib/push";
 import { GIFT_RATE_MESSAGE, giftGate } from "@/app/api/giftcards/_lib/guard";
 import { bookingConfirmationPath } from "@/lib/routes";
@@ -48,20 +45,12 @@ export type BookingsGetResponse = {
   /** Open slot times per date. Dates absent from the map are closed. */
   availability: AvailabilityMap;
   rules: BookingRules;
-  /**
-   * The slot deal: the discount in öre and the open dates it applies to. Left
-   * out when the bookings could not be read (every day would look empty).
-   */
-  deal?: { amountOre: number; dates: string[] };
   error?: string;
 };
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const [rules, dealSettings] = await Promise.all([
-    getBookingRules(),
-    getSlotDealSettings(),
-  ]);
+  const rules = await getBookingRules();
 
   const today = stockholmDateKey();
   const from = normalizeDateKey(searchParams.get("from")) ?? today;
@@ -114,20 +103,6 @@ export async function GET(request: Request) {
     // them out without removing them from the schedule.
     const slots = applyDailyBookingCaps(availability, booked, rules);
 
-    // Slot deal: open days with no active booking inside the deal window. The
-    // same rule the booking route applies, so the picker never promises more.
-    const dealNow = new Date();
-    const bookedPerDate = bookingCountsByDate(booked);
-    const dealDates = Object.keys(availability).filter(
-      (dateKey) =>
-        slotDealAmountOre({
-          date: dateKey,
-          now: dealNow,
-          hasActiveBooking: (bookedPerDate.get(dateKey) ?? 0) > 0,
-          settings: dealSettings,
-        }) > 0
-    );
-
     // Vercel Hobby cannot run the 5-minute release cron, so tidy up here
     // instead. Only fires when a lapsed hold was actually observed, and never
     // blocks the response.
@@ -135,12 +110,7 @@ export async function GET(request: Request) {
       after(() => sweepExpiredHolds());
     }
 
-    return NextResponse.json({
-      slots,
-      availability,
-      rules,
-      deal: { amountOre: dealSettings.amountOre, dates: dealDates },
-    });
+    return NextResponse.json({ slots, availability, rules });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json(
@@ -236,21 +206,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // Price order: catalog price, then the slot deal, then a gift card on what
-    // is left (never below 0). The deal is decided here from the clock and the
-    // bookings table; nothing the client sends can ask for it. If the day's
-    // bookings could not be read there is no deal rather than a guessed one.
-    const slotDiscountOre =
-      dayCount === null
-        ? 0
-        : slotDealAmountOre({
-            date,
-            now: new Date(),
-            hasActiveBooking: dayCount > 0,
-            settings: await getSlotDealSettings(),
-            priceOre: catalogPriceOre,
-          });
-    const priceOre = Math.max(0, catalogPriceOre - slotDiscountOre);
+    // Price order: catalog price, then a gift card on it (never below 0).
+    const priceOre = catalogPriceOre;
 
     // A code the visitor typed is checked before anything is stored, so a
     // refused code never leaves them with a booking at full price they
@@ -284,7 +241,6 @@ export async function POST(request: Request) {
       time,
       contact,
       priceOre,
-      slotDiscountOre,
       serviceId: product.id,
       attribution: body.attribution ?? null,
       analyticsSessionId: body.analyticsSessionId ?? null,
@@ -299,7 +255,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // The booking was stored at the catalog price minus the slot deal. Reserving the card
+    // The booking was stored at the catalog price. Reserving the card
     // lowers bookings.price_ore and sets discount_ore (the engine is the only
     // writer of both). If the card was taken in the moment between the check
     // and now, the booking still stands without the card and the visitor is told
@@ -339,7 +295,6 @@ export async function POST(request: Request) {
         amountOre,
         address,
         serviceId: product.id,
-        slotDiscountOre,
         catalogPriceOre,
         giftCard: gift
           ? { code: gift.code, discountOre, fullPriceOre: catalogPriceOre }
@@ -356,7 +311,6 @@ export async function POST(request: Request) {
         amountOre,
         source: "web",
         serviceId: product.id,
-        slotDiscountOre,
         catalogPriceOre,
         giftCard: gift
           ? { code: gift.code, discountOre, fullPriceOre: catalogPriceOre }
@@ -378,7 +332,6 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         booking: booking.data,
-        slotDiscountOre,
         giftCard: giftCode
           ? gift
             ? { applied: true, discountOre }
@@ -431,8 +384,6 @@ async function insertBooking(input: {
     locale: string;
   };
   priceOre: number;
-  /** Already taken off priceOre; stored on its own column. */
-  slotDiscountOre: number;
   serviceId: string;
   attribution?: Partial<AttributionInput> | null;
   analyticsSessionId?: string | null;
@@ -449,11 +400,6 @@ async function insertBooking(input: {
     status: "confirmed" as const,
     payment_status: "unpaid" as const,
     price_ore: input.priceOre,
-    // Only sent when there is a deal, so a booking without one never depends
-    // on the column existing.
-    ...(input.slotDiscountOre > 0
-      ? { slot_discount_ore: input.slotDiscountOre }
-      : {}),
     service_id: input.serviceId,
     source: "web" as const,
     hold_expires_at: null,

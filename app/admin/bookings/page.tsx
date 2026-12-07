@@ -11,7 +11,6 @@ import {
   acquisitionLabel,
 } from "@/lib/admin/labels";
 import { formatOre, fromDbTime } from "@/lib/booking";
-import { getSlotDiscounts } from "@/lib/slotDeals/settings";
 import type { BookingStatus } from "@/lib/supabase/server";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { CsvDownloadButton } from "@/components/admin/CsvDownloadButton";
@@ -67,7 +66,6 @@ export default async function BookingsPage({
   });
 
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const slotDiscounts = await getSlotDiscounts(rows.map((booking) => booking.id));
 
   return (
     <AdminShell>
@@ -98,7 +96,6 @@ export default async function BookingsPage({
               channel: booking.acquisition_channel,
               referrer_host: booking.referrer_host,
               analytics_session_id: booking.analytics_session_id,
-              slot_discount_ore: slotDiscounts.get(booking.id) ?? 0,
             }))}
           />
           <Button asChild size="sm">
@@ -175,11 +172,6 @@ export default async function BookingsPage({
                     {PAYMENT_STATUS_LABELS[booking.payment_status]} ·{" "}
                     {formatOre(booking.price_ore)}
                   </span>
-                  {(slotDiscounts.get(booking.id) ?? 0) > 0 && (
-                    <span className="hidden text-[11px] text-muted-foreground sm:inline">
-                      Slot deal −{formatOre(slotDiscounts.get(booking.id) ?? 0)}
-                    </span>
-                  )}
                 </div>
               </Link>
               <div className="flex items-center border-l border-border px-1">

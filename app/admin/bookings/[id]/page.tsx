@@ -24,7 +24,6 @@ import { bookingConfirmationPath } from "@/lib/routes";
 import { SITE_URL } from "@/lib/seo";
 import { formatDateKey, formatTimestamp } from "@/lib/time";
 import { getBookingGiftCards } from "@/lib/giftcards/admin";
-import { getSlotDiscounts } from "@/lib/slotDeals/settings";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { BookingGiftCardPanel } from "@/components/admin/giftcards/BookingGiftCardPanel";
 import {
@@ -60,12 +59,10 @@ export default async function BookingDetailPage({
   const booking = await getBookingById(id);
   if (!booking) notFound();
 
-  const [payments, giftCards, slotDiscounts] = await Promise.all([
+  const [payments, giftCards] = await Promise.all([
     getPaymentsForBooking(id),
     getBookingGiftCards(id).catch(() => ({ applied: null, issued: [] })),
-    getSlotDiscounts([id]),
   ]);
-  const slotDiscountOre = slotDiscounts.get(id) ?? 0;
   const addOnOre = giftCards.issued
     .filter((card) => card.kind === "paid" && card.status !== "cancelled")
     .reduce((sum, card) => sum + card.value_ore, 0);
@@ -168,15 +165,12 @@ export default async function BookingDetailPage({
             />
             <Row
               label={
-                booking.discount_ore > 0 || slotDiscountOre > 0 || addOnOre > 0
+                booking.discount_ore > 0 || addOnOre > 0
                   ? "To collect"
                   : "Price"
               }
               value={formatOre(booking.price_ore)}
             />
-            {slotDiscountOre > 0 && (
-              <Row label="Slot deal" value={`−${formatOre(slotDiscountOre)}`} />
-            )}
             {booking.discount_ore > 0 && (
               <Row
                 label="Gift card"
