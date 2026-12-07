@@ -327,5 +327,13 @@ The old link to 297-757-5347 (googleAdsLinks/16118774890) was removed the same e
   - **"1 campaign focus is unconfirmed"** ("focused on clicks, but your account tracks
     conversions"): left as is. Google's only fix is a new bid strategy, the same switch as
     above; it clears itself when the campaign moves to conversion bidding.
-  - Noted, not changed: "Remove conflicting negative keywords" (+5.4 %) points at the exact
-    "biltema" / DIY keywords from the 12-05 card, which the DIY negatives block on purpose.
+  - "Remove conflicting negative keywords" (+5.4 %) pointed at the exact DIY keywords from the
+    12-05 card. On the owner's go-ahead the 6 keywords were removed through the API (not
+    Google's Apply, which would have deleted the "biltema" negative): "polera strålkastare med
+    tandkräm", "polera strålkastare för hand", "polera strålkastare biltema", "biltema polera
+    strålkastare", "biltema strålkastare polering", "polera lyktor biltema". The negatives stay.
+    Enabled keywords now 50.
+  - **Dynamic images** (DYNAMIC_IMAGE_EXTENSION_OPT_IN, account level) applied through the API on
+    the owner's go-ahead.
+  - Optimization score 77.4 % → 92 %. Left: Customer Match (+2.6 %, skipped: needs customer
+    contact uploads + consent) and the Maximize conversions switch (rule: 15 conversions).
