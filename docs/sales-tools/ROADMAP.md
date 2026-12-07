@@ -134,4 +134,4 @@ relative day; remove the day-before run.
 | C | PPF add-on + free times + slot deal | done | reports/round2-C.md |
 | D | Email reminders 5 h / 1 h | done | reports/round2-D.md |
 | Audit | Code, security, database | done | AUDIT-round2.md |
-| Lead | Wiring, migrations, build, deploy | pending | this file |
+| Lead | Wiring, migrations, build, deploy | done (93cfc4c, migrations 0101–0104 applied 2026-12-07; SEO fixes 6d112db) | this file |
