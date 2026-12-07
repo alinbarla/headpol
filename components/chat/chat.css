@@ -1,0 +1,103 @@
+/* The website chat (ChatWidget.tsx): the same layout as Digly on digitaltlyft.se (src/chat.ts, styles/66-chat.css),
+   in Strålkastarpolering's colours. A round launcher at the bottom right and a panel above it; on a phone the panel is
+   a bottom sheet. Everything is fixed, so nothing on the page moves when it loads or opens. */
+.spc {
+  --spc-bg: #161616; --spc-bg-2: #1f1f1f; --spc-bg-3: #2a2a2a;
+  --spc-line: rgb(255 255 255 / 0.1); --spc-line-2: rgb(255 255 255 / 0.16);
+  --spc-ink: #f5f5f2; --spc-ink-2: rgb(255 255 255 / 0.72); --spc-ink-3: rgb(255 255 255 / 0.52);
+  --spc-accent: var(--beam, #fff326); --spc-on-accent: var(--void, #111111);
+  --spc-good: #34d399; --spc-bad: #ef4444;
+  --spc-ease: cubic-bezier(0.2, 0.8, 0.2, 1); --spc-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-size: 0.9375rem; line-height: 1.45; color: var(--spc-ink);
+}
+.spc .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.spc-launch { position: fixed; right: 20px; bottom: 20px; z-index: 45; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--spc-accent); color: var(--spc-on-accent); box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.35); cursor: pointer; transition: transform 240ms var(--spc-spring); }
+.spc-launch:hover { transform: translateY(-2px); } .spc-launch:active { transform: scale(0.95); }
+.spc-launch:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.spc-launch svg { grid-area: 1 / 1; width: 26px; height: 26px; transition: opacity 120ms var(--spc-ease), transform 240ms var(--spc-ease); }
+.spc-launch svg + svg, .spc.is-open .spc-launch svg:first-child { opacity: 0; transform: rotate(-90deg); }
+.spc.is-open .spc-launch svg + svg { opacity: 1; transform: none; }
+.spc-dot { position: absolute; top: 1px; right: 1px; width: 14px; height: 14px; border-radius: 50%; background: var(--spc-bad); box-shadow: 0 0 0 3px var(--void, #111); transform: scale(0); transition: transform 240ms var(--spc-spring); }
+.spc.has-unread .spc-dot { transform: scale(1); }
+
+.spc-panel { position: fixed; right: 20px; bottom: 88px; z-index: 50; display: flex; flex-direction: column; width: min(360px, 100vw - 40px); height: min(580px, 100dvh - 120px); border: 1px solid var(--spc-line); border-radius: 24px; background: var(--spc-bg); box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.7), 0 2px 10px -4px rgb(0 0 0 / 0.25); overflow: hidden; transform-origin: 100% 100%; visibility: hidden; opacity: 0; transform: translateY(12px) scale(0.96); transition: opacity 200ms var(--spc-ease), transform 240ms var(--spc-ease), visibility 0s linear 240ms; }
+.spc.is-open .spc-panel { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.spc-grab { display: none; }
+
+/* the header band: the accent, two avatars (Lumi and Teo), the name, the ⋮ menu, the chevron, a wave edge */
+.spc-head { position: relative; display: flex; align-items: center; gap: 10px; padding: 16px 10px 28px 16px; background: var(--spc-accent); color: var(--spc-on-accent); }
+.spc-head :focus-visible { outline: 2px solid var(--spc-on-accent); outline-offset: 2px; }
+.spc-avs { display: flex; flex-shrink: 0; }
+.spc-avs .spc-av { width: 34px; height: 34px; font-size: 0.8125rem; box-shadow: 0 0 0 2px var(--spc-accent); }
+.spc-avs .spc-av + .spc-av { margin-left: -9px; }
+.spc-avs .spc-av.is-team { background: var(--spc-on-accent); color: var(--spc-accent); }
+.spc-av { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; overflow: hidden; font-weight: 700; font-size: 0.6875rem; line-height: 1; letter-spacing: 0.02em; }
+.spc-av.is-ai { background: var(--spc-on-accent); color: var(--spc-accent); box-shadow: inset 0 0 0 1px rgb(255 243 38 / 0.3); }
+.spc-av.is-ai svg { width: 82%; height: 82%; }
+.spc-av.is-team { background: var(--spc-accent); color: var(--spc-on-accent); }
+.spc-t { flex: 1; min-width: 0; margin: 0; font-weight: 700; font-size: 1.0625rem; line-height: 1.1; letter-spacing: -0.01em; }
+.spc-ib { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; transition: background-color 120ms var(--spc-ease); }
+.spc-ib:hover, .spc-ib[aria-expanded="true"] { background: rgb(17 17 17 / 0.12); }
+.spc-ib svg { width: 20px; height: 20px; }
+.spc-wave { position: absolute; left: 0; bottom: -1px; width: 100%; height: 16px; fill: var(--spc-bg); }
+.spc-menu { position: absolute; z-index: 2; right: 12px; top: 56px; display: grid; min-width: 220px; padding: 6px; border: 1px solid var(--spc-line); border-radius: 14px; background: var(--spc-bg-2); color: var(--spc-ink); box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.7); }
+.spc-menu[hidden] { display: none; }
+.spc-menu button, .spc-menu a { display: block; padding: 11px 12px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; }
+.spc-menu button:hover, .spc-menu a:hover, .spc-menu button:focus-visible, .spc-menu a:focus-visible { background: var(--spc-bg-3); outline: none; }
+.spc-menu button:disabled { color: var(--spc-ink-3); background: none; cursor: default; }
+.spc-on { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 16px 10px; border-bottom: 1px solid var(--spc-line); color: var(--spc-ink-2); font-size: 0.8125rem; }
+.spc-on i { width: 8px; height: 8px; border-radius: 50%; background: var(--spc-good); box-shadow: 0 0 0 3px rgb(52 211 153 / 0.22); }
+
+/* the log: the visitor right in the accent, Lumi left outlined, Teo left filled (each with its avatar), system lines centred */
+.spc-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 8px; scrollbar-width: thin; }
+.spc-log { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.spc-m { display: grid; justify-items: start; gap: 3px; max-width: 86%; }
+.spc-m.is-visitor { justify-self: end; justify-items: end; }
+.spc-m.is-ai, .spc-m.is-team { grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 8px; max-width: 92%; }
+.spc-c { display: grid; justify-items: start; gap: 3px; min-width: 0; }
+.spc-who { padding-left: 4px; color: var(--spc-ink-3); font-weight: 500; font-size: 0.75rem; line-height: 1; }
+.spc-b { margin: 0; padding: 9px 13px; border: 1px solid var(--spc-line-2); border-radius: 16px 16px 16px 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.is-visitor .spc-b { border-color: var(--spc-accent); border-radius: 16px 16px 5px 16px; background: var(--spc-accent); color: var(--spc-on-accent); }
+.is-team .spc-b { border-color: var(--spc-line); background: var(--spc-bg-2); }
+.spc-b a { color: inherit; text-decoration: underline; text-underline-offset: 0.18em; }
+.spc-sys { justify-self: center; max-width: 94%; padding: 8px 12px; border-radius: 12px; background: var(--spc-bg-2); color: var(--spc-ink-2); font-size: 0.8125rem; text-align: center; }
+.spc-sys.is-err { border: 1px solid rgb(239 68 68 / 0.5); color: var(--spc-ink); }
+.spc-book { justify-self: start; margin-left: 34px; padding: 9px 16px; border: 0; border-radius: 999px; background: var(--spc-accent); color: var(--spc-on-accent); font: inherit; font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: transform 120ms var(--spc-ease); }
+.spc-book:active { transform: scale(0.97); }
+.spc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0 34px; }
+.spc-chips button { padding: 7px 12px; border: 1px solid var(--spc-line-2); border-radius: 999px; background: none; color: var(--spc-ink); font: inherit; font-size: 0.8125rem; cursor: pointer; transition: border-color 120ms var(--spc-ease), color 120ms var(--spc-ease); }
+.spc-chips button:hover { border-color: var(--spc-accent); color: var(--spc-accent); }
+.spc-restart { justify-self: center; margin-top: 4px; padding: 9px 18px; border: 0; border-radius: 999px; background: var(--spc-accent); color: var(--spc-on-accent); font: inherit; font-weight: 600; font-size: 0.875rem; cursor: pointer; }
+/* the typing dots: a bubble under the last message with the writer's avatar and "Lumi skriver…" or "Teo skriver…" */
+.spc-typing { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 8px; max-width: 92%; margin-top: 10px; }
+.spc-dots { display: inline-flex; align-items: center; gap: 4px; padding: 13px 14px; }
+.spc-typing.is-team .spc-dots { border-color: var(--spc-line); background: var(--spc-bg-2); }
+.spc-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--spc-accent); animation: spc-hop 1s ease-in-out infinite; }
+.spc-dots i:nth-child(2) { animation-delay: 0.15s; } .spc-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes spc-hop { 0%, 60%, 100% { transform: none; opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+/* the input with a round send button floating at its right edge, and the note under it */
+.spc-form { position: relative; margin: 6px 12px 0; }
+.spc-in { display: block; width: 100%; min-height: 50px; max-height: 112px; padding: 14px 60px 14px 16px; border: 1px solid var(--spc-line-2); border-radius: 25px; background: var(--spc-bg-2); color: var(--spc-ink); font: inherit; font-size: 1rem; line-height: 1.35; resize: none; }
+.spc-in::placeholder { color: var(--spc-ink-3); opacity: 1; }
+.spc-in:focus-visible { outline: 2px solid var(--spc-accent); outline-offset: 1px; }
+.spc-send { position: absolute; right: 5px; bottom: 5px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--spc-accent); color: var(--spc-on-accent); box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.55); cursor: pointer; transition: transform 120ms var(--spc-ease); }
+.spc-send:active { transform: scale(0.94); } .spc-send[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+.spc-send svg { width: 20px; height: 20px; }
+.spc-note { margin: 0; padding: 8px 16px 12px; color: var(--spc-ink-3); font-size: 0.75rem; line-height: 1.35; text-align: center; }
+.spc-note a { color: inherit; text-decoration: underline; text-underline-offset: 0.18em; }
+
+@media (max-width: 599.98px) {
+  .spc-launch { right: 16px; bottom: 16px; width: 54px; height: 54px; }
+  .spc.is-open .spc-launch { visibility: hidden; } /* the open sheet has its own handle and chevron */
+  .spc-panel { inset: 64px 0 0 0; width: auto; height: auto; border-width: 1px 0 0; border-radius: 22px 22px 0 0; transform: translateY(100%); transform-origin: 50% 100%; }
+  .spc-grab { position: absolute; z-index: 1; left: 50%; top: 0; display: block; width: 72px; height: 24px; margin-left: -36px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; }
+  .spc-grab::before { content: ""; display: block; width: 40px; height: 4px; margin: 8px auto 0; border-radius: 4px; background: var(--spc-on-accent); opacity: 0.5; }
+  .spc-head { padding-top: 26px; touch-action: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spc-panel { transform: none !important; }
+  .spc-panel, .spc-panel * { transition: none !important; }
+  .spc-launch:hover { transform: none; }
+  .spc-dots i { animation: none !important; opacity: 0.75; }
+}

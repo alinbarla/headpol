@@ -39,7 +39,8 @@ import { formatDateKey, stockholmDateKey } from "@/lib/time";
 
 /** What the visitor sees (Swedish; the site is Swedish only). */
 export const LINES = {
-  handover: `Jag har lämnat över till ${TEAM_NAME}. Han svarar här i chatten, och lämnar du ditt telefonnummer kan han ringa upp dig.`,
+  // Digly's handover line: no response time, the chat header says Online.
+  handover: `${TEAM_NAME} tar över härifrån och svarar dig här i chatten. Lämna gärna ditt telefonnummer eller din e-post, så når han dig även om du lämnar sidan.`,
   handoverNoAi: `Tack! ${TEAM_NAME} svarar här i chatten. Skriv gärna ditt telefonnummer så kan han ringa upp dig.`,
   rate: "Du har skickat många meddelanden på kort tid. Vänta en stund och försök igen.",
   tooLong: "Chatten har blivit lång. Starta en ny chatt eller ring oss.",
