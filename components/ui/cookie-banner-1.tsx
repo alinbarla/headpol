@@ -89,6 +89,9 @@ const CookiePanel = (props: CookiePanelProps) => {
   const [render, setRender] = useState(false);
   const [showPrefs, setShowPrefs] = useState(false);
   const [prefs, setPrefs] = useState<CookiePrefs>(DENIED_PREFS);
+  // Opened again from "Cookieinställningar": X then just closes, so looking
+  // at the settings never withdraws an earlier yes.
+  const [reopened, setReopened] = useState(false);
 
   const prefsRef = useRef<HTMLDivElement | null>(null);
   const [prefsHeight, setPrefsHeight] = useState<number>(0);
@@ -112,6 +115,7 @@ const CookiePanel = (props: CookiePanelProps) => {
       const current = readStoredPrefs();
       setPrefs(current && hasCurrentConsentAnswer() ? current : DENIED_PREFS);
       setShowPrefs(true);
+      setReopened(hasCurrentConsentAnswer());
       setRender(true);
       requestAnimationFrame(() => setVisible(true));
     };
@@ -133,7 +137,17 @@ const CookiePanel = (props: CookiePanelProps) => {
 
   const closeBanner = () => {
     setVisible(false);
+    setReopened(false);
     setTimeout(() => setRender(false), 300);
+  };
+
+  const dismiss = () => {
+    if (reopened) {
+      setShowPrefs(false);
+      closeBanner();
+    } else {
+      rejectAll();
+    }
   };
 
   const acceptAll = () => {
@@ -193,9 +207,9 @@ const CookiePanel = (props: CookiePanelProps) => {
 
           <button
             type="button"
-            onClick={rejectAll}
+            onClick={dismiss}
             className="ml-auto inline-flex size-8 items-center justify-center rounded-md hover:bg-foreground/5 cursor-pointer"
-            aria-label="Neka alla cookies"
+            aria-label={reopened ? "Stäng" : "Neka alla cookies"}
           >
             <X className="size-4 text-muted-foreground" />
           </button>

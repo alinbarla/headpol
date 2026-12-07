@@ -16,6 +16,10 @@ import { ATTRIBUTION_STORAGE_KEY } from "@/lib/attribution/constants";
  * reads as one session on the Visitors page.
  */
 
+/** The stored visitor id lasts 30 days (banner and privacy policy say so). */
+const VISITOR_ID_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const VISITOR_ID_AT_KEY = "hp_vid_at";
+
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -61,15 +65,40 @@ function removeStorage(storage: Storage, key: string): void {
   }
 }
 
+function storeVisitorId(id: string): void {
+  writeStorage(localStorage, VISITOR_STORAGE_KEY, id);
+  writeStorage(localStorage, VISITOR_ID_AT_KEY, String(Date.now()));
+}
+
+/** Stored visitor id, or null once it is older than 30 days (or undated). */
+function readFreshVisitorId(): string | null {
+  const stored = readStorage(localStorage, VISITOR_STORAGE_KEY);
+  if (!stored) return null;
+  const at = Number(readStorage(localStorage, VISITOR_ID_AT_KEY));
+  if (Number.isFinite(at) && at > 0 && Date.now() - at <= VISITOR_ID_TTL_MS) {
+    return stored;
+  }
+  removeStorage(localStorage, VISITOR_STORAGE_KEY);
+  removeStorage(localStorage, VISITOR_ID_AT_KEY);
+  return null;
+}
+
 export function analyticsVisitorId(): string {
   if (hasFirstPartyAnalyticsConsent()) {
-    const stored = readStorage(localStorage, VISITOR_STORAGE_KEY);
+    const hadStored = readStorage(localStorage, VISITOR_STORAGE_KEY) !== null;
+    const stored = readFreshVisitorId();
     if (stored) {
       memory.visitorId = stored;
       return stored;
     }
-    memory.visitorId ??= randomId();
-    writeStorage(localStorage, VISITOR_STORAGE_KEY, memory.visitorId);
+    // Nothing stored yet: keep this tab's pre-consent id so the visit carries
+    // on. An expired id is replaced, never reused from memory.
+    if (!hadStored && memory.visitorId) {
+      storeVisitorId(memory.visitorId);
+      return memory.visitorId;
+    }
+    memory.visitorId = randomId();
+    storeVisitorId(memory.visitorId);
     return memory.visitorId;
   }
   memory.visitorId ??= randomId();
@@ -125,8 +154,8 @@ export function writeAttributionRaw(value: string | null): void {
 export function syncAnalyticsStorage(): void {
   if (typeof window === "undefined") return;
   if (hasFirstPartyAnalyticsConsent()) {
-    if (memory.visitorId && !readStorage(localStorage, VISITOR_STORAGE_KEY)) {
-      writeStorage(localStorage, VISITOR_STORAGE_KEY, memory.visitorId);
+    if (memory.visitorId && !readFreshVisitorId()) {
+      storeVisitorId(memory.visitorId);
     }
     if (memory.sessionId && !readStorage(sessionStorage, SESSION_STORAGE_KEY)) {
       writeStorage(sessionStorage, SESSION_STORAGE_KEY, memory.sessionId);
@@ -140,6 +169,7 @@ export function syncAnalyticsStorage(): void {
   // Without consent nothing stored earlier is read back (that would link this
   // visit to old ones); it is only removed. This tab keeps its memory copies.
   removeStorage(localStorage, VISITOR_STORAGE_KEY);
+  removeStorage(localStorage, VISITOR_ID_AT_KEY);
   removeStorage(sessionStorage, VISITOR_STORAGE_KEY);
   removeStorage(sessionStorage, SESSION_STORAGE_KEY);
   removeStorage(sessionStorage, SAMPLE_STORAGE_KEY);
