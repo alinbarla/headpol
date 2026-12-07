@@ -337,3 +337,9 @@ The old link to 297-757-5347 (googleAdsLinks/16118774890) was removed the same e
     the owner's go-ahead.
   - Optimization score 77.4 % → 92 %. Left: Customer Match (+2.6 %, skipped: needs customer
     contact uploads + consent) and the Maximize conversions switch (rule: 15 conversions).
+- **2026-12-07, 22:00 review:** ads resumed in the 19:00 hour (payment stop over); 12-04 test
+  conversion now shows 0 Bokning (webb) (retraction done). Quality Score showed BELOW_AVERAGE ad
+  relevance on most Polering keywords, so a **second Polering RSA** was added (ad 833992862620,
+  same final URL /stralkastarpolering, path polera/billyktor) with headlines in the searched
+  words (billyktor, lyktor, framlyktor, polering av, renovering, fixa); claims only from the
+  first ad. Polering RSAs 1 → 2. Bidding unchanged (Maximize clicks, 20 kr ceiling).
