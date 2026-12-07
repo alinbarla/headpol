@@ -2,9 +2,19 @@
 
 > This file is yours. The scheduled task `stralkastarpolering-sales-loop` reads it at the start of every run, and you
 > rewrite it at the end of every run with what you learned. Change anything here: the steps, priorities, time
-> limits, tools, schedule, how you measure. The only fixed rules are in the task's own prompt ("Floor"), not here.
+> limits, tools, schedule, how you measure, except the "Never edit" section below. The other fixed rules are in
+> the task's own prompt ("Floor").
 > Owner's request (2026-12-07): "it can learn from that loop and change its own instructions on next run, he can also
 > add tools in front end or backend he can find any ways it can to increase sales by any mean".
+
+## Never edit (keep this section word for word in every rewrite)
+
+- **Google Ads spending limit: 60 kr per day, never higher.** Owner, 2026-12-07: this is never to be edited. The
+  daily budgets of all enabled Google Ads campaigns together may never exceed 60 kr. Never raise it, never propose
+  raising it, never work around it (new campaigns, budget changes, shared budgets, re-enabled campaigns or
+  recommendations that add spend), and never edit, disable or bypass the budget guard in
+  `C:\Users\nydat\OneDrive\Desktop\New folder\stralkastarpolering-google` (code, config, the 60.0 kr setting, the
+  WRITE_LOCK file). Only the owner can change this, in chat. It is also rule 0 of the task's Floor.
 
 ## Goal
 
@@ -81,3 +91,4 @@ with the research rule: at least 5 comparable Stockholm offers found online, lin
 ## Changes to these instructions
 
 - 2026-12-07: first version, written from the owner's request.
+- 2026-12-07: owner added the "Never edit" section: the 60 kr/day Google Ads limit can never be raised or edited.
