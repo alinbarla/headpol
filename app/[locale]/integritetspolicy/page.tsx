@@ -8,7 +8,7 @@ import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY } from "@/lib/booking";
 import { routing, type Locale } from "@/lib/i18n";
 import { BRAND, buildPageMetadata } from "@/lib/seo";
 
-const UPDATED = "2026-09-10";
+const UPDATED = "2026-12-07";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -74,6 +74,10 @@ function PrivacySv() {
           klick-id och hänvisande webbplats) så vi ser om du kom via annons,
           sökning eller direkt
         </li>
+        <li>
+          Det du skriver i chatten på webbplatsen, och namn, telefonnummer,
+          e-post eller bilmodell om du lämnar dem där
+        </li>
       </ul>
 
       <h2>Varför vi behandlar dem</h2>
@@ -95,6 +99,10 @@ function PrivacySv() {
           eller direkttrafik) som ledde till en bokning. Rättslig grund:
           berättigat intresse.
         </li>
+        <li>
+          För att svara på dina frågor i chatten. Rättslig grund: berättigat
+          intresse, och åtgärder innan ett avtal ingås när du vill boka.
+        </li>
       </ul>
       <p>
         Vi använder inte dina uppgifter för marknadsföring och säljer dem aldrig
@@ -112,9 +120,17 @@ function PrivacySv() {
           <strong>Vercel</strong> driftar webbplatsen.
         </li>
         <li>
-          <strong>Google</strong> används för bekräftelsemejl (Gmail) samt
+          <strong>Google</strong> används för bekräftelsemejl och aviseringar
+          om chattar (Gmail) samt
           Google Tag Manager och Google Ads, som mäter när en bokning
           görs.
+        </li>
+        <li>
+          <strong>Anthropic</strong> levererar AI-assistenten i chatten. Det du
+          skriver i chatten skickas till Anthropic för att ett svar ska kunna
+          skapas. Enligt Anthropics villkor för företagskunder används det inte
+          för att träna deras AI-modeller. Uppgifterna behandlas i USA enligt
+          Anthropics personuppgiftsbiträdesavtal.
         </li>
       </ul>
 
@@ -123,7 +139,8 @@ function PrivacySv() {
         Bokningsuppgifter sparas i tre år, vilket motsvarar reklamationstiden
         enligt konsumenttjänstlagen. Underlag som räknas som
         räkenskapsinformation, till exempel betalningar och återbetalningar,
-        sparas i sju år enligt bokföringslagen.
+        sparas i sju år enligt bokföringslagen. Chattar raderas tolv månader
+        efter det senaste meddelandet.
       </p>
 
       <h2>Dina rättigheter</h2>
@@ -185,6 +202,10 @@ function PrivacyEn() {
           Ads click id and the referring website) so we can see whether you
           arrived via an ad, search or direct visit
         </li>
+        <li>
+          What you write in the website chat, and your name, phone number, email
+          or car model if you share them there
+        </li>
       </ul>
 
       <h2>Why we process it</h2>
@@ -205,6 +226,10 @@ function PrivacyEn() {
           To see which channel (for example Google Ads, organic search or
           direct traffic) led to a booking. Legal basis: legitimate interest.
         </li>
+        <li>
+          To answer your questions in the chat. Legal basis: legitimate
+          interest, and steps before a contract when you want to book.
+        </li>
       </ul>
       <p>
         We do not use your data for marketing and never sell it on.
@@ -221,9 +246,17 @@ function PrivacyEn() {
           <strong>Vercel</strong> hosts the website.
         </li>
         <li>
-          <strong>Google</strong> is used for confirmation email (Gmail) and
+          <strong>Google</strong> is used for confirmation email and chat
+          notifications (Gmail) and
           for Google Tag Manager and Google Ads, which measure when a booking
           is made.
+        </li>
+        <li>
+          <strong>Anthropic</strong> provides the AI assistant in the chat. What
+          you write in the chat is sent to Anthropic to produce a reply. Under
+          Anthropic's commercial terms it is not used to train their AI models.
+          The data is processed in the US under Anthropic's data processing
+          agreement.
         </li>
       </ul>
 
@@ -232,7 +265,8 @@ function PrivacyEn() {
         Booking data is kept for three years, matching the complaint period
         under the Swedish Consumer Services Act. Records that count as
         accounting information, such as payments and refunds, are kept for seven
-        years as required by the Swedish Bookkeeping Act.
+        years as required by the Swedish Bookkeeping Act. Chats are deleted
+        twelve months after the last message.
       </p>
 
       <h2>Your rights</h2>

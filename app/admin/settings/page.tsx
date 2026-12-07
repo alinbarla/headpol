@@ -1,23 +1,20 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { listRecentAudit } from "@/lib/admin/data";
 import { getAnalyticsSettings } from "@/lib/analytics/settings";
-import { reviewRequestCopy } from "@/lib/bookingNotify";
 import { getBookingRules } from "@/lib/bookingRules";
 import {
   getStoredPlaceReviewsSnapshot,
   isPlacesConfigured,
 } from "@/lib/places/reviews";
-import {
-  getReviewRequestSettings,
-  REVIEW_REQUEST_MAX_JOB_AGE_DAYS,
-} from "@/lib/reviewRequest";
-import { isDataForSeoConfigured } from "@/lib/seo/providers/dataforseo";
 import { formatTimestamp } from "@/lib/time";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { GoogleReviewsSettingsCard } from "@/components/admin/GoogleReviewsSettingsCard";
 import { HeatmapSettingsCard } from "@/components/admin/heatmap/HeatmapSettingsCard";
-import { ReviewRequestSettingsCard } from "@/components/admin/ReviewRequestSettingsCard";
 import { RulesForm } from "@/components/admin/RulesForm";
+import { ChatSettingsCard } from "@/components/admin/chat/ChatSettingsCard";
+import { PushSettingsCard } from "@/components/admin/chat/PushSettingsCard";
+import { getChatSettings, isAiConfigured } from "@/lib/chat/settings";
+import { monthSpendUsd } from "@/lib/chat/flow";
 import {
   Card,
   CardContent,
@@ -35,13 +32,15 @@ export default async function SettingsPage() {
     audit,
     analyticsSettings,
     reviewsSnapshot,
-    reviewRequestSettings,
+    chatSettings,
+    chatSpend,
   ] = await Promise.all([
     getBookingRules(),
     listRecentAudit(40),
     getAnalyticsSettings(),
     getStoredPlaceReviewsSnapshot(),
-    getReviewRequestSettings(),
+    getChatSettings(),
+    monthSpendUsd().catch(() => 0),
   ]);
 
   return (
@@ -56,18 +55,13 @@ export default async function SettingsPage() {
         <div className="space-y-6">
           <RulesForm rules={rules} />
 
+          <ChatSettingsCard settings={chatSettings} aiConfigured={isAiConfigured()} monthSpendUsd={chatSpend} />
+
+          <PushSettingsCard />
+
           <HeatmapSettingsCard settings={analyticsSettings} />
 
           <GoogleReviewsSettingsCard snapshot={reviewsSnapshot} />
-
-          <ReviewRequestSettingsCard
-            enabled={reviewRequestSettings.enabled}
-            maxJobAgeDays={REVIEW_REQUEST_MAX_JOB_AGE_DAYS}
-            preview={{
-              sv: reviewRequestCopy({ name: "Anna", locale: "sv" }),
-              en: reviewRequestCopy({ name: "Anna", locale: "en" }),
-            }}
-          />
 
           <Card>
             <CardHeader>
@@ -103,12 +97,6 @@ export default async function SettingsPage() {
                 ok={analyticsSettings.enabled}
                 okLabel="Collecting from landing (Analys toggle is cosmetic)"
                 offLabel="Off — enable in the card above"
-              />
-              <StatusRow
-                label="DataForSEO"
-                ok={isDataForSeoConfigured()}
-                okLabel="Enabled"
-                offLabel="DATAFORSEO_LOGIN / PASSWORD missing"
               />
               <StatusRow
                 label="SEO schedule"

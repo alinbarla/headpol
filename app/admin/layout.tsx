@@ -15,6 +15,9 @@ const publicSans = Public_Sans({
 export const metadata: Metadata = {
   title: "Admin — Strålkastarpolering",
   robots: { index: false, follow: false, nocache: true },
+  // Installable on the phone's home screen; iOS only allows web push there.
+  manifest: "/admin.webmanifest",
+  appleWebApp: { capable: true, title: "SP Admin", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

@@ -29,6 +29,8 @@ import {
 } from "@/lib/seo";
 import { buildLocalBusinessJsonLd } from "@/lib/structuredData";
 import { getPlaceReviews } from "@/lib/places/reviews";
+import { LazyChatWidget } from "@/components/chat/LazyChatWidget";
+import { getChatSettings, isAiConfigured } from "@/lib/chat/settings";
 import "../globals.css";
 
 // Both families are variable fonts: Google serves one file for every weight
@@ -157,7 +159,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   );
   const tMeta = await getTranslations({ locale, namespace: "metadata" });
   const adminOrigins = getAdminOrigins();
-  const placeReviews = await getPlaceReviews();
+  const [placeReviews, chatSettings] = await Promise.all([getPlaceReviews(), getChatSettings()]);
 
   return (
     <html lang={htmlLang(locale)} className={`${libreFranklin.variable} ${publicSans.variable} h-full`}>
@@ -187,6 +189,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
           privacyHref="/integritetspolicy"
           termsHref="/villkor"
         />
+        {chatSettings.enabled ? (
+          <LazyChatWidget aiOn={chatSettings.aiEnabled && isAiConfigured()} />
+        ) : null}
       </body>
     </html>
   );

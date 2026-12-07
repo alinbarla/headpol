@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import {
   classifyAcquisition,
   type AttributionInput,
@@ -19,6 +19,7 @@ import {
   parseBookingContact,
 } from "@/lib/bookingNotify";
 import { getProduct } from "@/lib/products";
+import { pushToOwner } from "@/lib/push";
 import { bookingConfirmationPath } from "@/lib/routes";
 import { addDaysToDateKey, stockholmDateKey } from "@/lib/time";
 import { clientIpFromRequest } from "@/lib/analytics/rateLimit";
@@ -234,6 +235,13 @@ export async function POST(request: Request) {
         serviceId: product.id,
       }),
     ]);
+    const pushBody = {
+      title: `New booking: ${product.nameEn}`,
+      body: `${contact.name} · ${date} ${time} · ${contact.postalCode}`,
+      url: `/bookings/${booking.data.id}`,
+      tag: `booking-${booking.data.id}`,
+    };
+    after(() => pushToOwner(pushBody));
 
     return NextResponse.json(
       {

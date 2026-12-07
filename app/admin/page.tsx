@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { AlertTriangleIcon, PhoneIcon, PlusIcon } from "lucide-react";
+import { AlertTriangleIcon, MessageCircleIcon, PhoneIcon, PlusIcon } from "lucide-react";
+import { listChats } from "@/lib/chat/store";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getDashboardData } from "@/lib/admin/data";
 import { getAcquisitionFunnel } from "@/lib/admin/funnel";
@@ -48,6 +49,10 @@ export default async function AdminTodayPage({
       return [];
     }
   );
+  // Website chats waiting for an answer come first: a visitor is on the page now.
+  const chatsWaiting = (await listChats("open", 20).catch(() => [])).filter(
+    (chat) => chat.status === "waiting" || chat.unread
+  );
   const sessions = funnel.totals.sessions;
   const paidCount = funnel.totals.paidCount;
   const paidRate =
@@ -56,10 +61,6 @@ export default async function AdminTodayPage({
     const values = funnel.byChannel.map((row) => row.sessions);
     const max = Math.max(1, ...values);
     const bars = values.map((value) => Math.round((value / max) * 100));
-    // Keep the sparkline visually dense even with few channels.
-    while (bars.length < 8) {
-      bars.push(8 + ((bars.length * 17) % 40));
-    }
     return bars.slice(0, 12);
   })();
   const topChannel = funnel.byChannel[0];
@@ -102,7 +103,119 @@ export default async function AdminTodayPage({
         </div>
       </div>
 
-      <div className="mt-6 space-y-4">
+      {chatsWaiting.length > 0 && (
+        <section className="mt-8">
+          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-amber-300">
+            <MessageCircleIcon className="size-4" />
+            Chats waiting for you
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Visitors who asked for you in the website chat. Answer fast: they
+            may still be on the page.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {chatsWaiting.slice(0, 5).map((chat) => (
+              <li key={chat.id}>
+                <Link
+                  href={`/chats?id=${chat.id}`}
+                  className="flex items-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2.5 hover:bg-amber-500/10"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">
+                      {chat.visitor?.name || chat.visitor?.phone || "Website visitor"}
+                    </span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {chat.summary || chat.last?.text || ""}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-xs text-amber-300">Answer</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {data.needsAttention.length > 0 && (
+        <section className="mt-8">
+          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-amber-300">
+            <AlertTriangleIcon className="size-4" />
+            Needs attention
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Bookings still unconfirmed even though the date has passed.
+          </p>
+          <div className="mt-3 space-y-3">
+            {data.needsAttention.map((booking) => (
+              <BookingCard key={booking.id} booking={booking} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {unfinished.length > 0 && (
+        <section className="mt-8">
+          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-amber-300">
+            <PhoneIcon className="size-4" />
+            Unfinished bookings
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Typed their details in the booking form in the last {UNFINISHED_DAYS}{" "}
+            days but never booked. Call while the need is fresh, then dismiss
+            them on the{" "}
+            <Link href="/admin/mail-list" className="underline">
+              Leads
+            </Link>
+            .
+          </p>
+          <ul className="mt-3 space-y-3">
+            {unfinished.map((lead) => (
+              <li key={lead.id} className="rounded-xl border border-border p-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="font-semibold">{lead.name || lead.email}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatTimestamp(lead.last_seen_at)}
+                    {lead.page ? ` · ${lead.page}` : ""}
+                  </p>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  {lead.phone ? (
+                    <a
+                      href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`}
+                      className="text-primary hover:underline"
+                    >
+                      {lead.phone}
+                    </a>
+                  ) : null}
+                  <a href={`mailto:${lead.email}`} className="text-primary hover:underline">
+                    {lead.email}
+                  </a>
+                  {lead.address ? (
+                    <span className="text-muted-foreground">{lead.address}</span>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <DaySection
+        title="Today's jobs"
+        emptyLabel="No bookings today."
+        bookings={data.todayBookings}
+      />
+
+      <DaySection
+        title={`Tomorrow · ${formatDateKey(data.tomorrow, ADMIN_LOCALE)}`}
+        emptyLabel="No bookings tomorrow."
+        bookings={data.tomorrowBookings}
+      />
+
+      <h2 className="mt-12 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        Numbers
+      </h2>
+      <div className="mt-3 space-y-4">
         <StatsBento
           primary={{
             eyebrow: "Paid this month",
@@ -198,81 +311,6 @@ export default async function AdminTodayPage({
         <AcquisitionFunnelCard data={funnel} />
       </div>
 
-      {data.needsAttention.length > 0 && (
-        <section className="mt-8">
-          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-amber-300">
-            <AlertTriangleIcon className="size-4" />
-            Needs attention
-          </h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Bookings still unconfirmed even though the date has passed.
-          </p>
-          <div className="mt-3 space-y-3">
-            {data.needsAttention.map((booking) => (
-              <BookingCard key={booking.id} booking={booking} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {unfinished.length > 0 && (
-        <section className="mt-8">
-          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-amber-300">
-            <PhoneIcon className="size-4" />
-            Unfinished bookings
-          </h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Typed their details in the booking form in the last {UNFINISHED_DAYS}{" "}
-            days but never booked. Call while the need is fresh, then dismiss
-            them on the{" "}
-            <Link href="/admin/mail-list" className="underline">
-              Mail list
-            </Link>
-            .
-          </p>
-          <ul className="mt-3 space-y-3">
-            {unfinished.map((lead) => (
-              <li key={lead.id} className="rounded-xl border border-border p-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-semibold">{lead.name || lead.email}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {formatTimestamp(lead.last_seen_at)}
-                    {lead.page ? ` · ${lead.page}` : ""}
-                  </p>
-                </div>
-                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                  {lead.phone ? (
-                    <a
-                      href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`}
-                      className="text-primary hover:underline"
-                    >
-                      {lead.phone}
-                    </a>
-                  ) : null}
-                  <a href={`mailto:${lead.email}`} className="text-primary hover:underline">
-                    {lead.email}
-                  </a>
-                  {lead.address ? (
-                    <span className="text-muted-foreground">{lead.address}</span>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <DaySection
-        title="Today's jobs"
-        emptyLabel="No bookings today."
-        bookings={data.todayBookings}
-      />
-
-      <DaySection
-        title={`Tomorrow · ${formatDateKey(data.tomorrow, ADMIN_LOCALE)}`}
-        emptyLabel="No bookings tomorrow."
-        bookings={data.tomorrowBookings}
-      />
     </AdminShell>
   );
 }

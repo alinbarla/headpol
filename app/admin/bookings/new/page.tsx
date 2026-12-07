@@ -3,14 +3,30 @@ import { ArrowLeftIcon } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getBookingRules } from "@/lib/bookingRules";
 import { stockholmDateKey } from "@/lib/time";
+import { isProductId } from "@/lib/products";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { NewBookingForm } from "@/components/admin/NewBookingForm";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewBookingPage() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+function one(value: string | string[] | undefined, max: number): string | undefined {
+  const v = Array.isArray(value) ? value[0] : value;
+  return v ? v.slice(0, max) : undefined;
+}
+
+export default async function NewBookingPage({ searchParams }: { searchParams: SearchParams }) {
   await requireAdmin();
   const rules = await getBookingRules();
+  const params = await searchParams;
+  const service = one(params.service, 40);
+  const prefill = {
+    name: one(params.name, 80),
+    phone: one(params.phone, 40),
+    email: one(params.email, 120),
+    serviceId: isProductId(service) ? service : undefined,
+  };
 
   return (
     <AdminShell>
@@ -34,6 +50,7 @@ export default async function NewBookingPage() {
           defaultDate={stockholmDateKey()}
           defaultPriceOre={rules.priceOre}
           defaultTime={`${String(rules.startHour).padStart(2, "0")}:00`}
+          prefill={prefill}
         />
       </div>
     </AdminShell>

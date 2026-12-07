@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { ActionState } from "@/app/admin/actions";
 import { logAdminAction, requireAdmin } from "@/lib/admin/auth";
 import { refreshPlaceReviews } from "@/lib/places/reviews";
-import { saveReviewRequestSettings } from "@/lib/reviewRequest";
+import { saveChatSettings } from "@/lib/chat/settings";
 
 function fail(message: string): ActionState {
   return { ok: false, message };
@@ -57,35 +57,42 @@ export async function refreshGoogleReviewsAction(
   };
 }
 
-/** Post-job Google review request email; off until the owner turns it on. */
-export async function updateReviewRequestSettingsAction(
+
+/** Website chat: on/off, AI on/off, monthly AI ceiling and per-IP daily answers. */
+export async function updateChatSettingsAction(
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
   await requireAdmin();
-
   const parsed = z
-    .object({ enabled: z.enum(["true", "false"]) })
-    .safeParse({ enabled: formData.get("enabled") });
-  if (!parsed.success) return fail("Invalid setting");
+    .object({
+      enabled: z.enum(["true", "false"]),
+      aiEnabled: z.enum(["true", "false"]),
+      capUsd: z.coerce.number().min(0).max(200),
+      ipDayMax: z.coerce.number().int().min(1).max(200),
+    })
+    .safeParse({
+      enabled: formData.get("enabled"),
+      aiEnabled: formData.get("aiEnabled"),
+      capUsd: formData.get("capUsd"),
+      ipDayMax: formData.get("ipDayMax"),
+    });
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Invalid settings");
 
-  const enabled = parsed.data.enabled === "true";
-  try {
-    await saveReviewRequestSettings({ enabled });
-  } catch (error) {
-    return fail(
-      error instanceof Error ? error.message : "Could not save settings"
-    );
-  }
-
-  await logAdminAction("review_requests.settings", {
-    entityType: "settings",
-    details: { enabled },
-  });
-
-  revalidatePath("/admin/settings");
-  return {
-    ok: true,
-    message: enabled ? "Review requests are on" : "Review requests are off",
+  const settings = {
+    enabled: parsed.data.enabled === "true",
+    aiEnabled: parsed.data.aiEnabled === "true",
+    capUsd: parsed.data.capUsd,
+    ipDayMax: parsed.data.ipDayMax,
   };
+  try {
+    await saveChatSettings(settings);
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : "Could not save");
+  }
+  await logAdminAction("chat.settings", { entityType: "settings", details: settings });
+  // The widget is mounted by the (cached) public layout.
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/settings");
+  return { ok: true, message: settings.enabled ? "Chat settings saved" : "Chat switched off on the website" };
 }

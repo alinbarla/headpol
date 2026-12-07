@@ -24,15 +24,20 @@ export function NewBookingForm({
   defaultDate,
   defaultTime,
   defaultPriceOre,
+  prefill,
 }: {
   defaultDate: string;
   defaultTime: string;
   defaultPriceOre: number;
+  /** From a website chat: who to book and the service the AI offered. */
+  prefill?: { name?: string; phone?: string; email?: string; serviceId?: ProductId };
 }) {
   const [state, formAction] = useActionState(createBookingAction, initial);
-  const [priceOre, setPriceOre] = useState(defaultPriceOre);
-  const [email, setEmail] = useState("");
-  const [serviceId, setServiceId] = useState<ProductId>("polering");
+  const [priceOre, setPriceOre] = useState(
+    prefill?.serviceId ? getProduct(prefill.serviceId).priceOre : defaultPriceOre
+  );
+  const [email, setEmail] = useState(prefill?.email ?? "");
+  const [serviceId, setServiceId] = useState<ProductId>(prefill?.serviceId ?? "polering");
 
   return (
     <Card>
@@ -65,13 +70,14 @@ export function NewBookingForm({
 
           <div className="space-y-1.5">
             <Label htmlFor="name">Name</Label>
-            <Input id="name" name="name" required minLength={2} maxLength={80} />
+            <Input id="name" name="name" required minLength={2} maxLength={80} defaultValue={prefill?.name} />
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="phone">Phone</Label>
             <Input
               id="phone"
+              defaultValue={prefill?.phone}
               name="phone"
               type="tel"
               required
