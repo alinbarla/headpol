@@ -14,6 +14,12 @@ import {
   SLOT_OCCUPYING_STATUSES,
 } from "@/lib/booking";
 import { getAvailabilityOverrides, getBookingRules } from "@/lib/bookingRules";
+import {
+  DEFAULT_GIFT_CARD_SETTINGS,
+  getGiftCardSettings,
+  type GiftCardSettings,
+} from "@/lib/giftcards/settings";
+import { TEAM_NAME } from "@/lib/chat/core";
 import { PRODUCT_LIST } from "@/lib/products";
 import {
   getSupabaseAdminClient,
@@ -45,7 +51,39 @@ const DAY_NAMES: Record<number, string> = {
   6: "lördag",
 };
 
-export function staticKnowledge(rules: BookingRules): string {
+function months(days: number): string {
+  const n = Math.max(1, Math.round(days / 30.4));
+  return n === 1 ? "1 månad" : `${n} månader`;
+}
+
+/** Gift cards, "Ge bort-kort", thank-you cards and "Ring mig upp", from the owner's settings. */
+function giftAndCallbackKnowledge(gift: GiftCardSettings): string {
+  const lines: string[] = [
+    `- Presentkort går att köpa till valfritt belopp (100–20 000 kr) och gäller i ${months(gift.paidValidDays)}. Ingen betalning online: ett presentkort kan läggas till på ett jobb och betalas tillsammans med jobbet efter utfört arbete, eller så ordnar man betalningen med ${TEAM_NAME}. Mer information och en förfrågan finns på sidan /presentkort.`,
+  ];
+  if (gift.giveawayEnabled) {
+    lines.push(
+      `- Ge bort-kort: efter varje utfört jobb får kunden ett Ge bort-kort värt ${kr(gift.giveawayValueOre)} på e-post, att ge till en vän. Vännen får ${kr(gift.giveawayValueOre)} rabatt på sitt första jobb. Kortet gäller bara för nya kunder (inte för den som gav bort det) och i ${months(gift.giveawayValidDays)}.`
+    );
+  }
+  if (gift.rewardEnabled) {
+    lines.push(
+      `- Tack-kort: när ett Ge bort-kort eller presentkort används och det jobbet är utfört, får den som gav bort eller köpte kortet ett tackkort värt upp till ${kr(gift.rewardValueOre)}, dock högst det belopp kortet drog av på jobbet (giltigt i ${months(gift.rewardValidDays)}), t.ex. till PPF-skydd för de nypolerade strålkastarna, familjens andra bil eller att ge vidare.`
+    );
+  }
+  lines.push(
+    "- Koden (formatet SP-XXXX-XXXX) skrivs in i bokningsformuläret när man bokar. Kortets värde dras av från priset och resten betalas efter jobbet. En kod per bokning; restvärde på ett presentkort finns kvar på kortet.",
+    `- Du kan inte kontrollera en kod eller ett saldo. Gäller frågan ett visst kort: lämna över till ${TEAM_NAME}.`
+  );
+  return `## Presentkort, Ge bort-kort och Tack-kort
+${lines.join("\n")}
+
+## Ring mig upp
+Besökaren kan be ${TEAM_NAME} ringa upp: välj "Ring mig upp" i chattens meny (⋮ uppe till höger) och fyll i telefonnummer och när det passar (så snart som möjligt, idag, ikväll eller imorgon). Det finns också en knapp "Ring mig upp" bredvid bokningsknapparna på sidorna. Lova aldrig när ${TEAM_NAME} ringer.
+`;
+}
+
+export function staticKnowledge(rules: BookingRules, gift: GiftCardSettings = DEFAULT_GIFT_CARD_SETTINGS): string {
   const products = PRODUCT_LIST.map(
     (p) =>
       `- ${p.nameSv} (id: ${p.id}): ${kr(p.priceOre)} per par (ordinarie ${kr(p.listPriceOre)}), inklusive moms. ${p.shortSv}.`
@@ -86,6 +124,7 @@ Bokning sker online på webbplatsen: välj tjänst, datum och tid, fyll i namn, 
 ${trust}
 ${benefits}
 
+${giftAndCallbackKnowledge(gift)}
 ## Vanliga frågor (svaren är godkända av företaget)
 ${faq}
 `;
@@ -95,8 +134,8 @@ let cache: { text: string; at: number } | null = null;
 
 export async function knowledge(): Promise<string> {
   if (cache && Date.now() - cache.at < 10 * 60_000) return cache.text;
-  const rules = await getBookingRules();
-  const text = staticKnowledge(rules);
+  const [rules, gift] = await Promise.all([getBookingRules(), getGiftCardSettings()]);
+  const text = staticKnowledge(rules, gift);
   cache = { text, at: Date.now() };
   return text;
 }

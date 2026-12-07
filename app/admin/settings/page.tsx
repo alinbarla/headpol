@@ -15,6 +15,8 @@ import { ChatSettingsCard } from "@/components/admin/chat/ChatSettingsCard";
 import { PushSettingsCard } from "@/components/admin/chat/PushSettingsCard";
 import { getChatSettings, isAiConfigured } from "@/lib/chat/settings";
 import { monthSpendUsd } from "@/lib/chat/flow";
+import { getGiftCardSettings } from "@/lib/giftcards/settings";
+import { GiftCardSettingsCard } from "@/components/admin/giftcards/GiftCardSettingsCard";
 import {
   Card,
   CardContent,
@@ -34,6 +36,7 @@ export default async function SettingsPage() {
     reviewsSnapshot,
     chatSettings,
     chatSpend,
+    giftCardSettings,
   ] = await Promise.all([
     getBookingRules(),
     listRecentAudit(40),
@@ -41,6 +44,7 @@ export default async function SettingsPage() {
     getStoredPlaceReviewsSnapshot(),
     getChatSettings(),
     monthSpendUsd().catch(() => 0),
+    getGiftCardSettings(),
   ]);
 
   return (
@@ -58,6 +62,8 @@ export default async function SettingsPage() {
           <ChatSettingsCard settings={chatSettings} aiConfigured={isAiConfigured()} monthSpendUsd={chatSpend} />
 
           <PushSettingsCard />
+
+          <GiftCardSettingsCard settings={giftCardSettings} />
 
           <HeatmapSettingsCard settings={analyticsSettings} />
 

@@ -87,7 +87,69 @@
 .spc-note { margin: 0; padding: 8px 16px 12px; color: var(--spc-ink-3); font-size: 0.75rem; line-height: 1.35; text-align: center; }
 .spc-note a { color: inherit; text-decoration: underline; text-underline-offset: 0.18em; }
 
+/* "Lumi speaks first": a bubble above the launcher (ChatTeaser.tsx); the × sits on its top-left corner */
+.spc-tease { position: fixed; right: 20px; bottom: 88px; z-index: 44; max-width: min(300px, 100vw - 40px); transform-origin: 100% 100%; animation: spc-tease-in 320ms var(--spc-spring) both; }
+.spc-tease-b { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: 10px; width: 100%; padding: 12px 16px 12px 12px; border: 1px solid var(--spc-line-2); border-radius: 18px 18px 6px 18px; background: var(--spc-bg); color: var(--spc-ink); box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.75); font: inherit; text-align: left; cursor: pointer; transition: border-color 120ms var(--spc-ease); }
+.spc-tease-b:hover { border-color: var(--spc-accent); }
+.spc-tease-b:focus-visible { outline: 2px solid var(--spc-accent); outline-offset: 2px; }
+.spc-tease-t { display: block; margin-top: 3px; padding-left: 4px; font-size: 0.875rem; line-height: 1.4; }
+.spc-tease-x { position: absolute; top: -10px; left: -10px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--spc-line-2); border-radius: 50%; background: var(--spc-bg-3); color: var(--spc-ink-2); cursor: pointer; }
+.spc-tease-x:hover { color: var(--spc-ink); }
+.spc-tease-x:focus-visible { outline: 2px solid var(--spc-accent); outline-offset: 2px; }
+.spc-tease-x svg { width: 14px; height: 14px; }
+.spc.is-open .spc-tease, html:has(dialog.spc-dlg[open]) .spc-tease { display: none; }
+@keyframes spc-tease-in { from { opacity: 0; transform: translateY(8px) scale(0.94); } to { opacity: 1; transform: none; } }
+
+/* "Ring mig upp": the form in the chat panel (⋮ menu) and in the page dialog (CallbackForm.tsx) */
+.spc-back { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 6px -4px; padding: 6px 12px 6px 6px; border: 0; border-radius: 999px; background: none; color: var(--spc-ink-2); font: inherit; font-size: 0.8125rem; cursor: pointer; }
+.spc-back:hover { background: var(--spc-bg-2); color: var(--spc-ink); }
+.spc-back:focus-visible { outline: 2px solid var(--spc-accent); outline-offset: 1px; }
+.spc-back svg { width: 16px; height: 16px; transform: rotate(90deg); }
+.spc-cb-t { margin: 2px 0 6px; font-weight: 700; font-size: 1.0625rem; line-height: 1.2; }
+.spc-cb { display: grid; gap: 6px; }
+.spc-cb-sub { margin: 0 0 4px; color: var(--spc-ink-2); font-size: 0.875rem; }
+.spc-cb-sub a { color: var(--spc-accent); text-decoration: underline; text-underline-offset: 0.18em; }
+.spc-field { display: block; margin-top: 6px; padding: 0; color: var(--spc-ink-2); font-weight: 600; font-size: 0.8125rem; }
+.spc-field small { color: var(--spc-ink-3); font-weight: 400; font-size: inherit; }
+.spc-input { display: block; width: 100%; min-height: 46px; padding: 11px 14px; border: 1px solid var(--spc-line-2); border-radius: 14px; background: var(--spc-bg-2); color: var(--spc-ink); font: inherit; font-size: 1rem; }
+.spc-input::placeholder { color: var(--spc-ink-3); opacity: 1; }
+.spc-input:focus-visible { outline: 2px solid var(--spc-accent); outline-offset: 1px; }
+.spc-input[aria-invalid="true"] { border-color: var(--spc-bad); }
+.spc-field-err { margin: 0; color: #fca5a5; font-size: 0.8125rem; }
+.spc-when { min-width: 0; margin: 0; padding: 0; border: 0; }
+.spc-when-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.spc-when-opts label { position: relative; display: inline-flex; }
+.spc-when-opts input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.spc-when-opts span { padding: 8px 12px; border: 1px solid var(--spc-line-2); border-radius: 999px; color: var(--spc-ink); font-size: 0.8125rem; line-height: 1.2; transition: border-color 120ms var(--spc-ease), background-color 120ms var(--spc-ease); }
+.spc-when-opts label:hover span { border-color: var(--spc-accent); }
+.spc-when-opts input:checked + span { border-color: var(--spc-accent); background: var(--spc-accent); color: var(--spc-on-accent); font-weight: 600; }
+.spc-when-opts input:focus-visible + span { outline: 2px solid var(--spc-accent); outline-offset: 2px; }
+.spc-hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.spc-cb .spc-sys { margin-top: 4px; }
+.spc-cta { margin-top: 10px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--spc-accent); color: var(--spc-on-accent); font: inherit; font-weight: 700; cursor: pointer; transition: transform 120ms var(--spc-ease); }
+.spc-cta:active { transform: scale(0.98); }
+.spc-cta:focus-visible { outline: 2px solid var(--spc-ink); outline-offset: 2px; }
+.spc-cta[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+.spc-cb-priv { margin: 2px 0 0; color: var(--spc-ink-3); font-size: 0.75rem; line-height: 1.35; text-align: center; }
+.spc-cb-priv a { color: inherit; text-decoration: underline; text-underline-offset: 0.18em; }
+.spc-cb.is-done { justify-items: center; gap: 8px; padding: 24px 4px; text-align: center; }
+.spc-cb-ok { margin: 0; font-weight: 700; font-size: 1.125rem; outline: none; }
+
+/* the page dialog (CallbackDialog.tsx): the panel's look, centred, with the accent header */
+.spc-dlg { width: min(400px, 100vw - 32px); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 1px solid var(--spc-line); border-radius: 24px; background: var(--spc-bg); box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.7); overflow: auto; overscroll-behavior: contain; }
+.spc-dlg[open] { animation: spc-tease-in 220ms var(--spc-ease); }
+.spc-dlg::backdrop { background: rgb(0 0 0 / 0.6); }
+.spc-dlg-head { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 20px; background: var(--spc-accent); color: var(--spc-on-accent); }
+.spc-dlg-head :focus-visible { outline: 2px solid var(--spc-on-accent); outline-offset: 2px; }
+.spc-dlg-head .spc-ib svg { width: 20px; height: 20px; }
+.spc-dlg-body { padding: 16px 18px 18px; }
+html:has(dialog.spc-dlg[open]) { overflow: hidden; }
+
 @media (max-width: 599.98px) {
+  .spc-tease { right: 16px; bottom: 82px; max-width: min(300px, 100vw - 40px); }
+  /* out of the way while the phone keyboard (a focused field) or the site menu is open */
+  html:has(:is(input, textarea, select, [contenteditable="true"]):focus) .spc-tease,
+  html:has(header details[open]) .spc-tease { display: none; }
   .spc-launch { right: 16px; bottom: 16px; width: 54px; height: 54px; }
   .spc.is-open .spc-launch { visibility: hidden; } /* the open sheet has its own handle and chevron */
   /* full screen above the site header (fixed, z-50), so the top bar is hidden while the chat is open */
@@ -106,4 +168,6 @@
   .spc-panel, .spc-panel * { transition: none !important; }
   .spc-launch:hover { transform: none; }
   .spc-dots i { animation: none !important; opacity: 0.75; }
+  .spc-tease, .spc-dlg[open] { animation: none !important; }
+  .spc-tease *, .spc-dlg, .spc-dlg * { transition: none !important; }
 }

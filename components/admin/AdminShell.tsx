@@ -9,11 +9,13 @@ import {
   CreditCardIcon,
   FlameIcon,
   GaugeIcon,
+  GiftIcon,
   HomeIcon,
   ListIcon,
   LogOutIcon,
   MenuIcon,
   MessageCircleIcon,
+  PhoneCallIcon,
   SettingsIcon,
   UserRoundPlusIcon,
   UsersIcon,
@@ -52,7 +54,9 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Sell",
     items: [
+      { href: "/callbacks", label: "Callbacks", icon: PhoneCallIcon },
       { href: "/mail-list", label: "Leads", icon: UserRoundPlusIcon },
+      { href: "/gift-cards", label: "Gift cards", icon: GiftIcon },
       { href: "/payments", label: "Payments", icon: CreditCardIcon },
     ],
   },
@@ -91,8 +95,8 @@ function isActive(path: string, item: NavItem): boolean {
 export function AdminShell({ children }: { children: ReactNode }) {
   const path = hostPath(usePathname());
   const [sheetOpen, setSheetOpen] = useState(false);
-  const chatBadge = useChatBadge(path);
-  const badges: Record<string, number> = { "/chats": chatBadge };
+  const { chats: chatBadge, callbacks: callbackBadge } = useAdminBadges(path);
+  const badges: Record<string, number> = { "/chats": chatBadge, "/callbacks": callbackBadge };
 
   useEffect(() => {
     if (!sheetOpen) return;
@@ -279,12 +283,15 @@ function Badge({ count, className }: { count: number; className?: string }) {
 }
 
 /**
- * Chats that need the owner (waiting or unread), polled every 20 s while the
- * tab is visible. A rise shows a toast and the count goes in the tab title.
+ * Chats that need the owner (waiting or unread) and new callback requests,
+ * polled every 20 s while the tab is visible. A rise shows a toast and the
+ * total goes in the tab title.
  */
-function useChatBadge(path: string): number {
+function useAdminBadges(path: string): { chats: number; callbacks: number } {
   const [count, setCount] = useState(0);
+  const [callbacks, setCallbacks] = useState(0);
   const previous = useRef<number | null>(null);
+  const previousCallbacks = useRef<number | null>(null);
 
   useEffect(() => {
     let stopped = false;
@@ -298,8 +305,20 @@ function useChatBadge(path: string): number {
         try {
           const res = await fetch("/api/admin/badges", { cache: "no-store" });
           if (res.ok) {
-            const data = (await res.json()) as { attention?: number };
+            const data = (await res.json()) as { attention?: number; callbacks?: number };
             const next = data.attention ?? 0;
+            const nextCallbacks = data.callbacks ?? 0;
+            if (
+              previousCallbacks.current !== null &&
+              nextCallbacks > previousCallbacks.current &&
+              !path.startsWith("/callbacks")
+            ) {
+              toast("A visitor wants a call back", {
+                action: { label: "Open", onClick: () => window.location.assign("/callbacks") },
+              });
+            }
+            previousCallbacks.current = nextCallbacks;
+            setCallbacks(nextCallbacks);
             if (previous.current !== null && next > previous.current && !path.startsWith("/chats")) {
               toast("A chat needs you", {
                 action: { label: "Open", onClick: () => window.location.assign("/chats") },
@@ -328,9 +347,10 @@ function useChatBadge(path: string): number {
   }, [path]);
 
   useEffect(() => {
+    const total = count + callbacks;
     const base = document.title.replace(/^\(\d+\+?\) /, "");
-    document.title = count > 0 ? `(${count}) ${base}` : base;
-  }, [count, path]);
+    document.title = total > 0 ? `(${total}) ${base}` : base;
+  }, [count, callbacks, path]);
 
-  return count;
+  return { chats: count, callbacks };
 }

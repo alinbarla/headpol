@@ -410,6 +410,14 @@ export const HUB_PAGES: ClusterDoc[] = [
           "Du betalar ingenting när du bokar. Betalningen sker efter att vi har gjort jobbet och du har sett resultatet. Avbokning senast 24 timmar före tiden är kostnadsfri. Villkoren står på villkorssidan.",
         ],
       },
+      {
+        heading: "Presentkort",
+        paragraphs: [
+          "Ge bort polering eller PPF-folie. Ett presentkort kan vara på valfritt belopp från 100 kr, och värdet dras av från priset när mottagaren bokar. Har du fått ett kort skriver du koden i bokningen.",
+        ],
+        href: "/presentkort",
+        linkLabel: "Om presentkort",
+      },
     ],
     faqs: [
       {

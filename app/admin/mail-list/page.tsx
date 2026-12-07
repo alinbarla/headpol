@@ -1,7 +1,8 @@
 import { requireAdmin } from "@/lib/admin/auth";
-import { listDroppedVisitors } from "@/lib/analytics/droppedVisitors";
+import { listLeads, type LeadRow } from "@/lib/leads/data";
+import { SITE_URL } from "@/lib/seo";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { DroppedVisitorTable } from "@/components/admin/DroppedVisitorTable";
+import { LeadsTable } from "@/components/admin/leads/LeadsTable";
 import {
   Card,
   CardContent,
@@ -14,10 +15,11 @@ export const dynamic = "force-dynamic";
 export default async function MailListPage() {
   await requireAdmin();
 
-  let leads: Awaited<ReturnType<typeof listDroppedVisitors>> = [];
+  let leads: LeadRow[] = [];
+  let followupReady = false;
   let loadError: string | null = null;
   try {
-    leads = await listDroppedVisitors();
+    ({ leads, followupReady } = await listLeads());
   } catch (error) {
     loadError =
       error instanceof Error ? error.message : "Could not load the mail list";
@@ -31,6 +33,11 @@ export default async function MailListPage() {
         booking. Only visitors who ticked Analys in the cookie banner are
         recorded; leads are deleted a year after they were last seen.
       </p>
+      <p className="mt-2 text-sm">
+        These leads typed their email under analytics consent, not marketing
+        consent, so one personal follow-up about their unfinished booking is
+        the limit.
+      </p>
 
       <Card className="mt-6">
         <CardHeader>
@@ -42,7 +49,15 @@ export default async function MailListPage() {
           {loadError ? (
             <p className="text-sm text-destructive">{loadError}</p>
           ) : (
-            <DroppedVisitorTable leads={leads} />
+            <>
+              {!followupReady && leads.length > 0 && (
+                <p className="mb-3 text-sm text-muted-foreground">
+                  Follow-ups switch on once the database update for sales
+                  tools has run.
+                </p>
+              )}
+              <LeadsTable leads={leads} siteUrl={SITE_URL} followupReady={followupReady} />
+            </>
           )}
         </CardContent>
       </Card>

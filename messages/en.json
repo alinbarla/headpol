@@ -18,7 +18,8 @@
     "faq": "FAQ",
     "booking": "Book",
     "contact": "Contact",
-    "menu": "Menu"
+    "menu": "Menu",
+    "giftCards": "Gift cards"
   },
   "hero": {
     "eyebrow": "Limited spots this week",
@@ -364,7 +365,17 @@
     "smootherlyPriceNote": "Price · {price}",
     "smootherlySubmit": "Book slot",
     "smootherlySuccess": "Your slot is booked. A confirmation has been sent to your email from Smootherly.se.",
-    "confirmBooking": "Book now"
+    "confirmBooking": "Book now",
+    "giftToggle": "Have a gift card?",
+    "giftLabel": "Gift card code",
+    "giftPlaceholder": "SP-XXXX-XXXX",
+    "giftApply": "Apply",
+    "giftChecking": "Checking…",
+    "giftRemove": "Remove the code",
+    "giftApplied": "Gift card {code}: −{amount}",
+    "giftAppliedHint": "Taken off the price. You pay the rest after the job.",
+    "giftNotApplied": "Press Apply to add the code, or clear the field.",
+    "giftFullPrice": "Regular price"
   },
   "bookingConfirmation": {
     "metaTitle": "Booking confirmation",
@@ -434,7 +445,12 @@
         "title": "You pay afterwards",
         "description": "You only pay once the job is done and you've seen the result."
       }
-    ]
+    ],
+    "giftLabel": "Gift card",
+    "giftHint": "Reserved for this booking and used when the job is done. If you cancel, you get the gift card back.",
+    "payAfterNoteGift": "Nothing to pay now. You pay the rest when the job is done.",
+    "giftNoVatNote": "The gift card has been taken off.",
+    "giftNotApplied": "The gift card code you entered could not be used on this booking, so it stands at the regular price. Call {phone} and we will help you."
   },
   "contact": {
     "title": "Contact",

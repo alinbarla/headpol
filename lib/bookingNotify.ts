@@ -36,13 +36,22 @@ function getTransporter() {
   });
 }
 
+export type MailAttachment = {
+  filename: string;
+  content: Buffer | Uint8Array;
+  contentType: string;
+};
+
 async function sendMail(input: {
   to: string;
   subject: string;
   html: string;
+  /** Plain-text alternative (better inbox placement). */
+  text?: string;
   replyTo?: string;
   /** Display name in the From header. Defaults to the site brand. */
   fromName?: string;
+  attachments?: MailAttachment[];
 }): Promise<void> {
   const user = process.env.GMAIL_USER ?? BOOKING_MAILBOX;
   const transporter = getTransporter();
@@ -51,7 +60,33 @@ async function sendMail(input: {
     to: input.to,
     subject: input.subject,
     html: input.html,
+    text: input.text,
     replyTo: input.replyTo,
+    attachments: input.attachments?.map((file) => ({
+      filename: file.filename,
+      content: Buffer.from(file.content),
+      contentType: file.contentType,
+    })),
+  });
+}
+
+/**
+ * Any customer-facing email (gift cards, rewards, lead follow-ups). Throws on
+ * failure so the caller can store the error and offer a resend; callers that
+ * run inside a status change must catch it (a mail failure never undoes it).
+ */
+export async function sendSiteMail(input: {
+  to: string;
+  subject: string;
+  html: string;
+  text?: string;
+  /** Display name in the From header, e.g. "Teo på Strålkastarpolering". */
+  fromName?: string;
+  attachments?: MailAttachment[];
+}): Promise<void> {
+  await sendMail({
+    ...input,
+    replyTo: process.env.GMAIL_USER ?? BOOKING_MAILBOX,
   });
 }
 
@@ -70,7 +105,8 @@ export async function sendOwnerMail(input: {
     });
     return true;
   } catch (error) {
-    console.error("Owner mail failed", error);
+    // One short line: SMTP errors can be long and carry addresses.
+    console.error("Owner mail failed", error instanceof Error ? error.message.replace(/ +/g, " ").slice(0, 200) : "unknown error");
     return false;
   }
 }
@@ -216,13 +252,53 @@ export async function notifyBookingCancelled(
   await sendToCustomer(notice, copy);
 }
 
+/** A gift card code reserved on a booking (see lib/giftcards/engine reserveCode). */
+export type BookingGiftCardNotice = {
+  code: string;
+  /** What the card takes off the job (öre). */
+  discountOre: number;
+  /** The product price before the card (öre). */
+  fullPriceOre: number;
+};
+
 export async function notifyBookingConfirmed(
-  notice: CustomerNotice & { amountOre: number; address: string }
+  notice: CustomerNotice & {
+    /** What the customer pays after the job (already minus any gift card). */
+    amountOre: number;
+    address: string;
+    giftCard?: BookingGiftCardNotice | null;
+    /** A code was sent with the booking but could not be used. */
+    giftCodeNotApplied?: boolean;
+  }
 ): Promise<void> {
   const locale = localeOf(notice);
   const amount = escapeHtml(formatOre(notice.amountOre));
   const address = escapeHtml(notice.address);
   const service = escapeHtml(productName(notice.serviceId, locale));
+  const gift = notice.giftCard && notice.giftCard.discountOre > 0 ? notice.giftCard : null;
+
+  const priceSv = gift
+    ? `<p>Ordinarie pris: <s>${escapeHtml(formatOre(gift.fullPriceOre))}</s><br/>
+        Presentkort ${escapeHtml(gift.code)}: −${escapeHtml(formatOre(gift.discountOre))}<br/>
+        Att betala efter jobbet: <strong>${amount}</strong> inkl. moms</p>
+        <p>Presentkortet är reserverat för den här bokningen och dras av när jobbet är klart. Avbokar du får du tillbaka det.</p>`
+    : `<p>Pris: <strong>${amount}</strong> inkl. moms</p>`;
+  const priceEn = gift
+    ? `<p>Regular price: <s>${escapeHtml(formatOre(gift.fullPriceOre))}</s><br/>
+        Gift card ${escapeHtml(gift.code)}: −${escapeHtml(formatOre(gift.discountOre))}<br/>
+        To pay after the job: <strong>${amount}</strong> incl. VAT</p>
+        <p>The gift card is reserved for this booking and used when the job is done. If you cancel, you get it back.</p>`
+    : `<p>Price: <strong>${amount}</strong> incl. VAT</p>`;
+  const notAppliedSv = notice.giftCodeNotApplied
+    ? `<p>Presentkortskoden du angav kunde inte användas på den här bokningen, så priset ovan är ordinarie pris. Ring ${escapeHtml(
+        CONTACT_PHONE_DISPLAY
+      )} så hjälper vi dig.</p>`
+    : "";
+  const notAppliedEn = notice.giftCodeNotApplied
+    ? `<p>The gift card code you entered could not be used on this booking, so the price above is the regular price. Call ${escapeHtml(
+        CONTACT_PHONE_DISPLAY
+      )} and we will help you.</p>`
+    : "";
 
   const copy =
     locale === "en"
@@ -233,7 +309,8 @@ export async function notifyBookingConfirmed(
         <p>Thank you, your slot is booked.</p>
         <p>Service: <strong>${service}</strong></p>
         <p><strong>${whenLine(notice)}</strong></p>
-        <p>Price: <strong>${amount}</strong> incl. VAT</p>
+        ${priceEn}
+        ${notAppliedEn}
         <p>You pay nothing now. Payment is made after we have finished the job, once you have seen the result.</p>
         <p>We come to you at:<br/>${address}</p>
         ${signature()}
@@ -246,7 +323,8 @@ export async function notifyBookingConfirmed(
         <p>Tack! Din tid är bokad.</p>
         <p>Tjänst: <strong>${service}</strong></p>
         <p><strong>${whenLine(notice)}</strong></p>
-        <p>Pris: <strong>${amount}</strong> inkl. moms</p>
+        ${priceSv}
+        ${notAppliedSv}
         <p>Du betalar ingenting nu. Betalningen sker när vi är klara med jobbet och du har sett resultatet.</p>
         <p>Vi kommer till dig på:<br/>${address}</p>
         ${signature()}
@@ -308,6 +386,10 @@ export async function notifyOwnerBooking(notice: {
   amountOre?: number;
   source: "web" | "admin";
   serviceId?: string | null;
+  /** A gift card reserved on the booking (amountOre is already minus it). */
+  giftCard?: BookingGiftCardNotice | null;
+  /** A code came with the booking but could not be used: the internal reason. */
+  giftCodeRefused?: string | null;
 }): Promise<void> {
   const mailbox = process.env.GMAIL_USER ?? BOOKING_MAILBOX;
   const heading =
@@ -315,6 +397,7 @@ export async function notifyOwnerBooking(notice: {
       ? "Ny bokning via webbplatsen. Kunden betalar efter utfört jobb."
       : "Bokning inlagd från admin.";
   const title = notice.source === "web" ? "Ny bokning" : "Manuell bokning";
+  const gift = notice.giftCard && notice.giftCard.discountOre > 0 ? notice.giftCard : null;
 
   const lines = [
     `Namn: ${escapeHtml(notice.name)}`,
@@ -322,8 +405,19 @@ export async function notifyOwnerBooking(notice: {
     `Telefon: ${escapeHtml(notice.phone)}`,
     notice.email ? `E-post: ${escapeHtml(notice.email)}` : null,
     `Adress: ${escapeHtml(notice.address)}`,
+    gift
+      ? `Ordinarie pris: ${escapeHtml(formatOre(gift.fullPriceOre))}`
+      : null,
+    gift
+      ? `Presentkort ${escapeHtml(gift.code)}: −${escapeHtml(formatOre(gift.discountOre))} (reserverat, dras när jobbet markeras Completed)`
+      : null,
     typeof notice.amountOre === "number"
-      ? `Pris: ${escapeHtml(formatOre(notice.amountOre))}`
+      ? `${gift ? "Att ta betalt" : "Pris"}: ${escapeHtml(formatOre(notice.amountOre))}`
+      : null,
+    notice.giftCodeRefused
+      ? `Kunden skrev en presentkortskod som inte kunde användas (${escapeHtml(
+          notice.giftCodeRefused
+        )}). Bokningen gäller till ordinarie pris.`
       : null,
   ].filter(Boolean);
 

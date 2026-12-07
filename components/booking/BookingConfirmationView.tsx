@@ -4,6 +4,7 @@ import {
   CalendarClockIcon,
   CircleAlertIcon,
   CircleCheckIcon,
+  GiftIcon,
   HashIcon,
   MailIcon,
   MapPinIcon,
@@ -28,6 +29,8 @@ import {
 type Props = {
   locale: string;
   confirmation: BookingConfirmation | null;
+  /** A gift card code came with the booking but could not be used. */
+  giftCodeNotApplied?: boolean;
 };
 
 function firstName(name: string): string {
@@ -37,6 +40,7 @@ function firstName(name: string): string {
 export async function BookingConfirmationView({
   locale,
   confirmation,
+  giftCodeNotApplied = false,
 }: Props) {
   const t = await getTranslations({ locale, namespace: "bookingConfirmation" });
   const steps = t.raw("nextSteps") as Array<{
@@ -45,6 +49,8 @@ export async function BookingConfirmationView({
   }>;
 
   const payLater = confirmation?.payLater === true;
+  const discountOre = confirmation?.discountOre ?? 0;
+  const hasGift = discountOre > 0;
   // A pay-after-the-job booking is as settled as a paid one.
   const paid = confirmation?.paid === true || payLater;
 
@@ -162,11 +168,36 @@ export async function BookingConfirmationView({
                       : t("pendingAmountLabel")
                 }
                 value={formatOre(confirmation.amountOre)}
-                hint={t(payLater ? "payAfterNote" : "vatNote", {
-                  vat: formatOre(Math.round(confirmation.amountOre * 0.2)),
-                })}
+                strikeValue={
+                  // Struck through: the service's own price, which the card
+                  // came off (a gift card bought with the job is not part of it).
+                  hasGift && confirmation.amountOre < confirmation.productPriceOre
+                    ? formatOre(confirmation.productPriceOre)
+                    : undefined
+                }
+                hint={
+                  // With a gift card the VAT split depends on how the card is
+                  // booked, so the page doesn't print a VAT figure for it.
+                  hasGift
+                    ? t(payLater ? "payAfterNoteGift" : "giftNoVatNote")
+                    : t(payLater ? "payAfterNote" : "vatNote", {
+                        vat: formatOre(Math.round(confirmation.amountOre * 0.2)),
+                      })
+                }
                 emphasize
               />
+              {hasGift ? (
+                <Detail
+                  icon={GiftIcon}
+                  label={t("giftLabel")}
+                  value={
+                    confirmation.giftCode
+                      ? `${confirmation.giftCode} · −${formatOre(discountOre)}`
+                      : `−${formatOre(discountOre)}`
+                  }
+                  hint={t("giftHint")}
+                />
+              ) : null}
               <Detail
                 icon={HashIcon}
                 label={t("referenceLabel")}
@@ -174,6 +205,18 @@ export async function BookingConfirmationView({
               />
             </dl>
           </section>
+        ) : null}
+
+        {confirmation && giftCodeNotApplied ? (
+          <div
+            role="status"
+            className="mt-6 flex gap-3 rounded-2xl border border-beam/30 bg-beam/5 px-5 py-4 text-sm text-text-secondary"
+          >
+            <GiftIcon className="mt-0.5 size-5 shrink-0 text-beam" aria-hidden="true" />
+            <p>
+              {t("giftNotApplied", { phone: CONTACT_PHONE_DISPLAY })}
+            </p>
+          </div>
         ) : null}
 
         {paid ? (
@@ -289,12 +332,15 @@ function Detail({
   label,
   value,
   hint,
+  strikeValue,
   emphasize = false,
 }: {
   icon: typeof SparklesIcon;
   label: string;
   value: string;
   hint?: string;
+  /** The price before a discount, shown struck through before the value. */
+  strikeValue?: string;
   emphasize?: boolean;
 }) {
   return (
@@ -311,6 +357,13 @@ function Detail({
               : "text-base font-medium text-text-primary"
           }`}
         >
+          {strikeValue ? (
+            <s className="mr-2 text-base font-medium text-text-muted">
+              <span className="sr-only">Ordinarie pris </span>
+              {strikeValue}
+              <span className="sr-only">, nu </span>
+            </s>
+          ) : null}
           {value}
         </dd>
         {hint ? (

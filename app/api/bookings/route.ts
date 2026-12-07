@@ -18,8 +18,15 @@ import {
   notifyOwnerBooking,
   parseBookingContact,
 } from "@/lib/bookingNotify";
+import {
+  checkCodeForBooking,
+  releaseReservationForBooking,
+  reserveCode,
+} from "@/lib/giftcards/engine";
+import { REFUSAL_LABELS_EN } from "@/lib/giftcards/rules";
 import { getProduct } from "@/lib/products";
 import { pushToOwner } from "@/lib/push";
+import { GIFT_RATE_MESSAGE, giftGate } from "@/app/api/giftcards/_lib/guard";
 import { bookingConfirmationPath } from "@/lib/routes";
 import { addDaysToDateKey, stockholmDateKey } from "@/lib/time";
 import { clientIpFromRequest } from "@/lib/analytics/rateLimit";
@@ -100,7 +107,7 @@ export async function GET(request: Request) {
     // instead. Only fires when a lapsed hold was actually observed, and never
     // blocks the response.
     if (rows.some(isLapsed)) {
-      void sweepExpiredHolds();
+      after(() => sweepExpiredHolds());
     }
 
     return NextResponse.json({ slots, availability, rules });
@@ -126,6 +133,8 @@ export async function POST(request: Request) {
       locale?: string;
       withdrawalConsent?: boolean;
       serviceId?: string;
+      /** Optional gift card code ("SP-XXXX-XXXX"); applied server-side only. */
+      giftCode?: string;
       attribution?: Partial<AttributionInput> | null;
       analyticsSessionId?: string | null;
     };
@@ -180,7 +189,13 @@ export async function POST(request: Request) {
     }
 
     const product = getProduct(body.serviceId);
+    // Always the catalog price: never trust a price or discount from the client.
     const priceOre = product.priceOre;
+
+    const giftCode =
+      typeof body.giftCode === "string" && body.giftCode.trim()
+        ? body.giftCode.trim().slice(0, 40)
+        : null;
 
     const dayCap = await dayBookingCount(date);
     if (isDateAtBookingCap(date, dayCap, rules)) {
@@ -188,6 +203,33 @@ export async function POST(request: Request) {
         { error: "This time slot is already booked" },
         { status: 409 }
       );
+    }
+
+    // A code the visitor typed is checked before anything is stored, so a
+    // refused code never leaves them with a booking at full price they
+    // didn't expect. Codes on bookings share the code-check rate limit.
+    if (giftCode) {
+      if (!(await giftGate(request, "check"))) {
+        return NextResponse.json(
+          { error: "GIFT_CODE", message: GIFT_RATE_MESSAGE },
+          { status: 429 }
+        );
+      }
+      const check = await checkCodeForBooking({
+        code: giftCode,
+        email: contact.email,
+        phone: contact.phone,
+        address: contact.address,
+        postalCode: contact.postalCode,
+        priceOre,
+      });
+      if (!check.ok) {
+        console.info("[bookings] gift code refused before insert", check.reason);
+        return NextResponse.json(
+          { error: "GIFT_CODE", message: check.message },
+          { status: check.reason === "error" ? 503 : 422 }
+        );
+      }
     }
 
     const booking = await insertBooking({
@@ -209,6 +251,33 @@ export async function POST(request: Request) {
       );
     }
 
+    // The booking was stored at the full product price. Reserving the card
+    // lowers bookings.price_ore and sets discount_ore (the engine is the only
+    // writer of both). If the card was taken in the moment between the check
+    // and now, the booking still stands at full price and the visitor is told
+    // on the confirmation page and in the email.
+    let gift: { code: string; discountOre: number } | null = null;
+    let giftRefusal: string | null = null;
+    if (giftCode) {
+      const reserved = await reserveCode({
+        code: giftCode,
+        bookingId: booking.data.id,
+        email: contact.email,
+        phone: contact.phone,
+        address: contact.address,
+        postalCode: contact.postalCode,
+        priceOre,
+      });
+      if (reserved.ok) {
+        gift = { code: reserved.summary.code, discountOre: reserved.discountOre };
+      } else {
+        giftRefusal = REFUSAL_LABELS_EN[reserved.reason];
+        console.error("[bookings] gift code not reserved after insert", reserved.reason);
+      }
+    }
+    const discountOre = gift?.discountOre ?? 0;
+    const amountOre = Math.max(0, priceOre - discountOre);
+
     // No upfront payment: the booking is confirmed now and the customer pays
     // once the job is done. Emails are best-effort and never fail the booking.
     const address = `${contact.address}, ${contact.postalCode}`;
@@ -219,9 +288,13 @@ export async function POST(request: Request) {
         name: contact.name,
         email: contact.email,
         locale: contact.locale,
-        amountOre: priceOre,
+        amountOre,
         address,
         serviceId: product.id,
+        giftCard: gift
+          ? { code: gift.code, discountOre, fullPriceOre: priceOre }
+          : null,
+        giftCodeNotApplied: Boolean(giftCode && !gift),
       }),
       notifyOwnerBooking({
         date,
@@ -230,23 +303,38 @@ export async function POST(request: Request) {
         phone: contact.phone,
         address,
         email: contact.email,
-        amountOre: priceOre,
+        amountOre,
         source: "web",
         serviceId: product.id,
+        giftCard: gift
+          ? { code: gift.code, discountOre, fullPriceOre: priceOre }
+          : null,
+        giftCodeRefused: giftCode && !gift ? (giftRefusal ?? "unknown") : null,
       }),
     ]);
     const pushBody = {
       title: `New booking: ${product.nameEn}`,
-      body: `${contact.name} · ${date} ${time} · ${contact.postalCode}`,
+      body: `${contact.name} · ${date} ${time} · ${contact.postalCode}${
+        gift ? ` · gift card −${Math.round(discountOre / 100)} kr` : ""
+      }`,
       url: `/bookings/${booking.data.id}`,
       tag: `booking-${booking.data.id}`,
     };
     after(() => pushToOwner(pushBody));
 
+    const confirmationUrl = bookingConfirmationPath(booking.data.id);
     return NextResponse.json(
       {
         booking: booking.data,
-        confirmationUrl: bookingConfirmationPath(booking.data.id),
+        giftCard: giftCode
+          ? gift
+            ? { applied: true, discountOre }
+            : { applied: false }
+          : null,
+        // The confirmation page can't tell "no code" from "code not applied"
+        // (discount_ore is 0 in both), so it gets a flag that carries no data.
+        confirmationUrl:
+          giftCode && !gift ? `${confirmationUrl}&presentkort=ej` : confirmationUrl,
       },
       { status: 201 }
     );
@@ -400,7 +488,13 @@ async function expireLapsedHold(
     );
 
     if (error) return false;
-    return (data ?? []).length > 0;
+    const expired = (data ?? []) as Array<{ id: string }>;
+    // These rows skip the admin's status hook, so give back any gift card
+    // reserved on them here (it also puts their price back to full).
+    if (expired.length > 0) {
+      after(() => releaseGiftCards(expired.map((row) => row.id)));
+    }
+    return expired.length > 0;
   } catch {
     return false;
   }
@@ -410,15 +504,23 @@ async function expireLapsedHold(
 async function sweepExpiredHolds(): Promise<void> {
   try {
     const supabase = getSupabaseAdminClient();
-    await supabase
+    const { data, error } = await supabase
       .from("bookings")
       .update({ status: "expired", hold_expires_at: null })
       .eq("status", "pending")
       .eq("payment_status", "awaiting_payment")
-      .lt("hold_expires_at", new Date().toISOString());
+      .lt("hold_expires_at", new Date().toISOString())
+      .select("id");
+    if (error) throw new Error(error.message);
+    await releaseGiftCards(((data ?? []) as Array<{ id: string }>).map((row) => row.id));
   } catch (error) {
     console.error("[bookings] hold sweep failed", error);
   }
+}
+
+/** Expired holds release their gift card reservations. Never throws. */
+async function releaseGiftCards(bookingIds: string[]): Promise<void> {
+  await Promise.allSettled(bookingIds.map((id) => releaseReservationForBooking(id)));
 }
 
 function normalizeDateKey(value: string | null): string | null {

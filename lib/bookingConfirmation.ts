@@ -1,6 +1,9 @@
 import "server-only";
 
 import { fromDbTime } from "@/lib/booking";
+import { maskGiftCardCode } from "@/lib/giftcards/code";
+import { getGiftCard, redemptionForBooking } from "@/lib/giftcards/engine";
+import { getProduct } from "@/lib/products";
 import {
   getSupabaseAdminClient,
   withSupabaseTimeout,
@@ -22,8 +25,19 @@ export type BookingConfirmation = {
   email: string;
   phone: string;
   address: string;
+  /** What the customer pays after the job (already minus any gift card). */
   amountOre: number;
   serviceId: string;
+  /** What a gift card takes off this booking (öre); 0 without one. */
+  discountOre: number;
+  /** The booked service's catalog price (öre): what the gift card came off. */
+  productPriceOre: number;
+  /**
+   * The code reserved on (or used for) this booking, masked to its last four
+   * characters ("SP-••••-2345"): the page is reachable by link, so the
+   * usable code never reaches the browser.
+   */
+  giftCode: string | null;
 };
 
 type BookingRow = {
@@ -36,6 +50,7 @@ type BookingRow = {
   customer_address: string | null;
   payment_status: string;
   price_ore: number;
+  discount_ore: number | null;
   service_id: string | null;
 };
 
@@ -57,7 +72,7 @@ export async function getConfirmationByBooking(
       supabase
         .from("bookings")
         .select(
-          "id, booking_date, booking_time, customer_name, customer_email, customer_phone, customer_address, payment_status, price_ore, service_id"
+          "id, booking_date, booking_time, customer_name, customer_email, customer_phone, customer_address, payment_status, price_ore, discount_ore, service_id"
         )
         .eq("id", bookingId)
         .eq("source", "web")
@@ -68,6 +83,8 @@ export async function getConfirmationByBooking(
     if (!data) return null;
     const row = data as BookingRow;
     const paid = row.payment_status === "paid";
+    const discountOre = Math.max(0, Number(row.discount_ore) || 0);
+    const giftCode = discountOre > 0 ? await giftCodeFor(row.id) : null;
 
     return {
       paid,
@@ -82,9 +99,24 @@ export async function getConfirmationByBooking(
       address: row.customer_address ?? "",
       amountOre: row.price_ore,
       serviceId: row.service_id ?? "polering",
+      discountOre,
+      productPriceOre: getProduct(row.service_id).priceOre,
+      giftCode,
     };
   } catch (error) {
     console.error("[booking] could not resolve booking confirmation", error);
+    return null;
+  }
+}
+
+/** The code behind a booking's discount, masked. Nothing about its owner. */
+async function giftCodeFor(bookingId: string): Promise<string | null> {
+  try {
+    const redemption = await redemptionForBooking(bookingId);
+    if (!redemption || redemption.status === "released") return null;
+    const card = await getGiftCard(redemption.gift_card_id);
+    return card ? maskGiftCardCode(card.code) : null;
+  } catch {
     return null;
   }
 }

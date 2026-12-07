@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import {
   classifyAcquisition,
   type AttributionInput,
@@ -13,6 +13,7 @@ import {
   notifySmootherlyBooking,
   parseBookingContact,
 } from "@/lib/bookingNotify";
+import { releaseReservationForBooking } from "@/lib/giftcards/engine";
 import { SMOOTHERLY_PATH, SMOOTHERLY_PRICE_ORE } from "@/lib/routes";
 import { addDaysToDateKey, stockholmDateKey } from "@/lib/time";
 import { clientIpFromRequest } from "@/lib/analytics/rateLimit";
@@ -295,7 +296,15 @@ async function expireLapsedHold(
     );
 
     if (error) return false;
-    return (data ?? []).length > 0;
+    const expired = (data ?? []) as Array<{ id: string }>;
+    // This skips the admin's status hook: give back any gift card reserved on
+    // the expired row (the engine also puts its price back to full).
+    if (expired.length > 0) {
+      after(() =>
+        Promise.allSettled(expired.map((row) => releaseReservationForBooking(row.id)))
+      );
+    }
+    return expired.length > 0;
   } catch {
     return false;
   }

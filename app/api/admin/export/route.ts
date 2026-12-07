@@ -38,6 +38,8 @@ export async function GET(request: Request) {
       "amount_ore",
       "amount_sek",
       "vat_ore",
+      // What a gift card took off the job (not a payment; see the gift card ledger).
+      "giftcard_discount_ore",
     ],
   ];
 
@@ -55,6 +57,7 @@ export async function GET(request: Request) {
       (payment.amount_ore / 100).toFixed(2),
       // 25% moms on a VAT-inclusive price is 20% of the gross.
       String(Math.round(payment.amount_ore * 0.2)),
+      String(payment.booking?.discount_ore ?? 0),
     ]);
   }
 

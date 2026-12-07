@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { logAdminAction, login, logout, requireAdmin } from "@/lib/admin/auth";
@@ -25,6 +26,11 @@ import {
   type AvailabilityOverride,
 } from "@/lib/availability";
 import { fromDbTime, toDbTime } from "@/lib/booking";
+import { onBookingStatusChanged } from "@/lib/bookingLifecycle";
+import {
+  cancelPendingCardsForBookings,
+  releaseReservationsForBookings,
+} from "@/lib/giftcards/engine";
 import { getAvailabilityOverrides, getBookingRules } from "@/lib/bookingRules";
 import { PRODUCT_IDS } from "@/lib/products";
 import {
@@ -35,6 +41,7 @@ import {
 import {
   getSupabaseAdminClient,
   type AcquisitionChannel,
+  type BookingStatus,
 } from "@/lib/supabase/server";
 import {
   addDaysToDateKey,
@@ -453,6 +460,9 @@ export async function rescheduleBooking(input: {
   );
   if (conflict) return fail(conflict);
 
+  // The same row is moved, so a reserved gift card code (and its discount)
+  // follows the booking with no extra step. Flows that replace a booking with
+  // a new row must call moveBookingReservation (lib/giftcards/engine.ts).
   const supabase = getSupabaseAdminClient();
   const { error } = await supabase
     .from("bookings")
@@ -527,6 +537,10 @@ export async function cancelBookingAction(
     .eq("id", parsed.data.id);
 
   if (error) return fail(error.message);
+
+  const cancelledId = parsed.data.id;
+  const cancelledFrom = booking.status as BookingStatus;
+  after(() => onBookingStatusChanged(cancelledId, cancelledFrom, "cancelled"));
 
   await logAdminAction("booking.cancel", {
     entityType: "booking",
@@ -633,6 +647,13 @@ async function deleteBookingsByIds(ids: string[]): Promise<ActionState> {
 
   const supabase = getSupabaseAdminClient();
 
+  // Gift cards: a pending paid card bought with a deleted job would lose its
+  // link (on delete set null) and could later be issued unpaid, so void it
+  // first. Open reservations are released so their cards are free again; the
+  // redemption rows stay (booking_id set null) as spend history.
+  await cancelPendingCardsForBookings(ids);
+  await releaseReservationsForBookings(ids);
+
   // Later bookings may still point at a deleted row via reschedule history.
   const { error: unlinkError } = await supabase
     .from("bookings")
@@ -666,12 +687,23 @@ export async function setBookingStatusAction(
   if (!parsed.success) return fail(firstIssue(parsed.error));
 
   const supabase = getSupabaseAdminClient();
+  const { data: before } = await supabase
+    .from("bookings")
+    .select("status")
+    .eq("id", parsed.data.id)
+    .maybeSingle();
   const { error } = await supabase
     .from("bookings")
     .update({ status: parsed.data.status, hold_expires_at: null })
     .eq("id", parsed.data.id);
 
   if (error) return fail(error.message);
+
+  const previous = (before?.status as BookingStatus | undefined) ?? null;
+  const bookingId = parsed.data.id;
+  const next = parsed.data.status;
+  // Gift cards (issue, spend, release) run after the response; never undo this.
+  after(() => onBookingStatusChanged(bookingId, previous, next));
 
   await logAdminAction("booking.status", {
     entityType: "booking",

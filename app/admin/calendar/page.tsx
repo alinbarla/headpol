@@ -90,6 +90,7 @@ export default async function CalendarPage() {
               phone: booking.customer_phone,
               address: booking.customer_address,
               price_ore: booking.price_ore,
+              discount_ore: booking.discount_ore ?? 0,
             }))}
           />
           <Button asChild size="sm">

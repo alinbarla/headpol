@@ -9,8 +9,20 @@ import {
 } from "@/lib/booking";
 import { routing, type Locale } from "@/lib/i18n";
 import { BRAND, buildPageMetadata } from "@/lib/seo";
+import { getGiftCardSettings, type GiftCardSettings } from "@/lib/giftcards/settings";
 
-const UPDATED = "2026-08-24";
+const UPDATED = "2026-12-07";
+
+/** "6 månader" / "6 months" from a number of days (the owner's settings). */
+function months(days: number, locale: "sv" | "en"): string {
+  const count = Math.max(1, Math.round(days / 30.44));
+  if (locale === "en") return count === 1 ? "1 month" : `${count} months`;
+  return count === 1 ? "1 månad" : `${count} månader`;
+}
+
+function kronor(ore: number): string {
+  return `${Math.round(ore / 100)} kr`;
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -42,16 +54,17 @@ export default async function TermsPage({
   const { locale } = await params;
   if (!routing.locales.includes(locale as Locale)) notFound();
   setRequestLocale(locale);
+  const settings = await getGiftCardSettings();
 
   return (
     <>
-      {locale === "en" ? <TermsEn /> : <TermsSv />}
+      {locale === "en" ? <TermsEn settings={settings} /> : <TermsSv settings={settings} />}
       <Footer />
     </>
   );
 }
 
-function TermsSv() {
+function TermsSv({ settings }: { settings: GiftCardSettings }) {
   return (
     <LegalPage
       locale="sv"
@@ -117,8 +130,68 @@ function TermsSv() {
       <p>
         Du betalar ingenting när du bokar. Bokningen bekräftas direkt via
         e-post, och betalningen sker först efter att vi har utfört jobbet och du
-        har sett resultatet. Alla priser är inklusive 25 % moms.
+        har sett resultatet. Alla priser är inklusive 25 % moms. Har du ett
+        presentkort dras dess värde av från det du betalar.
       </p>
+
+      <h2>Presentkort</h2>
+      <ul>
+        <li>
+          Ett presentkort har en kod i formatet SP-XXXX-XXXX och kan användas
+          på alla våra tjänster inom vårt område i Stockholms län. Värdet dras
+          av från priset för jobbet.
+        </li>
+        <li>
+          Köpta presentkort gäller i {months(settings.paidValidDays, "sv")}{" "}
+          från att de skickas
+          {settings.giveawayEnabled
+            ? `, Ge bort-kort i ${months(settings.giveawayValidDays, "sv")}`
+            : ""}
+          {settings.rewardEnabled
+            ? ` och Tack-kort i ${months(settings.rewardValidDays, "sv")}`
+            : ""}
+          . Sista giltighetsdag står på kortet.
+        </li>
+        <li>
+          Är kortet värt mer än jobbet finns resten kvar på kortet så länge
+          det gäller.
+        </li>
+        <li>
+          En kod per bokning. Koden reserveras när du bokar och dras när
+          jobbet är utfört. Avbokar du, eller blir besöket inte av, släpps
+          presentkortet och kan användas igen.
+        </li>
+        {settings.giveawayEnabled ? (
+          <li>
+            Ett Ge bort-kort ({kronor(settings.giveawayValueOre)}) får du efter
+            ditt eget jobb för att ge till någon annan. Det gäller bara för den
+            som inte har anlitat oss tidigare och kan inte användas av den som
+            fick det.
+          </li>
+        ) : null}
+        {settings.rewardEnabled ? (
+          <li>
+            När en vän har använt ditt Ge bort-kort, eller ett presentkort du
+            har köpt, och jobbet är utfört får du ett Tack-kort (upp till{" "}
+            {kronor(settings.rewardValueOre)}, dock högst det belopp kortet drog
+            av på jobbet). Tack-kort kan användas av vem som
+            helst men ger inget nytt Tack-kort. Högst{" "}
+            {settings.rewardMaxPerGiverPerYear} Tack-kort per person och år.
+            Erbjudandet kan ändras eller upphöra; kort som redan skickats gäller
+            som de står.
+          </li>
+        ) : null}
+        <li>
+          Köpta presentkort betalas efter överenskommelse med oss, med Swish
+          eller kontant, antingen tillsammans med ditt eget jobb eller när du
+          beställer. Kortet skickas när det är betalt.
+        </li>
+        <li>
+          Presentkort kan inte bytas mot kontanter och återbetalas inte, utom
+          när lagen kräver det. Har du tappat bort mejlet med kortet skickar vi
+          det igen till samma e-postadress.
+        </li>
+      </ul>
 
       <h2>Reklamation</h2>
       <p>
@@ -146,7 +219,7 @@ function TermsSv() {
   );
 }
 
-function TermsEn() {
+function TermsEn({ settings }: { settings: GiftCardSettings }) {
   return (
     <LegalPage
       locale="en"
@@ -212,8 +285,68 @@ function TermsEn() {
       <p>
         You pay nothing when you book. The booking is confirmed straight away by
         email, and payment is made only after we have done the job and you have
-        seen the result. All prices include 25% Swedish VAT.
+        seen the result. All prices include 25% Swedish VAT. If you have a gift
+        card, its value is taken off what you pay.
       </p>
+
+      <h2>Gift cards</h2>
+      <ul>
+        <li>
+          A gift card has a code in the form SP-XXXX-XXXX and can be used on
+          all our services within our area in Stockholm County. Its value is
+          taken off the price of the job.
+        </li>
+        <li>
+          Bought gift cards are valid for {months(settings.paidValidDays, "en")}{" "}
+          from when they are sent
+          {settings.giveawayEnabled
+            ? `, give-away cards for ${months(settings.giveawayValidDays, "en")}`
+            : ""}
+          {settings.rewardEnabled
+            ? ` and thank-you cards for ${months(settings.rewardValidDays, "en")}`
+            : ""}
+          . The last valid day is on the card.
+        </li>
+        <li>
+          If the card is worth more than the job, the rest stays on the card
+          while it is valid.
+        </li>
+        <li>
+          One code per booking. The code is reserved when you book and used
+          when the job is done. If you cancel, or the visit does not happen,
+          the card is released and can be used again.
+        </li>
+        {settings.giveawayEnabled ? (
+          <li>
+            A give-away card ({kronor(settings.giveawayValueOre)}) is sent after
+            your own job for you to give to someone else. It is only for people
+            who have not used us before, and cannot be used by the person who
+            received it.
+          </li>
+        ) : null}
+        {settings.rewardEnabled ? (
+          <li>
+            When a friend has used your give-away card, or a gift card you
+            bought, and the job is done, you get a thank-you card (up to{" "}
+            {kronor(settings.rewardValueOre)}, but never more than the card took
+            off that job). Thank-you cards can be used by
+            anyone but do not earn a new one. At most{" "}
+            {settings.rewardMaxPerGiverPerYear} thank-you cards per person per
+            year. The offer may change or end; cards already sent stay valid as
+            stated.
+          </li>
+        ) : null}
+        <li>
+          Bought gift cards are paid as agreed with us, by Swish or cash,
+          either together with your own job or when you order. The card is
+          sent once it is paid.
+        </li>
+        <li>
+          Gift cards cannot be exchanged for cash and are not refunded, except
+          where the law requires it. If you lose the email with the card, we
+          send it again to the same address.
+        </li>
+      </ul>
 
       <h2>Complaints</h2>
       <p>

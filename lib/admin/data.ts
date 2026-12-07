@@ -19,7 +19,7 @@ import {
 } from "@/lib/supabase/server";
 
 const BOOKING_COLUMNS =
-  "id, booking_date, booking_time, status, created_at, updated_at, customer_name, customer_email, customer_phone, customer_address, locale, source, payment_status, price_ore, service_id, internal_notes, hold_expires_at, rescheduled_from_id, cancelled_at, cancellation_reason, reminder_sent_at, acquisition_channel, utm_source, utm_medium, utm_campaign, utm_content, utm_term, gclid, landing_path, referrer_host, geo_city, geo_region, geo_country, geo_postal_code, geo_latitude, geo_longitude, customer_postal_code, analytics_session_id, visitor_ip";
+  "id, booking_date, booking_time, status, created_at, updated_at, customer_name, customer_email, customer_phone, customer_address, locale, source, payment_status, price_ore, discount_ore, service_id, internal_notes, hold_expires_at, rescheduled_from_id, cancelled_at, cancellation_reason, reminder_sent_at, acquisition_channel, utm_source, utm_medium, utm_campaign, utm_content, utm_term, gclid, landing_path, referrer_host, geo_city, geo_region, geo_country, geo_postal_code, geo_latitude, geo_longitude, customer_postal_code, analytics_session_id, visitor_ip";
 
 /** Statuses that occupy a slot; `cancelled` and `expired` release it. */
 export const ACTIVE_STATUSES: BookingStatus[] = [
@@ -209,7 +209,12 @@ export async function getDashboardData(): Promise<DashboardData> {
 export type PaymentLedgerRow = PaymentRecord & {
   booking: Pick<
     BookingRecord,
-    "booking_date" | "booking_time" | "customer_name" | "customer_email"
+    | "booking_date"
+    | "booking_time"
+    | "customer_name"
+    | "customer_email"
+    | "price_ore"
+    | "discount_ore"
   > | null;
 };
 
@@ -221,7 +226,7 @@ export async function listPayments(
   const { data, error } = await supabase
     .from("payments")
     .select(
-      "*, booking:bookings(booking_date, booking_time, customer_name, customer_email)"
+      "*, booking:bookings(booking_date, booking_time, customer_name, customer_email, price_ore, discount_ore)"
     )
     .gte("created_at", `${fromDateKey}T00:00:00Z`)
     .lte("created_at", `${toDateKey}T23:59:59Z`)

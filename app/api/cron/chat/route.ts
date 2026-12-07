@@ -1,15 +1,19 @@
 import { isAuthorizedCron, unauthorized } from "@/lib/cron";
 import { notifyStillWaiting } from "@/lib/chat/notify";
 import { pruneOldChats, type ChatRow } from "@/lib/chat/store";
+import { pruneOldCallbacks } from "@/lib/callbacks/store";
+import { reconcileGiftCards, type ReconcileSummary } from "@/lib/giftcards/lifecycle";
 import { getSupabaseAdminClient, withSupabaseTimeout } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 /**
  * Every 10 minutes: one reminder push for a chat that has waited 30 minutes
- * for Teo (repush_at marks it, so it is sent once), and once a night the
- * 12-month chat retention.
+ * for Teo (repush_at marks it, so it is sent once), once a night the
+ * 12-month chat and "Ring mig upp" callback retention, and once an hour the
+ * gift card reconcile pass (spend / release reservations a status hook
+ * missed, issue missed completion cards; bounded, see lib/giftcards/lifecycle.ts).
  */
 async function handle(request: Request) {
   if (!isAuthorizedCron(request)) return unauthorized();
@@ -58,9 +62,25 @@ async function handle(request: Request) {
     } catch (pruneError) {
       console.error("[cron chat] prune", pruneError);
     }
+    // Separate, so a failure here never stops the chat retention (or the other way round).
+    try {
+      await pruneOldCallbacks();
+    } catch (pruneError) {
+      console.error("[cron chat] prune callbacks", pruneError);
+    }
   }
 
-  return Response.json({ reminded, pruned });
+  // Hourly and isolated: it can never change the reminder result above.
+  let giftCards: ReconcileSummary | null = null;
+  if (now.getUTCMinutes() < 10) {
+    try {
+      giftCards = await reconcileGiftCards();
+    } catch (reconcileError) {
+      console.error("[cron chat] gift card reconcile", reconcileError instanceof Error ? reconcileError.message : reconcileError);
+    }
+  }
+
+  return Response.json({ reminded, pruned, giftCards });
 }
 
 export async function GET(request: Request) {

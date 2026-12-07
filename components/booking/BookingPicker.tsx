@@ -37,11 +37,29 @@ import {
 } from "@/lib/products";
 import { addDaysToDateKey, slotIsPast, stockholmDateKey, stockholmTime } from "@/lib/time";
 import { useMounted } from "@/lib/useMounted";
+import { normalizeGiftCardCode } from "@/lib/giftcards/code";
+import { GiftCodeField } from "@/components/booking/GiftCodeField";
+import {
+  checkGiftCode,
+  clearStoredGiftCode,
+  formatGiftCodeInput,
+  storeGiftCode,
+  takeGiftCodeFromUrl,
+} from "@/components/booking/giftCode";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import "react-day-picker/style.css";
 
 type BookingStatus = "idle" | "submitting" | "error" | "success";
+
+/** The server's answer for one code + attempt (with the discount for every service). */
+type GiftResult = {
+  key: string;
+  ok: boolean;
+  discountOre: number;
+  discounts: Record<string, number>;
+  message: string;
+};
 
 type BookingsResponse = {
   slots?: string[];
@@ -81,9 +99,44 @@ export function BookingPicker({
   const [withdrawalConsent, setWithdrawalConsent] = useState(false);
   const [serviceId, setServiceId] = useState<ProductId>(DEFAULT_PRODUCT_ID);
 
+  // Gift card code (not on the Smootherly partner form). The code the visitor
+  // asked to use is `giftCandidate`; every change of code or a new press of
+  // "Använd" makes a new key, and the check effect answers for it. The answer
+  // holds the discount for every service, so changing service asks nothing
+  // (and doesn't use up the per-visitor check limit).
+  const [giftOpen, setGiftOpen] = useState(false);
+  const [giftInput, setGiftInput] = useState("");
+  const [giftCandidate, setGiftCandidate] = useState<string | null>(null);
+  const [giftAttempt, setGiftAttempt] = useState(0);
+  const [giftResult, setGiftResult] = useState<GiftResult | null>(null);
+
+  const giftKey =
+    !isSmootherly && giftCandidate
+      ? `${giftCandidate}|${giftAttempt}`
+      : null;
+  const giftAnswer = giftKey && giftResult?.key === giftKey ? giftResult : null;
+  const giftChecking = Boolean(giftKey && !giftAnswer);
+  const giftServiceDiscountOre = giftAnswer
+    ? giftAnswer.discounts[serviceId] ?? giftAnswer.discountOre
+    : 0;
+  const giftApplied =
+    giftAnswer?.ok && giftServiceDiscountOre > 0 && giftCandidate
+      ? { code: giftCandidate, discountOre: giftServiceDiscountOre }
+      : null;
+  const giftError = giftAnswer && !giftApplied ? giftAnswer.message : null;
+  const giftTyped = giftOpen && giftInput.trim().length > 0;
+  const giftPending =
+    giftTyped &&
+    !giftApplied &&
+    (normalizeGiftCardCode(giftInput) ?? giftInput.trim()) !== giftCandidate;
+
   const displayPriceOre = isSmootherly
     ? SMOOTHERLY_PRICE_ORE
     : getProduct(serviceId).priceOre;
+  const giftDiscountOre = giftApplied
+    ? Math.min(giftApplied.discountOre, displayPriceOre)
+    : 0;
+  const payPriceOre = displayPriceOre - giftDiscountOre;
 
   const dateLocale = locale === "sv" ? sv : enGB;
 
@@ -143,6 +196,59 @@ export function BookingPicker({
       window.removeEventListener("popstate", applyFromUrl);
     };
   }, [mounted, isSmootherly]);
+
+  // A code brought from /presentkort (#kod=, ?kod= or this tab's sessionStorage) is
+  // filled in and checked straight away.
+  useEffect(() => {
+    if (!mounted || isSmootherly) return;
+
+    const applyStoredCode = () => {
+      const code = takeGiftCodeFromUrl();
+      if (!code) return;
+      setGiftOpen(true);
+      setGiftInput(code);
+      setGiftCandidate(code);
+    };
+
+    applyStoredCode();
+  }, [mounted, isSmootherly]);
+
+  useEffect(() => {
+    if (!giftKey || !giftCandidate) return;
+
+    let cancelled = false;
+    // The answer carries every service's discount; the service sent only
+    // fills the single discountOre field.
+    void checkGiftCode(giftCandidate, DEFAULT_PRODUCT_ID).then((result) => {
+      if (!cancelled) setGiftResult({ key: giftKey, ...result });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [giftKey, giftCandidate]);
+
+  function applyGiftCode() {
+    const code = normalizeGiftCardCode(giftInput);
+    setErrorMessage(null);
+    if (!code) {
+      // Shown by the server's own wording for a malformed code.
+      setGiftCandidate(giftInput.trim() || null);
+      setGiftAttempt((n) => n + 1);
+      return;
+    }
+    setGiftInput(code);
+    setGiftCandidate(code);
+    setGiftAttempt((n) => n + 1);
+    storeGiftCode(code);
+  }
+
+  function removeGiftCode() {
+    setGiftInput("");
+    setGiftCandidate(null);
+    setGiftResult(null);
+    setErrorMessage(null);
+    clearStoredGiftCode();
+  }
 
   useEffect(() => {
     if (!today || !horizonKey) return;
@@ -258,7 +364,8 @@ export function BookingPicker({
       !bookedSlots.has(slotKey(selectedKey, selectedTime)) &&
       !(nowDate && nowTime && slotIsPast(selectedKey, selectedTime, nowDate, nowTime)) &&
       status !== "submitting" &&
-      !slotsLoading
+      !slotsLoading &&
+      (isSmootherly || (!giftChecking && !giftPending && !(giftTyped && giftError)))
   );
 
   // Once a slot is chosen, say why "Boka tid" is still disabled. A silent grey
@@ -291,6 +398,9 @@ export function BookingPicker({
     if (!isSmootherly && !withdrawalConsent) {
       todo(t("acceptTerms"));
     }
+    if (!isSmootherly && (giftPending || (giftTyped && giftError))) {
+      todo(t("giftNotApplied"));
+    }
   }
 
   async function handleBooking() {
@@ -318,7 +428,11 @@ export function BookingPicker({
           locale,
           ...(isSmootherly
             ? { message: message.trim() || undefined }
-            : { withdrawalConsent, serviceId }),
+            : {
+                withdrawalConsent,
+                serviceId,
+                giftCode: giftApplied ? giftApplied.code : undefined,
+              }),
           attribution: attributionForBookingPost(),
           analyticsSessionId: analyticsSessionIdForBookingPost(),
         }),
@@ -326,9 +440,22 @@ export function BookingPicker({
 
       const data = (await response.json()) as {
         error?: string;
+        message?: string;
         confirmationUrl?: string;
         ok?: boolean;
       };
+
+      // The code was refused when the booking was sent (for example a
+      // Ge bort-kort for someone who has booked before). Nothing was booked.
+      if (data.error === "GIFT_CODE") {
+        const message = data.message ?? t("bookingError");
+        if (giftKey) {
+          setGiftResult({ key: giftKey, ok: false, discountOre: 0, discounts: {}, message });
+        }
+        setStatus("error");
+        setErrorMessage(message);
+        return;
+      }
 
       if (response.status === 409) {
         setStatus("error");
@@ -365,6 +492,8 @@ export function BookingPicker({
       if (!data.confirmationUrl) {
         throw new Error(t("bookingError"));
       }
+
+      clearStoredGiftCode();
 
       window.location.assign(data.confirmationUrl);
     } catch (error) {
@@ -680,12 +809,54 @@ export function BookingPicker({
                   <>
                     <div className="mt-3 rounded-2xl border border-beam/40 bg-beam/5 px-4 py-3">
                       <p className="text-sm font-semibold text-text-primary">
-                        {t("payNow", { price: formatOre(displayPriceOre) })}
+                        {t("payNow", { price: formatOre(payPriceOre) })}
                       </p>
+                      {giftApplied ? (
+                        <p className="mt-0.5 text-xs text-text-secondary">
+                          <s className="text-text-muted">
+                            {t("giftFullPrice")} {formatOre(displayPriceOre)}
+                          </s>{" "}
+                          ·{" "}
+                          {t("giftApplied", {
+                            code: giftApplied.code,
+                            amount: formatOre(giftDiscountOre),
+                          })}
+                        </p>
+                      ) : null}
                       <p className="mt-0.5 text-xs text-text-muted">
                         {t("payNowHint")}
                       </p>
                     </div>
+
+                    <GiftCodeField
+                      open={giftOpen}
+                      onOpen={() => setGiftOpen(true)}
+                      value={giftInput}
+                      onChange={(next) => {
+                        setGiftInput(formatGiftCodeInput(next));
+                        setErrorMessage(null);
+                      }}
+                      onApply={applyGiftCode}
+                      onRemove={removeGiftCode}
+                      checking={giftChecking}
+                      applied={giftApplied !== null && !giftPending}
+                      error={giftPending ? null : giftError}
+                      labels={{
+                        toggle: t("giftToggle"),
+                        label: t("giftLabel"),
+                        placeholder: t("giftPlaceholder"),
+                        apply: t("giftApply"),
+                        checking: t("giftChecking"),
+                        remove: t("giftRemove"),
+                        appliedHint: t("giftAppliedHint"),
+                        appliedLine: giftApplied
+                          ? t("giftApplied", {
+                              code: giftApplied.code,
+                              amount: formatOre(giftDiscountOre),
+                            })
+                          : "",
+                      }}
+                    />
 
                     <label className="mt-3 flex cursor-pointer items-start gap-2 text-xs text-text-secondary">
                       <input

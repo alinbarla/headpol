@@ -6,6 +6,7 @@ import type { ActionState } from "@/app/admin/actions";
 import { logAdminAction, requireAdmin } from "@/lib/admin/auth";
 import { refreshPlaceReviews } from "@/lib/places/reviews";
 import { saveChatSettings } from "@/lib/chat/settings";
+import { parseGiftCardSettings, saveGiftCardSettings } from "@/lib/giftcards/settings";
 
 function fail(message: string): ActionState {
   return { ok: false, message };
@@ -95,4 +96,66 @@ export async function updateChatSettingsAction(
   revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
   return { ok: true, message: settings.enabled ? "Chat settings saved" : "Chat switched off on the website" };
+}
+
+/** Gift cards: giveaway / reward values and validity (kr and days in the form, öre stored). */
+export async function updateGiftCardSettingsAction(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  await requireAdmin();
+  const kr = (min: number, max: number) =>
+    z.coerce
+      .number({ message: "Enter an amount in kr" })
+      .min(min, `At least ${min} kr`)
+      .max(max, `At most ${max} kr`)
+      .transform((value) => Math.round(value * 100));
+  const days = (min: number, max: number) =>
+    z.coerce
+      .number({ message: "Enter a number of days" })
+      .int("Whole days only")
+      .min(min, `At least ${min} days`)
+      .max(max, `At most ${max} days`);
+  const parsed = z
+    .object({
+      giveawayEnabled: z.enum(["true", "false"]),
+      giveawayValueKr: kr(10, 5000),
+      giveawayValidDays: days(30, 1095),
+      rewardEnabled: z.enum(["true", "false"]),
+      rewardValueKr: kr(10, 5000),
+      rewardValidDays: days(30, 1095),
+      rewardMaxPerGiverPerYear: z.coerce.number().int("Whole numbers only").min(0).max(50),
+      paidValidDays: days(365, 1825),
+    })
+    .safeParse({
+      giveawayEnabled: formData.get("giveawayEnabled"),
+      giveawayValueKr: formData.get("giveawayValueKr"),
+      giveawayValidDays: formData.get("giveawayValidDays"),
+      rewardEnabled: formData.get("rewardEnabled"),
+      rewardValueKr: formData.get("rewardValueKr"),
+      rewardValidDays: formData.get("rewardValidDays"),
+      rewardMaxPerGiverPerYear: formData.get("rewardMaxPerGiverPerYear"),
+      paidValidDays: formData.get("paidValidDays"),
+    });
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Invalid settings");
+
+  const settings = parseGiftCardSettings({
+    giveawayEnabled: parsed.data.giveawayEnabled === "true",
+    giveawayValueOre: parsed.data.giveawayValueKr,
+    giveawayValidDays: parsed.data.giveawayValidDays,
+    rewardEnabled: parsed.data.rewardEnabled === "true",
+    rewardValueOre: parsed.data.rewardValueKr,
+    rewardValidDays: parsed.data.rewardValidDays,
+    rewardMaxPerGiverPerYear: parsed.data.rewardMaxPerGiverPerYear,
+    paidValidDays: parsed.data.paidValidDays,
+  });
+  try {
+    await saveGiftCardSettings(settings);
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : "Could not save");
+  }
+  await logAdminAction("settings.gift_cards", { entityType: "settings", entityId: "gift_card_settings", details: settings });
+  revalidatePath("/admin/settings");
+  revalidatePath("/admin/gift-cards");
+  return { ok: true, message: "Gift card settings saved" };
 }

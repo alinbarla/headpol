@@ -29,6 +29,7 @@ export async function Footer({
     { href: "/byta-stralkastare-pris", label: "Byta eller polera?" },
     { href: "/polera-stralkastare-kit", label: "Strålkastarpolering kit" },
     { href: "/priser", label: tNav("services") },
+    { href: "/presentkort", label: "Presentkort" },
     { href: "/fore-bilder", label: "Före & efter" },
     { href: "/faq", label: tNav("faq") },
     { href: "/om-oss", label: tNav("about") },

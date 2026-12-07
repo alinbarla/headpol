@@ -53,11 +53,24 @@ function sanitizeIp(value: string | null): string | null {
   return sanitizeVisitorIp(value);
 }
 
+/**
+ * The visitor's IP. Vercel sets `x-vercel-forwarded-for` and `x-real-ip`
+ * itself, so those come first; the leftmost `x-forwarded-for` entry is
+ * whatever the client sent and is only a fallback (local runs, other hosts).
+ * Rate limits key on this, so a spoofed X-Forwarded-For must not win.
+ */
 export function clientIpFromRequest(request: Request): string | null {
+  const vercel = request.headers.get("x-vercel-forwarded-for");
+  if (vercel) {
+    const first = sanitizeIp(vercel.split(",")[0] ?? null);
+    if (first) return first;
+  }
+  const real = sanitizeIp(request.headers.get("x-real-ip"));
+  if (real) return real;
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
     const first = sanitizeIp(forwarded.split(",")[0] ?? null);
     if (first) return first;
   }
-  return sanitizeIp(request.headers.get("x-real-ip"));
+  return null;
 }

@@ -80,6 +80,18 @@ function PrivacySv() {
           e-post eller bilmodell om du lämnar dem där
         </li>
         <li>
+          Om du ber oss ringa upp: telefonnummer, namn om du anger det, vilken
+          tid som passar, vad det gäller, vilken sida du var på och en saltad,
+          förkortad kontrollsumma av din IP-adress (för att stoppa missbruk)
+        </li>
+        <li>
+          Presentkort: köparens namn, e-postadress och telefonnummer,
+          mottagarens namn och hälsningen på kortet, kortets kod, värde och
+          saldo, och vilka bokningar kortet har använts på. Ge bort-kort och
+          Tack-kort sparas med namn, e-post och telefon från bokningen de hör
+          till
+        </li>
+        <li>
           Besöksstatistik: vilka sidor du besöker, enhetstyp, trafikkälla,
           ungefärlig ort och en förkortad IP-adress
         </li>
@@ -115,19 +127,41 @@ function PrivacySv() {
           intresse, och åtgärder innan ett avtal ingås när du vill boka.
         </li>
         <li>
+          För att ringa upp dig när du har bett om det. Rättslig grund:
+          berättigat intresse, och åtgärder innan ett avtal ingås.
+        </li>
+        <li>
+          För att sälja, skicka och lösa in presentkort, och dra av värdet
+          från rätt bokning. Rättslig grund: fullgörande av avtal, och
+          bokföringslagen för köpta kort.
+        </li>
+        <li>
+          För att skicka ett Ge bort-kort efter ditt jobb, och ett Tack-kort
+          när en vän har använt det. Rättslig grund: berättigat intresse.
+        </li>
+        <li>
+          För att stoppa missbruk av formulären (uppringning, presentkort och
+          kodkontroll) med en saltad kontrollsumma av din IP-adress.
+          Rättslig grund: berättigat intresse.
+        </li>
+        <li>
           För att räkna besök och se vilka sidor som fungerar, utan att spara
           något i din webbläsare. Rättslig grund: berättigat intresse.
         </li>
         <li>
-          För att förbättra webbplatsen med heatmap, och för att kunna höra av
-          oss en gång om du började boka men inte slutförde bokningen. Rättslig
-          grund: ditt samtycke (kryssrutan Analys), som du kan återkalla när
-          som helst.
+          För att förbättra webbplatsen med heatmap. Har du skrivit din
+          e-postadress i bokningsformuläret men inte slutfört bokningen kan
+          du få ett personligt mejl från Teo om just den bokningen, en gång.
+          Rättslig grund: ditt samtycke (kryssrutan Analys), som du kan
+          återkalla när som helst.
         </li>
       </ul>
       <p>
-        Utöver kontakten om en påbörjad bokning skickar vi inga reklamutskick,
-        och vi säljer aldrig dina uppgifter vidare.
+        Vi skickar inga nyhetsbrev eller reklamutskick. Mejlen från oss gäller
+        din bokning, ditt presentkort (till exempel ett Ge bort-kort efter ditt
+        jobb, och ett Tack-kort när en vän har använt det) och, om du började
+        boka utan att slutföra, högst ett personligt mejl om den bokningen.
+        Vi säljer aldrig dina uppgifter vidare.
       </p>
 
       <h2>Personuppgiftsbiträden</h2>
@@ -141,8 +175,8 @@ function PrivacySv() {
           <strong>Vercel</strong> driftar webbplatsen.
         </li>
         <li>
-          <strong>Google</strong> används för bekräftelsemejl och aviseringar
-          om chattar (Gmail) samt
+          <strong>Google</strong> används för bekräftelsemejl, presentkort och
+          aviseringar om chattar och uppringningar (Gmail) samt
           Google Tag Manager och Google Ads, som mäter när en bokning
           görs.
         </li>
@@ -164,6 +198,11 @@ function PrivacySv() {
         efter det senaste meddelandet. Besöksstatistik och heatmap raderas
         efter 30 dagar. Uppgifter från en påbörjad men inte slutförd bokning
         raderas när du bokar, eller senast tolv månader efter ditt besök.
+        Förfrågningar om uppringning raderas efter tolv månader. Presentkort,
+        och vilka bokningar de har använts på, sparas medan kortet gäller och
+        därefter så länge bokföringslagen kräver. Kontrollsummorna från
+        kodkontrollen och presentkortsformuläret raderas efter två dygn; vid en
+        uppringning sparas kontrollsumman med förfrågan och raderas med den.
       </p>
 
       <h2>Dina rättigheter</h2>
@@ -197,6 +236,18 @@ function PrivacySv() {
         registrerar klick och scroll för vår heatmap och sparar det du skriver
         i bokningsformuläret innan du skickar det. Ditt språkval och ditt
         cookieval kan sparas lokalt.
+      </p>
+      <p>
+        Några funktioner sparar en liten uppgift i webbläsaren utan att
+        använda den för mätning. När du har svarat i cookie-bannern (oavsett
+        om du godkänner eller nekar) sparar chatten <code>sp-chat-opened</code>{" "}
+        (localStorage, att du har öppnat chatten) och <code>sp-chat-teaser</code>{" "}
+        (sessionStorage, att hälsningsbubblan har visats). Ingen av dem
+        innehåller personuppgifter. Skriver du in eller öppnar en länk med en
+        presentkortskod sparas koden i <code>sp-giftcode</code>{" "}
+        (sessionStorage) så att den följer med till bokningen. Den finns bara
+        i fliken du har öppen och tas bort när du bokar, tar bort koden eller
+        stänger fliken.
       </p>
       <p>
         Du kan ändra eller återkalla ditt val när som helst via{" "}
@@ -246,6 +297,16 @@ function PrivacyEn() {
           or car model if you share them there
         </li>
         <li>
+          If you ask us to call you: phone number, name if given, preferred
+          time, topic, the page you were on and a salted, shortened hash of
+          your IP address (to stop abuse)
+        </li>
+        <li>
+          Gift cards: the buyer&apos;s name, email and phone, the recipient&apos;s
+          name and the greeting on the card, the card&apos;s code, value and
+          balance, and the bookings it was used on
+        </li>
+        <li>
           Visit statistics: the pages you visit, device type, traffic source,
           approximate location and a shortened IP address
         </li>
@@ -280,18 +341,40 @@ function PrivacyEn() {
           interest, and steps before a contract when you want to book.
         </li>
         <li>
+          To call you back when you ask us to. Legal basis: legitimate
+          interest, and steps before a contract.
+        </li>
+        <li>
+          To sell, send and redeem gift cards and take their value off the
+          right booking. Legal basis: performance of a contract, and the
+          Bookkeeping Act for bought cards.
+        </li>
+        <li>
+          To send a give-away card after your job and a thank-you card when a
+          friend has used it. Legal basis: legitimate interest.
+        </li>
+        <li>
+          To stop abuse of the forms (callback, gift cards and code checks)
+          with a salted hash of your IP address. Legal basis: legitimate
+          interest.
+        </li>
+        <li>
           To count visits and see which pages work, without storing anything
           in your browser. Legal basis: legitimate interest.
         </li>
         <li>
-          To improve the website with a heatmap, and to get in touch once if
-          you started a booking but did not finish it. Legal basis: your
-          consent (the Analytics checkbox), which you can withdraw at any time.
+          To improve the website with a heatmap. If you typed your email into
+          the booking form but did not finish, you may get one personal email
+          from Teo about that booking. Legal basis: your consent (the
+          Analytics checkbox), which you can withdraw at any time.
         </li>
       </ul>
       <p>
-        Apart from that one contact about an unfinished booking we send no
-        marketing, and we never sell your data on.
+        We send no newsletters or marketing. Our emails are about your
+        booking, your gift card (such as a give-away card after your job and
+        a thank-you card when a friend has used it) and, if you started a
+        booking without finishing, at most one personal email about it. We
+        never sell your data on.
       </p>
 
       <h2>Processors</h2>
@@ -328,7 +411,12 @@ function PrivacyEn() {
         twelve months after the last message. Visit statistics and heatmap
         data are deleted after 30 days. Details from a booking you started but
         did not finish are deleted when you book, or at the latest twelve
-        months after your visit.
+        months after your visit. Callback requests are deleted after twelve
+        months. Gift cards and the bookings they were used on are kept while
+        the card is valid and then as long as the Bookkeeping Act requires.
+        The hashes from code checks and the gift card form are deleted after
+        two days; for a callback the hash is kept with the request and deleted
+        with it.
       </p>
 
       <h2>Your rights</h2>
@@ -363,6 +451,16 @@ function PrivacyEn() {
         and scrolling for our heatmap and save what you type into the booking
         form before you send it. Your language preference and cookie choice may
         be stored locally.
+      </p>
+      <p>
+        Some features keep a small value in your browser that is not used for
+        measurement. After you answer the cookie banner (accept or decline),
+        the chat stores <code>sp-chat-opened</code> (localStorage) and{" "}
+        <code>sp-chat-teaser</code> (sessionStorage), neither holding personal
+        data. A gift card code you type in or open from a link is kept in{" "}
+        <code>sp-giftcode</code> (sessionStorage) so it reaches the booking;
+        it stays in that tab only and is removed when you book, remove the
+        code or close the tab.
       </p>
       <p>
         You can change or withdraw your choice at any time via{" "}

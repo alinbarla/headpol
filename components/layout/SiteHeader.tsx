@@ -43,7 +43,9 @@ function NavLinks({
           ? item.href.slice(1).split("#")[0]
           : "";
         const active =
-          Boolean(slug) && pathname === `/${slug}` && isClusterSlug(slug);
+          Boolean(slug) &&
+          pathname === `/${slug}` &&
+          (isClusterSlug(slug) || slug === "presentkort");
         const itemClass = `cursor-pointer font-display text-sm font-semibold transition-colors ${
           active ? "text-beam" : "text-text-secondary hover:text-beam"
         }`;
@@ -84,6 +86,7 @@ export function SiteHeader() {
     { href: "/ppf", label: t("ppf") },
     { href: "/polering-ppf", label: t("combo") },
     { href: "/priser", label: t("services") },
+    { href: "/presentkort", label: t("giftCards") },
     { href: bookingHref, label: t("booking") },
   ];
 

@@ -14,10 +14,15 @@ import {
 import { selectBookingService } from "@/lib/bookingNav";
 import { bookingUrl, getProduct, isProductId } from "@/lib/products";
 import { CONTACT_PHONE, CONTACT_PHONE_DISPLAY } from "@/lib/booking";
+import { Avatar, Chevron } from "@/components/chat/Avatar";
+import { CallbackForm } from "@/components/chat/CallbackForm";
+import { ChatTeaser, OPENED_KEY } from "@/components/chat/ChatTeaser";
 
 /**
  * Website chat: the AI receptionist answers first, "Prata med Teo" (or the
- * AI itself) hands the chat to Teo, whose replies arrive by polling.
+ * AI itself) hands the chat to Teo, whose replies arrive by polling. The ⋮
+ * menu also has "Ring mig upp" (a callback form inside the panel), and a
+ * static teaser bubble can greet the visitor once per session (ChatTeaser).
  */
 
 const STORE_KEY = "sp-chat-v1";
@@ -102,8 +107,16 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
   const moreRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [menu, setMenu] = useState(false);
+  /** "chat" or the "Ring mig upp" form inside the panel. */
+  const [view, setView] = useState<"chat" | "callback">("chat");
+  /** The chat was opened in this page view, so the teaser stays away. */
+  const [teaserGone, setTeaserGone] = useState(false);
   const openRef = useRef(false);
-  /** Nothing is written to the browser until the visitor first uses the chat. */
+  /**
+   * The chat itself is not written to the browser until the visitor first uses
+   * it. (Separately, opening the chat sets the small "sp-chat-opened" flag and
+   * the teaser sets "sp-chat-teaser" in sessionStorage when it shows.)
+   */
   const persisted = useRef(false);
   /** Last new line or send; polling slows down as this ages. */
   const lastActivity = useRef(0);
@@ -133,7 +146,7 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
   // Keep the newest line in view.
   useEffect(() => {
     if (open && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
-  }, [open, state?.lines.length, typing, busy]);
+  }, [open, view, state?.lines.length, typing, busy]);
 
   useEffect(() => {
     if (!open) return;
@@ -316,6 +329,7 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
   };
 
   const restart = () => {
+    setView("chat");
     setNotice(null);
     setTyping(false);
     update((prev) => ({ ...prev, chat: null, status: "ai", lines: [] }));
@@ -365,8 +379,22 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
   const setOpenTo = (on: boolean, focusLauncher = true) => {
     setMenu(false);
     setOpen(on);
-    if (on) track("chat_open");
-    else if (focusLauncher) launcherRef.current?.focus({ preventScroll: true });
+    if (on) {
+      track("chat_open");
+      setTeaserGone(true);
+      try {
+        // Functional flag only: the teaser never shows again for this browser.
+        localStorage.setItem(OPENED_KEY, "1");
+      } catch {
+        // Blocked storage: the teaser is still once per session.
+      }
+    } else if (focusLauncher) launcherRef.current?.focus({ preventScroll: true });
+  };
+
+  const showCallback = () => {
+    setMenu(false);
+    setView("callback");
+    track("chat_callback_open");
   };
 
   return (
@@ -432,6 +460,9 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
                 Prata med {TEAM_NAME}
               </button>
             ) : null}
+            <button type="button" role="menuitem" onClick={showCallback}>
+              Ring mig upp
+            </button>
             <a role="menuitem" href={PHONE_HREF} onClick={() => track("chat_call_click")}>
               Ring {CONTACT_PHONE_DISPLAY}
             </a>
@@ -445,90 +476,103 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
           {online}
         </p>
 
-        <div ref={listRef} className="spc-body">
-          <ol className="spc-log" role="log" aria-live="polite" aria-label="Meddelanden">
-            <Line role={aiOn ? "ai" : "team"} text={aiOn ? GREETING_AI : GREETING_TEAM} />
-            {state.lines.map((line) => (
-              <Line key={line.id} role={line.role} text={line.text}>
-                {line.book && isProductId(line.book) ? (
-                  <button type="button" className="spc-book" onClick={() => book(line.book as string)}>
-                    Boka {getProduct(line.book).nameSv} – {getProduct(line.book).priceLabel}
-                  </button>
+        {view === "callback" ? (
+          <div className="spc-body">
+            <button type="button" className="spc-back" onClick={() => setView("chat")}>
+              <Chevron />
+              Tillbaka till chatten
+            </button>
+            <h2 className="spc-cb-t">Ring mig upp</h2>
+            <CallbackForm source="chat" onDone={() => setView("chat")} doneLabel="Tillbaka till chatten" />
+          </div>
+        ) : (
+          <>
+            <div ref={listRef} className="spc-body">
+              <ol className="spc-log" role="log" aria-live="polite" aria-label="Meddelanden">
+                <Line role={aiOn ? "ai" : "team"} text={aiOn ? GREETING_AI : GREETING_TEAM} />
+                {state.lines.map((line) => (
+                  <Line key={line.id} role={line.role} text={line.text}>
+                    {line.book && isProductId(line.book) ? (
+                      <button type="button" className="spc-book" onClick={() => book(line.book as string)}>
+                        Boka {getProduct(line.book).nameSv} – {getProduct(line.book).priceLabel}
+                      </button>
+                    ) : null}
+                  </Line>
+                ))}
+                {notice ? <li className="spc-sys is-err">{notice}</li> : null}
+                {closed ? (
+                  <>
+                    <li className="spc-sys">Chatten är avslutad.</li>
+                    <li style={{ display: "grid" }}>
+                      <button type="button" className="spc-restart" onClick={restart}>
+                        Starta en ny chatt
+                      </button>
+                    </li>
+                  </>
                 ) : null}
-              </Line>
-            ))}
-            {notice ? <li className="spc-sys is-err">{notice}</li> : null}
-            {closed ? (
-              <>
-                <li className="spc-sys">Chatten är avslutad.</li>
-                <li style={{ display: "grid" }}>
-                  <button type="button" className="spc-restart" onClick={restart}>
-                    Starta en ny chatt
-                  </button>
-                </li>
-              </>
-            ) : null}
-          </ol>
-          {showQuick ? (
-            <div className="spc-chips">
-              {QUICK.map((q) => (
-                <button key={q} type="button" onClick={() => send(q)}>
-                  {q}
-                </button>
-              ))}
+              </ol>
+              {showQuick ? (
+                <div className="spc-chips">
+                  {QUICK.map((q) => (
+                    <button key={q} type="button" onClick={() => send(q)}>
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              {typingWho ? (
+                <div className={`spc-typing${typingWho === "team" ? " is-team" : ""}`} role="status">
+                  <Avatar role={typingWho} />
+                  <span className="spc-c">
+                    <span className="spc-who">{typingWho === "ai" ? `${ASSISTANT_NAME} skriver…` : `${TEAM_NAME} skriver…`}</span>
+                    <span className="spc-b spc-dots" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  </span>
+                </div>
+              ) : null}
             </div>
-          ) : null}
-          {typingWho ? (
-            <div className={`spc-typing${typingWho === "team" ? " is-team" : ""}`} role="status">
-              <Avatar role={typingWho} />
-              <span className="spc-c">
-                <span className="spc-who">{typingWho === "ai" ? `${ASSISTANT_NAME} skriver…` : `${TEAM_NAME} skriver…`}</span>
-                <span className="spc-b spc-dots" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              </span>
-            </div>
-          ) : null}
-        </div>
 
-        {closed ? null : (
-          <form
-            className="spc-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              send(text);
-            }}
-          >
-            <textarea
-              ref={inputRef}
-              className="spc-in"
-              rows={1}
-              value={text}
-              maxLength={MAX_TEXT}
-              aria-label="Meddelande"
-              enterKeyHint="send"
-              placeholder="Skriv ett meddelande…"
-              onChange={(event) => {
-                setText(event.target.value);
-                const el = event.target;
-                el.style.height = "auto";
-                el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+            {closed ? null : (
+              <form
+                className="spc-form"
+                onSubmit={(event) => {
                   event.preventDefault();
                   send(text);
-                }
-              }}
-            />
-            <button className="spc-send" type="submit" aria-label="Skicka" aria-disabled={busy || undefined}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 12h13M12.5 6l6 6-6 6" />
-              </svg>
-            </button>
-          </form>
+                }}
+              >
+                <textarea
+                  ref={inputRef}
+                  className="spc-in"
+                  rows={1}
+                  value={text}
+                  maxLength={MAX_TEXT}
+                  aria-label="Meddelande"
+                  enterKeyHint="send"
+                  placeholder="Skriv ett meddelande…"
+                  onChange={(event) => {
+                    setText(event.target.value);
+                    const el = event.target;
+                    el.style.height = "auto";
+                    el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                      event.preventDefault();
+                      send(text);
+                    }
+                  }}
+                />
+                <button className="spc-send" type="submit" aria-label="Skicka" aria-disabled={busy || undefined}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h13M12.5 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </form>
+            )}
+          </>
         )}
         <p className="spc-note">
           {aiOn
@@ -537,6 +581,8 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
           <Link href="/integritetspolicy">Integritet</Link>
         </p>
       </section>
+
+      <ChatTeaser aiOn={aiOn} gone={teaserGone || open} onOpen={() => setOpenTo(true)} />
 
       <button
         ref={launcherRef}
@@ -555,41 +601,6 @@ export function ChatWidget({ aiOn }: { aiOn: boolean }) {
         <i className="spc-dot" />
       </button>
     </div>
-  );
-}
-
-/** Lumi: a small friendly robot head (the same drawing as Digly), cut out so its dark disc shows through. */
-function Avatar({ role }: { role: "ai" | "team" }) {
-  if (role === "ai") {
-    return (
-      <span className="spc-av is-ai" aria-hidden="true">
-        <svg viewBox="0 0 32 32" focusable="false">
-          <g fill="currentColor" transform="translate(0 1.6)">
-            <path
-              fillRule="evenodd"
-              d="M12.5 10.5h7a6 6 0 0 1 6 6v2a6 6 0 0 1-6 6h-7a6 6 0 0 1-6-6v-2a6 6 0 0 1 6-6zM10.4 16.6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM18 16.6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0zM13.2 20.2h5.6a2.8 2.2 0 0 1-5.6 0z"
-            />
-            <path d="M15.2 7.7h1.6v2.8h-1.6z" />
-            <circle cx="16" cy="5.8" r="1.9" />
-            <rect x="4.3" y="15" width="2.2" height="5" rx="1.1" />
-            <rect x="25.5" y="15" width="2.2" height="5" rx="1.1" />
-          </g>
-        </svg>
-      </span>
-    );
-  }
-  return (
-    <span className="spc-av is-team" aria-hidden="true">
-      {TEAM_NAME.slice(0, 1)}
-    </span>
-  );
-}
-
-function Chevron() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m6 9 6 6 6-6" />
-    </svg>
   );
 }
 

@@ -39,5 +39,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
         : 0.7,
   }));
 
-  return [...home, ...cluster, ...legal];
+  // Gift cards (2026-12-07): a static page outside the cluster content.
+  const giftCards: MetadataRoute.Sitemap = [
+    {
+      url: localeUrl("sv", "presentkort"),
+      lastModified: "2026-12-07",
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+  ];
+
+  return [...home, ...cluster, ...giftCards, ...legal];
 }

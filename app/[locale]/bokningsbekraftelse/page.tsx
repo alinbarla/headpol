@@ -29,6 +29,8 @@ type PageProps = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{
     booking?: string | string[];
+    /** "ej": a gift card code came with the booking but could not be used. */
+    presentkort?: string | string[];
   }>;
 };
 
@@ -63,8 +65,12 @@ export default async function BookingConfirmationPage({
   if (!routing.locales.includes(locale as Locale)) notFound();
   setRequestLocale(locale);
 
-  const raw = (await searchParams).booking;
+  const query = await searchParams;
+  const raw = query.booking;
   const bookingId = Array.isArray(raw) ? raw[0] : raw;
+  const giftFlag = Array.isArray(query.presentkort)
+    ? query.presentkort[0]
+    : query.presentkort;
   const confirmation = bookingId
     ? await getConfirmationByBooking(bookingId)
     : null;
@@ -79,7 +85,13 @@ export default async function BookingConfirmationPage({
           phone={confirmation.phone}
         />
       ) : null}
-      <BookingConfirmationView locale={locale} confirmation={confirmation} />
+      <BookingConfirmationView
+        locale={locale}
+        confirmation={confirmation}
+        giftCodeNotApplied={
+          giftFlag === "ej" && (confirmation?.discountOre ?? 0) === 0
+        }
+      />
     </>
   );
 }

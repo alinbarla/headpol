@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { AlertTriangleIcon, MessageCircleIcon, PhoneIcon, PlusIcon } from "lucide-react";
+import { AlertTriangleIcon, MessageCircleIcon, PhoneCallIcon, PhoneIcon, PlusIcon } from "lucide-react";
 import { listChats } from "@/lib/chat/store";
+import { listCallbacks } from "@/lib/callbacks/store";
+import { phoneHref, whenLabelEn } from "@/lib/callbacks/shared";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getDashboardData } from "@/lib/admin/data";
 import { getAcquisitionFunnel } from "@/lib/admin/funnel";
@@ -26,6 +28,11 @@ const UNFINISHED_DAYS = 14;
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
+/** Outside the component: the React compiler lint treats Date.now() in render as impure. */
+function daysAgoIso(days: number): string {
+  return new Date(Date.now() - days * 86_400_000).toISOString();
+}
+
 export default async function AdminTodayPage({
   searchParams,
 }: {
@@ -38,7 +45,7 @@ export default async function AdminTodayPage({
   const data = await getDashboardData();
   const funnel = await getAcquisitionFunnel(insightDays);
   const insightSessions = await listRecentSessions({
-    fromIso: new Date(Date.now() - insightDays * 86_400_000).toISOString(),
+    fromIso: daysAgoIso(insightDays),
     device: "all",
     limit: 400,
   }).catch(() => []);
@@ -53,6 +60,8 @@ export default async function AdminTodayPage({
   const chatsWaiting = (await listChats("open", 20).catch(() => [])).filter(
     (chat) => chat.status === "waiting" || chat.unread
   );
+  // "Ring mig upp" requests still to call (New, then No answer; oldest first).
+  const callbacksOpen = await listCallbacks("open", 50).catch(() => []);
   const sessions = funnel.totals.sessions;
   const paidCount = funnel.totals.paidCount;
   const paidRate =
@@ -89,6 +98,7 @@ export default async function AdminTodayPage({
                 phone: booking.customer_phone,
                 address: booking.customer_address,
                 price_ore: booking.price_ore,
+                discount_ore: booking.discount_ore ?? 0,
                 source: booking.source,
               })
             )}
@@ -133,6 +143,55 @@ export default async function AdminTodayPage({
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {callbacksOpen.length > 0 && (
+        <section className="mt-8">
+          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-amber-300">
+            <PhoneCallIcon className="size-4" />
+            Call back · {callbacksOpen.length}
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Visitors who pressed &ldquo;Ring mig upp&rdquo;. Call, then mark the result on{" "}
+            <Link href="/callbacks" className="underline">
+              Callbacks
+            </Link>
+            .
+          </p>
+          <ul className="mt-3 space-y-2">
+            {callbacksOpen.slice(0, 5).map((callback) => (
+              <li
+                key={callback.id}
+                className="flex items-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2.5"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">
+                    {callback.name || callback.phone}
+                    {callback.status === "no_answer" ? (
+                      <span className="ml-2 text-xs font-normal text-orange-200">No answer last time</span>
+                    ) : null}
+                  </span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {whenLabelEn(callback.preferred_time)}
+                    {callback.topic ? ` · ${callback.topic}` : ""}
+                    {` · ${formatTimestamp(callback.created_at)}`}
+                  </span>
+                </span>
+                <a
+                  href={phoneHref(callback.phone)}
+                  className="shrink-0 text-sm font-semibold text-amber-300 hover:underline"
+                >
+                  Call {callback.phone}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {callbacksOpen.length > 5 ? (
+            <Link href="/callbacks" className="mt-2 inline-block text-xs text-muted-foreground underline">
+              All {callbacksOpen.length} on Callbacks
+            </Link>
+          ) : null}
         </section>
       )}
 

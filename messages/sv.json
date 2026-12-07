@@ -18,7 +18,8 @@
     "faq": "Frågor",
     "booking": "Boka",
     "contact": "Kontakt",
-    "menu": "Meny"
+    "menu": "Meny",
+    "giftCards": "Presentkort"
   },
   "hero": {
     "eyebrow": "Begränsat antal platser denna vecka",
@@ -392,7 +393,17 @@
     "smootherlyPriceNote": "Pris · {price}",
     "smootherlySubmit": "Boka tid",
     "smootherlySuccess": "Din tid är bokad. En bekräftelse har skickats till din e-post från Smootherly.se.",
-    "confirmBooking": "Boka tid"
+    "confirmBooking": "Boka tid",
+    "giftToggle": "Har du ett presentkort?",
+    "giftLabel": "Presentkortskod",
+    "giftPlaceholder": "SP-XXXX-XXXX",
+    "giftApply": "Använd",
+    "giftChecking": "Kontrollerar…",
+    "giftRemove": "Ta bort koden",
+    "giftApplied": "Presentkort {code}: −{amount}",
+    "giftAppliedHint": "Dras av från priset. Du betalar resten efter jobbet.",
+    "giftNotApplied": "Tryck på Använd för att lägga till koden, eller töm fältet.",
+    "giftFullPrice": "Ordinarie pris"
   },
   "bookingConfirmation": {
     "metaTitle": "Bokningsbekräftelse",
@@ -462,7 +473,12 @@
         "title": "Du betalar efteråt",
         "description": "Först när jobbet är klart och du har sett resultatet betalar du."
       }
-    ]
+    ],
+    "giftLabel": "Presentkort",
+    "giftHint": "Reserverat för den här bokningen och dras av när jobbet är klart. Avbokar du får du tillbaka presentkortet.",
+    "payAfterNoteGift": "Ingen betalning nu. Du betalar resten när jobbet är klart.",
+    "giftNoVatNote": "Presentkortet är avdraget.",
+    "giftNotApplied": "Presentkortskoden du angav kunde inte användas på den här bokningen, så bokningen gäller till ordinarie pris. Ring {phone} så hjälper vi dig."
   },
   "contact": {
     "title": "Kontakt",

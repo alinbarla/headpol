@@ -11,12 +11,13 @@ type ButtonProps = React.ComponentProps<typeof Button>;
 export function SubmitButton({
   children,
   pendingLabel = "Saving…",
+  disabled,
   ...props
 }: ButtonProps & { pendingLabel?: string }) {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" disabled={pending || props.disabled} {...props}>
+    <Button type="submit" {...props} disabled={pending || disabled}>
       {pending ? pendingLabel : children}
     </Button>
   );

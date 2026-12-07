@@ -23,7 +23,9 @@ import { formatOre, fromDbTime } from "@/lib/booking";
 import { bookingConfirmationPath } from "@/lib/routes";
 import { SITE_URL } from "@/lib/seo";
 import { formatDateKey, formatTimestamp } from "@/lib/time";
+import { getBookingGiftCards } from "@/lib/giftcards/admin";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { BookingGiftCardPanel } from "@/components/admin/giftcards/BookingGiftCardPanel";
 import {
   CancelCard,
   DeleteBookingCard,
@@ -57,7 +59,13 @@ export default async function BookingDetailPage({
   const booking = await getBookingById(id);
   if (!booking) notFound();
 
-  const payments = await getPaymentsForBooking(id);
+  const [payments, giftCards] = await Promise.all([
+    getPaymentsForBooking(id),
+    getBookingGiftCards(id).catch(() => ({ applied: null, issued: [] })),
+  ]);
+  const addOnOre = giftCards.issued
+    .filter((card) => card.kind === "paid" && card.status !== "cancelled")
+    .reduce((sum, card) => sum + card.value_ore, 0);
 
   const phone = telLink(booking.customer_phone);
   const maps = mapsLink(booking.customer_address);
@@ -155,7 +163,21 @@ export default async function BookingDetailPage({
               label="Service"
               value={SERVICE_LABELS[booking.service_id] ?? booking.service_id}
             />
-            <Row label="Price" value={formatOre(booking.price_ore)} />
+            <Row
+              label={booking.discount_ore > 0 || addOnOre > 0 ? "To collect" : "Price"}
+              value={formatOre(booking.price_ore)}
+            />
+            {booking.discount_ore > 0 && (
+              <Row
+                label="Gift card"
+                value={`−${formatOre(booking.discount_ore)}${
+                  giftCards.applied?.card?.code ? ` (${giftCards.applied.card.code})` : ""
+                }`}
+              />
+            )}
+            {addOnOre > 0 && (
+              <Row label="Incl. gift cards bought" value={`+${formatOre(addOnOre)}`} />
+            )}
             <Row label="Booked" value={formatTimestamp(booking.created_at)} />
             {confirmationLink && (
               <Row
@@ -234,6 +256,31 @@ export default async function BookingDetailPage({
         <RescheduleCard booking={booking} />
         <NotesCard booking={booking} />
         <PaymentCard booking={booking} />
+        <BookingGiftCardPanel
+          bookingId={booking.id}
+          bookingStatus={booking.status}
+          applied={
+            giftCards.applied
+              ? {
+                  code: giftCards.applied.card?.code ?? "Deleted card",
+                  kind: giftCards.applied.card?.kind ?? null,
+                  amountOre: giftCards.applied.amount_ore,
+                  status: giftCards.applied.status,
+                }
+              : null
+          }
+          issued={giftCards.issued.map((card) => ({
+            id: card.id,
+            code: card.code,
+            kind: card.kind,
+            status: card.status,
+            value_ore: card.value_ore,
+            owner_email: card.owner_email,
+            recipient_name: card.recipient_name,
+            email_sent_at: card.email_sent_at,
+            email_error: card.email_error,
+          }))}
+        />
         <CancelCard booking={booking} />
         <DeleteBookingCard booking={booking} />
       </div>

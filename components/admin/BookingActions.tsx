@@ -319,6 +319,9 @@ export function PaymentCard({ booking }: { booking: BookingRecord }) {
               <p className="text-xs text-muted-foreground">
                 Customers pay after the job. Record how they paid once it is
                 done.
+                {booking.discount_ore > 0
+                  ? ` A gift card already took ${formatOre(booking.discount_ore)} off.`
+                  : ""}
               </p>
               <Select name="method" defaultValue="swish_manual">
                 <SelectTrigger id="paid-method">

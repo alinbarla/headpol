@@ -38,7 +38,10 @@ export type BookingRecord = {
   locale: string | null;
   source: BookingSource;
   payment_status: PaymentStatus;
+  /** Amount to collect after the job: product price minus any gift card, plus any gift card bought with the job. */
   price_ore: number;
+  /** What a gift card took off price_ore (0 when none). */
+  discount_ore: number;
   service_id: string;
   internal_notes: string | null;
   hold_expires_at: string | null;

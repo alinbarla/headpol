@@ -6,6 +6,7 @@ import { stockholmDateKey } from "@/lib/time";
 import { isProductId, type ProductId } from "@/lib/products";
 import { isChatId } from "@/lib/chat/core";
 import { getChat, getVisitor, listLines } from "@/lib/chat/store";
+import { callbackBookingPrefill } from "@/lib/callbacks/store";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { NewBookingForm } from "@/components/admin/NewBookingForm";
 
@@ -22,7 +23,10 @@ export default async function NewBookingPage({ searchParams }: { searchParams: S
   await requireAdmin();
   const rules = await getBookingRules();
   const params = await searchParams;
-  const prefill = await chatPrefill(one(params.chat, 64));
+  const callbackId = one(params.callback, 64);
+  const prefill = callbackId
+    ? await callbackBookingPrefill(callbackId)
+    : await chatPrefill(one(params.chat, 64));
 
   return (
     <AdminShell>

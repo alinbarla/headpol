@@ -91,6 +91,7 @@ export default async function BookingsPage({
               phone: booking.customer_phone,
               address: booking.customer_address,
               price_ore: booking.price_ore,
+              discount_ore: booking.discount_ore ?? 0,
               source: booking.source,
               channel: booking.acquisition_channel,
               referrer_host: booking.referrer_host,

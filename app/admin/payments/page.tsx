@@ -47,6 +47,14 @@ export default async function PaymentsPage({
     .filter((payment) => payment.status === "paid")
     .reduce((total, payment) => total + payment.amount_ore, 0);
 
+  // One discount per booking, even when a booking has several paid payments.
+  const discountByBooking = new Map<string, number>();
+  for (const payment of payments) {
+    if (payment.status !== "paid" || !payment.booking) continue;
+    discountByBooking.set(payment.booking_id, payment.booking.discount_ore ?? 0);
+  }
+  const giftCardOre = [...discountByBooking.values()].reduce((total, ore) => total + ore, 0);
+
   return (
     <AdminShell>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -90,7 +98,15 @@ export default async function PaymentsPage({
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="Received" value={formatOre(paidOre)} />
+        {giftCardOre > 0 ? (
+          <Stat label="Taken off by gift cards" value={formatOre(giftCardOre)} />
+        ) : null}
       </div>
+      {giftCardOre > 0 ? (
+        <p className="mt-2 text-xs text-muted-foreground">
+          Amounts are what was collected after the job, gift cards already taken off.
+        </p>
+      ) : null}
 
       <div className="mt-6 overflow-x-auto rounded-xl border border-border">
         <Table>
@@ -134,6 +150,11 @@ export default async function PaymentsPage({
                 <TableCell>{payment.status}</TableCell>
                 <TableCell className="text-right tabular-nums">
                   {formatOre(payment.amount_ore)}
+                  {payment.booking && payment.booking.discount_ore > 0 ? (
+                    <span className="block text-xs text-muted-foreground">
+                      gift card −{formatOre(payment.booking.discount_ore)}
+                    </span>
+                  ) : null}
                 </TableCell>
               </TableRow>
             ))}
