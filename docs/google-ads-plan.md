@@ -316,3 +316,16 @@ The old link to 297-757-5347 (googleAdsLinks/16118774890) was removed the same e
   order ID `d0653be3-7a37-497d-a878-6c3aee9912aa`, 22:46 Stockholm, accepted (job
   6013831653723968949), script `stralkastarpolering-google/retract_test_conversion.py`, logged in
   changes.jsonl. Check on 12-07 that 12-04 shows 0 Bokning (webb) conversions.
+- **2026-12-07:** the owner asked to clear the notification bell. Done in Chrome (teo@) and the API:
+  - **Business logo:** the site's yellow "S" (asset 445633962247, already in the library) set as the
+    account-level BUSINESS_LOGO; status Eligible.
+  - **Remove 3 redundant keywords** (Polering): [strålkastarpolering], "polering strålkastare",
+    "renovera strålkastare" removed; the phrase keywords "strålkastarpolering", "polera
+    strålkastare" and "renovering strålkastare" in the same ad group still cover them.
+  - **Maximize conversions:** dismissed through the API. 0 primary conversions in the last 30
+    days (11 clicks, 118 kr), well under the 15-conversion switch rule.
+  - **"1 campaign focus is unconfirmed"** ("focused on clicks, but your account tracks
+    conversions"): left as is. Google's only fix is a new bid strategy, the same switch as
+    above; it clears itself when the campaign moves to conversion bidding.
+  - Noted, not changed: "Remove conflicting negative keywords" (+5.4 %) points at the exact
+    "biltema" / DIY keywords from the 12-05 card, which the DIY negatives block on purpose.
