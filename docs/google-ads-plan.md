@@ -346,4 +346,6 @@ The old link to 297-757-5347 (googleAdsLinks/16118774890) was removed the same e
   **Removed the same evening on the owner's instruction** ("remove it"): "renovering" can mean
   a bathroom renovation and "lyktor" can mean buying new lights. Polering RSAs back to 1.
   Owner rule for future ad copy: avoid "renovering" and bare "lyktor"; speak of polishing
-  strålkastare.
+  strålkastare. Instead, on the owner's go-ahead, headline 11 of the Polering RSA (ad
+  833781485750) changed "Bättre ljusbild på vägen" → "Polera billyktor i Stockholm" (the benefit
+  stays in description 4). Same ad ID; goes back through Google review.
