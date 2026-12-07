@@ -343,3 +343,7 @@ The old link to 297-757-5347 (googleAdsLinks/16118774890) was removed the same e
   same final URL /stralkastarpolering, path polera/billyktor) with headlines in the searched
   words (billyktor, lyktor, framlyktor, polering av, renovering, fixa); claims only from the
   first ad. Polering RSAs 1 → 2. Bidding unchanged (Maximize clicks, 20 kr ceiling).
+  **Removed the same evening on the owner's instruction** ("remove it"): "renovering" can mean
+  a bathroom renovation and "lyktor" can mean buying new lights. Polering RSAs back to 1.
+  Owner rule for future ad copy: avoid "renovering" and bare "lyktor"; speak of polishing
+  strålkastare.
