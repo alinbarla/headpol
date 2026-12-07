@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { PhoneCallButton } from "@/components/analytics/PhoneCallLink";
 import { GiftCardCodeBox } from "@/components/booking/GiftCardCodeBox";
 import { GiftCardRequestForm } from "@/components/booking/GiftCardRequestForm";
+import { GoogleReviews } from "@/components/reviews/GoogleReviews";
 import { CONTACT_PHONE_DISPLAY, formatOre } from "@/lib/booking";
 import { getGiftCardSettings, type GiftCardSettings } from "@/lib/giftcards/settings";
 import { routing, type Locale } from "@/lib/i18n";
@@ -391,6 +392,12 @@ export default async function GiftCardPage({
               </p>
             </div>
             <GiftCardRequestForm />
+          </section>
+        </Container>
+
+        <Container className="mt-20 sm:mt-28">
+          <section aria-labelledby="google-reviews-heading">
+            <GoogleReviews />
           </section>
         </Container>
 

@@ -44,12 +44,14 @@ export function nextFreeTimes(input: {
 
 function dayLabel(dateKey: string, locale: string): string {
   const [y, m, d] = dateKey.split("-").map(Number);
-  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "sv-SE", {
+  const label = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "sv-SE", {
     weekday: "short",
     day: "numeric",
     month: "short",
     timeZone: "UTC",
   }).format(new Date(Date.UTC(y, m - 1, d, 12)));
+  // Capitalize the weekday only ("Tis 8 dec."), not the month.
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 /**
@@ -124,7 +126,7 @@ export function FreeTimesStrip({
       <ul className="mt-4 flex gap-3 overflow-x-auto pb-1">
         {days.map((date) => (
           <li key={date} className="w-28 shrink-0">
-            <p className="mb-2 text-xs font-medium capitalize text-text-secondary">
+            <p className="mb-2 text-xs font-medium text-text-secondary">
               {dayLabel(date, locale)}
             </p>
             <div className="flex flex-col gap-2">

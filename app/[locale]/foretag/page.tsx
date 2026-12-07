@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { PhoneCallButton } from "@/components/analytics/PhoneCallLink";
 import { PageCallbackButton } from "@/components/booking/PageCta";
 import { BusinessQuoteForm } from "@/components/content/BusinessQuoteForm";
+import { GoogleReviews } from "@/components/reviews/GoogleReviews";
 import { CONTACT_PHONE_DISPLAY } from "@/lib/booking";
 import {
   BUSINESS_DESCRIPTION,
@@ -217,6 +218,12 @@ export default async function BusinessPage({
               </p>
             </div>
             <BusinessQuoteForm />
+          </section>
+        </Container>
+
+        <Container className="mt-16 sm:mt-24">
+          <section aria-labelledby="google-reviews-heading">
+            <GoogleReviews />
           </section>
         </Container>
 

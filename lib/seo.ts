@@ -251,7 +251,7 @@ export function buildPageMetadata({
       languages: languageAlternates(path),
     },
     openGraph: {
-      ...(video ? { type: "video.other" as const } : {}),
+      type: video ? ("video.other" as const) : ("website" as const),
       title,
       description,
       url: canonical,
