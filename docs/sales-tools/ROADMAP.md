@@ -5,6 +5,8 @@ done it writes `reports/round2-<letter>.md` and then changes **only its own row*
 table at the bottom to `done` (or `blocked: <reason>`). A final audit (`AUDIT-round2.md`) checks
 the whole round. Round 1 (gift cards, callbacks, teaser, leads follow-up) is in `PLAN.md` / `AUDIT.md`.
 
+> **Update 2026-12-07 (owner):** "Remove this feature completely" for "Lediga tider i veckan". The free-times strip and the empty-day slot discount were removed in 5f6d929 (picker, API, admin card and export, emails, confirmation page, Lumi). No booking ever used the discount; the `bookings.slot_discount_ore` column stays (all 0). Do not bring it back unless the owner asks.
+
 ## Owner request (2026-12-07, own words where it matters)
 
 1. **"Skicka en bild"**: never required. Lumi may *suggest* sending a photo of the headlights in the
@@ -131,7 +133,7 @@ relative day; remove the day-before run.
 |---|---|---|---|
 | A | Photo to Teo | done | reports/round2-A.md |
 | B | Besiktning + business pages | done | reports/round2-B.md |
-| C | PPF add-on + free times + slot deal | done | reports/round2-C.md |
+| C | PPF add-on + free times + slot deal | done; free times + slot deal REMOVED 2026-12-07 (5f6d929), PPF add-on kept | reports/round2-C.md |
 | D | Email reminders 5 h / 1 h | done | reports/round2-D.md |
 | Audit | Code, security, database | done | AUDIT-round2.md |
 | Lead | Wiring, migrations, build, deploy | done (93cfc4c, migrations 0101–0104 applied 2026-12-07; SEO fixes 6d112db) | this file |
