@@ -2,73 +2,22 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { HEATMAP_PREVIEW_PARAM } from "@/lib/analytics/constants";
 import {
-  HEATMAP_PREVIEW_PARAM,
-  SESSION_STORAGE_KEY,
-  VISITOR_STORAGE_KEY,
-} from "@/lib/analytics/constants";
+  CONSENT_UPDATED_EVENT,
+  hasFirstPartyAnalyticsConsent,
+} from "@/lib/analytics/consent";
 import { deviceFromViewport } from "@/lib/analytics/device";
+import {
+  analyticsSessionId,
+  analyticsVisitorId,
+  syncAnalyticsStorage,
+} from "@/lib/analytics/identity";
 import { parseLandingAttribution } from "@/lib/attribution/classify";
 import {
   attributionForBookingPost,
   captureLandingAttribution,
 } from "@/lib/attribution/storage";
-
-function randomId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID();
-  }
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
-    const r = (Math.random() * 16) | 0;
-    const v = char === "x" ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
-
-function readOrCreate(key: string): string {
-  try {
-    const existing = sessionStorage.getItem(key);
-    if (existing) return existing;
-    const next = randomId();
-    sessionStorage.setItem(key, next);
-    return next;
-  } catch {
-    return randomId();
-  }
-}
-
-function readOrCreateVisitorId(): string {
-  try {
-    const existing = localStorage.getItem(VISITOR_STORAGE_KEY);
-    if (existing) return existing;
-    const next = randomId();
-    localStorage.setItem(VISITOR_STORAGE_KEY, next);
-    return next;
-  } catch {
-    // localStorage blocked — fall back to sessionStorage so at least
-    // requests within the same tab share one id.
-    return readOrCreate(VISITOR_STORAGE_KEY);
-  }
-}
-
-function readOrCreateSessionId(): string {
-  try {
-    const existing = sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (
-      existing &&
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-        existing
-      )
-    ) {
-      return existing;
-    }
-    const uuid = randomId();
-    sessionStorage.setItem(SESSION_STORAGE_KEY, uuid);
-    return uuid;
-  } catch {
-    return randomId();
-  }
-}
 
 function referrerPath(): string | null {
   if (!document.referrer) return null;
@@ -83,8 +32,10 @@ function sendVisitBeacon() {
   const doc = document.documentElement;
   const visual = window.visualViewport;
   const body = JSON.stringify({
-    sessionId: readOrCreateSessionId(),
-    visitorId: readOrCreateVisitorId(),
+    sessionId: analyticsSessionId(),
+    visitorId: analyticsVisitorId(),
+    // Without Analys consent the server keeps a shortened IP only.
+    consent: hasFirstPartyAnalyticsConsent(),
     page: window.location.pathname || "/",
     referrer: referrerPath(),
     viewportW: Math.max(1, Math.round(visual?.width || window.innerWidth || 1)),
@@ -105,12 +56,26 @@ function sendVisitBeacon() {
 }
 
 /**
- * Stores first-touch marketing attribution in localStorage for bookings and
- * sends visit beacons (Visitors / Channels) from the first landing — not gated
- * on Analys consent.
+ * Captures first-touch marketing attribution (attached to a booking) and sends
+ * a visit beacon per page for the Visitors / Channels pages.
+ *
+ * With Analys consent the visitor id and first touch are kept in browser
+ * storage (30 days). Without it nothing is written to the browser: ids and
+ * first touch live in memory for this tab, and the server stores a shortened
+ * IP. Heatmap and typed form text are LazyHeatmapTracker's, consent only.
  */
 export function AttributionCapture() {
   const pathname = usePathname();
+
+  useEffect(() => {
+    syncAnalyticsStorage();
+    window.addEventListener(CONSENT_UPDATED_EVENT, syncAnalyticsStorage);
+    window.addEventListener("storage", syncAnalyticsStorage);
+    return () => {
+      window.removeEventListener(CONSENT_UPDATED_EVENT, syncAnalyticsStorage);
+      window.removeEventListener("storage", syncAnalyticsStorage);
+    };
+  }, []);
 
   useEffect(() => {
     try {

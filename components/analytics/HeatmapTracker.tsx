@@ -11,50 +11,11 @@ import {
   MAX_INPUT_VALUE_LENGTH,
   MOVE_SAMPLE_MS,
   SAMPLE_STORAGE_KEY,
-  SESSION_STORAGE_KEY,
-  VISITOR_STORAGE_KEY,
 } from "@/lib/analytics/constants";
+import { hasFirstPartyAnalyticsConsent } from "@/lib/analytics/consent";
 import { deviceFromViewport } from "@/lib/analytics/device";
+import { analyticsSessionId, analyticsVisitorId } from "@/lib/analytics/identity";
 import type { AnalyticsConfig, UserEvent } from "@/lib/analytics/types";
-
-function randomId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID();
-  }
-  // Ingest requires a UUID — never fall back to a non-UUID token or the
-  // whole batch is rejected and no session row is created.
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (ch) => {
-    const n = (Math.random() * 16) | 0;
-    const v = ch === "x" ? n : (n & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
-
-function readOrCreate(key: string): string {
-  try {
-    const existing = sessionStorage.getItem(key);
-    if (existing) return existing;
-    const next = randomId();
-    sessionStorage.setItem(key, next);
-    return next;
-  } catch {
-    return randomId();
-  }
-}
-
-function readOrCreateVisitorId(key: string): string {
-  try {
-    const existing = localStorage.getItem(key);
-    if (existing) return existing;
-    const next = randomId();
-    localStorage.setItem(key, next);
-    return next;
-  } catch {
-    // localStorage blocked — fall back to sessionStorage so at least
-    // requests within the same tab share one id.
-    return readOrCreate(key);
-  }
-}
 
 const SKIPPED_INPUT_TYPES = new Set([
   "password",
@@ -247,6 +208,11 @@ export function HeatmapTracker() {
 
     function flush(beacon = false) {
       if (queue.length === 0) return;
+      // Consent can be withdrawn in another tab: never send after that.
+      if (!hasFirstPartyAnalyticsConsent()) {
+        queue.length = 0;
+        return;
+      }
       const batch = queue.splice(0, BATCH_SIZE);
       sendBatch(sessionId, visitorId, batch, beacon);
       if (queue.length > 0) sendBatch(sessionId, visitorId, queue.splice(0, BATCH_SIZE), beacon);
@@ -387,8 +353,10 @@ export function HeatmapTracker() {
         if (cancelled || !config?.enabled) return;
         if (!passedSample(config.sampleRate)) return;
 
-        visitorId = readOrCreateVisitorId(VISITOR_STORAGE_KEY);
-        sessionId = readOrCreate(SESSION_STORAGE_KEY);
+        // Same ids as the visit beacon; mounted only with Analys consent, so
+        // these are the stored ones.
+        visitorId = analyticsVisitorId();
+        sessionId = analyticsSessionId();
 
         function onVisibility() {
           if (document.visibilityState === "hidden") onHidden();
@@ -460,6 +428,8 @@ export function HeatmapTracker() {
       document.removeEventListener("focusout", snapshotFields, true);
       document.removeEventListener("animationstart", onAutofillStart, true);
       window.removeEventListener("pagehide", onHidden);
+      // Unmounted because consent was withdrawn: drop the queue (flush
+      // refuses to send without consent).
       if (sessionId) {
         flushAttention(Date.now());
         flush(true);

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/ui/Container";
 import { PhoneCallLink } from "@/components/analytics/PhoneCallLink";
+import { CookieSettingsButton } from "@/components/ui/CookieSettingsButton";
 import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY } from "@/lib/booking";
 import { AREA_PAGE_SLUGS, SERVICE_AREAS } from "@/lib/seo";
 
@@ -130,6 +131,12 @@ export async function Footer({
                   >
                     {tLegal("privacy")}
                   </Link>
+                </li>
+                <li>
+                  <CookieSettingsButton
+                    label={tLegal("cookies")}
+                    className="transition-colors hover:text-beam"
+                  />
                 </li>
               </ul>
               <p className="mt-4 text-xs text-text-muted" suppressHydrationWarning>

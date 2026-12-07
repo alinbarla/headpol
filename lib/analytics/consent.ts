@@ -66,16 +66,49 @@ export function pushConsentUpdate(prefs: CookiePrefs) {
 
 export function persistPrefs(prefs: CookiePrefs) {
   localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  localStorage.setItem(CONSENT_KEY, "true");
+  localStorage.setItem(CONSENT_KEY, CONSENT_VERSION);
   pushConsentUpdate(prefs);
 }
 
 /**
- * First-party visitors / heatmap / channel capture always run from landing.
- * The Analys checkbox stays in the banner for UI/Consent Mode only — it feeds
- * Google `analytics_storage` for third-party tags, not our own beacons.
+ * Bumped when the banner's wording changes what a "yes" covers. Version 2
+ * (2026-12-07): the Analys box now covers our own heatmap, typed form text and
+ * the stored visitor id. Answers saved under the old text ("true") said those
+ * ran regardless of the box, so those visitors are asked again.
+ */
+export const CONSENT_VERSION = "2";
+
+/** Window event that reopens the cookie panel (footer "Cookieinställningar"). */
+export const OPEN_COOKIE_SETTINGS_EVENT = "cookie-settings-open";
+
+export function openCookieSettings() {
+  window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS_EVENT));
+}
+
+/** True once the visitor has answered the current version of the banner. */
+export function hasCurrentConsentAnswer(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(CONSENT_KEY) === CONSENT_VERSION;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Our own heatmap (clicks, scroll, cursor), typed form text and the
+ * persistent visitor id need the Analys box. No answer yet means no.
  */
 export function allowsFirstPartyAnalytics(prefs: CookiePrefs | null): boolean {
-  void prefs;
-  return true;
+  return prefs?.analytics === true;
+}
+
+/** Current first-party analytics consent, read from this browser. */
+export function hasFirstPartyAnalyticsConsent(): boolean {
+  if (!hasCurrentConsentAnswer()) return false;
+  try {
+    return allowsFirstPartyAnalytics(readStoredPrefs());
+  } catch {
+    return false;
+  }
 }

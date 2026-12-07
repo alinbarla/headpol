@@ -28,7 +28,8 @@ export default async function MailListPage() {
       <h1 className="text-2xl font-bold">Leads</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Visitors who typed an email in the booking form and have no matching
-        booking. The list updates automatically from heatmap form input.
+        booking. Only visitors who ticked Analys in the cookie banner are
+        recorded; leads are deleted a year after they were last seen.
       </p>
 
       <Card className="mt-6">

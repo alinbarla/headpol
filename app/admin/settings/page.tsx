@@ -95,7 +95,7 @@ export default async function SettingsPage() {
               <StatusRow
                 label="Heatmap"
                 ok={analyticsSettings.enabled}
-                okLabel="Collecting from landing (Analys toggle is cosmetic)"
+                okLabel="Heatmap and form text after Analys consent; visit counts for all"
                 offLabel="Off — enable in the card above"
               />
               <StatusRow

@@ -343,7 +343,8 @@
   },
   "legal": {
     "terms": "Villkor och avbokning",
-    "privacy": "Integritetspolicy"
+    "privacy": "Integritetspolicy",
+    "cookies": "Cookieinställningar"
   },
   "booking": {
     "title": "Boka strålkastarpolering",

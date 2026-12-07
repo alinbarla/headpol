@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { LegalPage } from "@/components/layout/LegalPage";
+import { CookieSettingsButton } from "@/components/ui/CookieSettingsButton";
 import { Footer } from "@/components/layout/Footer";
 import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY } from "@/lib/booking";
 import { routing, type Locale } from "@/lib/i18n";
@@ -78,6 +79,16 @@ function PrivacySv() {
           Det du skriver i chatten på webbplatsen, och namn, telefonnummer,
           e-post eller bilmodell om du lämnar dem där
         </li>
+        <li>
+          Besöksstatistik: vilka sidor du besöker, enhetstyp, trafikkälla,
+          ungefärlig ort och en förkortad IP-adress
+        </li>
+        <li>
+          Endast om du kryssat i <strong>Analys</strong>: hur du klickar och
+          scrollar (heatmap), ett besöks-id som känner igen din webbläsare, din
+          fullständiga IP-adress och det du skriver i bokningsformuläret innan
+          du skickar det (namn, e-post, telefon, adress)
+        </li>
       </ul>
 
       <h2>Varför vi behandlar dem</h2>
@@ -103,10 +114,20 @@ function PrivacySv() {
           För att svara på dina frågor i chatten. Rättslig grund: berättigat
           intresse, och åtgärder innan ett avtal ingås när du vill boka.
         </li>
+        <li>
+          För att räkna besök och se vilka sidor som fungerar, utan att spara
+          något i din webbläsare. Rättslig grund: berättigat intresse.
+        </li>
+        <li>
+          För att förbättra webbplatsen med heatmap, och för att kunna höra av
+          oss en gång om du började boka men inte slutförde bokningen. Rättslig
+          grund: ditt samtycke (kryssrutan Analys), som du kan återkalla när
+          som helst.
+        </li>
       </ul>
       <p>
-        Vi använder inte dina uppgifter för marknadsföring och säljer dem aldrig
-        vidare.
+        Utöver kontakten om en påbörjad bokning skickar vi inga reklamutskick,
+        och vi säljer aldrig dina uppgifter vidare.
       </p>
 
       <h2>Personuppgiftsbiträden</h2>
@@ -140,7 +161,9 @@ function PrivacySv() {
         enligt konsumenttjänstlagen. Underlag som räknas som
         räkenskapsinformation, till exempel betalningar och återbetalningar,
         sparas i sju år enligt bokföringslagen. Chattar raderas tolv månader
-        efter det senaste meddelandet.
+        efter det senaste meddelandet. Besöksstatistik och heatmap raderas
+        efter 30 dagar. Uppgifter från en påbörjad men inte slutförd bokning
+        raderas när du bokar, eller senast tolv månader efter ditt besök.
       </p>
 
       <h2>Dina rättigheter</h2>
@@ -160,13 +183,29 @@ function PrivacySv() {
         Vi laddar Google Tag Manager med Consent Mode (standard: nekad). Då kan
         Google ta emot cookiefria pings även om du nekar kakor, men lagring och
         personalisering aktiveras först när du godkänt analys- eller
-        marknadsföringskakor i cookie-bannern. Förstaparts-besöksdata (enhet,
-        IP, trafikkälla som annonser/organiskt/hänvisning, heatmap och eventuell
-        formulärtext) sparas från landning så vi kan se hur besökare hittar hit
-        — kryssrutan <strong>Analys</strong> styr endast tredjeparts-mätning via
-        Google Consent Mode, inte våra egna beacons. Trafikkälla sparas även
-        lokalt i webbläsaren upp till 30 dagar och kopplas till bokningen när du
-        slutför den. Ditt språkval kan sparas lokalt.
+        marknadsföringskakor i cookie-bannern.
+      </p>
+      <p>
+        Utan ditt samtycke räknar vi besök utan att spara eller läsa något i
+        din webbläsare: sida, enhetstyp, trafikkälla (annons, sökning,
+        hänvisning eller direkt), ungefärlig ort och en förkortad IP-adress.
+        Trafikkällan följer med bokningen om du bokar under samma besök.
+      </p>
+      <p>
+        Om du kryssar i <strong>Analys</strong> sparar vi dessutom ett
+        besöks-id och din trafikkälla lokalt i webbläsaren i upp till 30 dagar,
+        registrerar klick och scroll för vår heatmap och sparar det du skriver
+        i bokningsformuläret innan du skickar det. Ditt språkval och ditt
+        cookieval kan sparas lokalt.
+      </p>
+      <p>
+        Du kan ändra eller återkalla ditt val när som helst via{" "}
+        <CookieSettingsButton
+          label="Cookieinställningar"
+          className="underline underline-offset-4"
+        />{" "}
+        här eller längst ner på varje sida. Återkallar du tar vi bort det vi
+        sparat i webbläsaren och slutar samla in.
       </p>
 
       <p>
@@ -206,6 +245,16 @@ function PrivacyEn() {
           What you write in the website chat, and your name, phone number, email
           or car model if you share them there
         </li>
+        <li>
+          Visit statistics: the pages you visit, device type, traffic source,
+          approximate location and a shortened IP address
+        </li>
+        <li>
+          Only if you tick <strong>Analytics</strong>: how you click and scroll
+          (heatmap), a visitor id that recognises your browser, your full IP
+          address and what you type into the booking form before you send it
+          (name, email, phone, address)
+        </li>
       </ul>
 
       <h2>Why we process it</h2>
@@ -230,9 +279,19 @@ function PrivacyEn() {
           To answer your questions in the chat. Legal basis: legitimate
           interest, and steps before a contract when you want to book.
         </li>
+        <li>
+          To count visits and see which pages work, without storing anything
+          in your browser. Legal basis: legitimate interest.
+        </li>
+        <li>
+          To improve the website with a heatmap, and to get in touch once if
+          you started a booking but did not finish it. Legal basis: your
+          consent (the Analytics checkbox), which you can withdraw at any time.
+        </li>
       </ul>
       <p>
-        We do not use your data for marketing and never sell it on.
+        Apart from that one contact about an unfinished booking we send no
+        marketing, and we never sell your data on.
       </p>
 
       <h2>Processors</h2>
@@ -254,8 +313,8 @@ function PrivacyEn() {
         <li>
           <strong>Anthropic</strong> provides the AI assistant in the chat. What
           you write in the chat is sent to Anthropic to produce a reply. Under
-          Anthropic's commercial terms it is not used to train their AI models.
-          The data is processed in the US under Anthropic's data processing
+          Anthropic’s commercial terms it is not used to train their AI models.
+          The data is processed in the US under Anthropic’s data processing
           agreement.
         </li>
       </ul>
@@ -266,7 +325,10 @@ function PrivacyEn() {
         under the Swedish Consumer Services Act. Records that count as
         accounting information, such as payments and refunds, are kept for seven
         years as required by the Swedish Bookkeeping Act. Chats are deleted
-        twelve months after the last message.
+        twelve months after the last message. Visit statistics and heatmap
+        data are deleted after 30 days. Details from a booking you started but
+        did not finish are deleted when you book, or at the latest twelve
+        months after your visit.
       </p>
 
       <h2>Your rights</h2>
@@ -286,14 +348,30 @@ function PrivacyEn() {
         We load Google Tag Manager with Consent Mode (default: denied). That
         lets Google receive cookieless pings even if you refuse cookies, but
         storage and personalization stay off until you accept analytics or
-        marketing cookies in the cookie banner. First-party visit data (device,
-        IP, traffic source such as ads/organic/referral, heatmap and any form
-        text typed) is stored from landing so we can see how visitors find us —
-        the <strong>Analytics</strong> checkbox only controls third-party
-        measurement via Google Consent Mode, not our own beacons. Traffic source
-        is also kept locally in the browser for up to 30 days and attached to
-        the booking when you complete it. Your language preference may be stored
-        locally.
+        marketing cookies in the cookie banner.
+      </p>
+      <p>
+        Without your consent we count visits without storing or reading
+        anything in your browser: page, device type, traffic source (ad,
+        search, referral or direct), approximate location and a shortened IP
+        address. The traffic source is attached to your booking if you book
+        during the same visit.
+      </p>
+      <p>
+        If you tick <strong>Analytics</strong> we also keep a visitor id and
+        your traffic source in your browser for up to 30 days, record clicks
+        and scrolling for our heatmap and save what you type into the booking
+        form before you send it. Your language preference and cookie choice may
+        be stored locally.
+      </p>
+      <p>
+        You can change or withdraw your choice at any time via{" "}
+        <CookieSettingsButton
+          label="Cookie settings"
+          className="underline underline-offset-4"
+        />{" "}
+        here or at the bottom of every page. If you withdraw, we remove what we
+        stored in your browser and stop collecting.
       </p>
 
       <p>

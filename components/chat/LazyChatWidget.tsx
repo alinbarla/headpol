@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { CONSENT_KEY, CONSENT_UPDATED_EVENT } from "@/lib/analytics/consent";
+import {
+  CONSENT_UPDATED_EVENT,
+  hasCurrentConsentAnswer,
+} from "@/lib/analytics/consent";
 
 const ChatWidget = dynamic(
   () => import("@/components/chat/ChatWidget").then((m) => ({ default: m.ChatWidget })),
@@ -10,11 +13,8 @@ const ChatWidget = dynamic(
 );
 
 function consentAnswered(): boolean {
-  try {
-    return Boolean(localStorage.getItem(CONSENT_KEY));
-  } catch {
-    return true;
-  }
+  // An answer to an older banner text is asked again, so wait for the new one.
+  return hasCurrentConsentAnswer();
 }
 
 /**

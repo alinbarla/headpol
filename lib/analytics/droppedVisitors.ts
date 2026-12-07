@@ -300,6 +300,24 @@ export async function syncDroppedVisitors(sessionId?: string): Promise<{
   return { added, removed };
 }
 
+/** Leads are kept at most this long after the visitor was last seen, as the
+ *  privacy policy says (integritetspolicy, "Hur länge vi sparar"). */
+export const LEAD_RETENTION_DAYS = 365;
+
+/** Daily cron: delete leads last seen more than LEAD_RETENTION_DAYS ago. */
+export async function deleteExpiredDroppedVisitors(
+  retentionDays = LEAD_RETENTION_DAYS
+): Promise<number> {
+  const cutoff = new Date(Date.now() - retentionDays * 86_400_000).toISOString();
+  const supabase = getSupabaseAdminClient();
+  const { data, error } = await withSupabaseTimeout(
+    supabase.from("dropped_visitors").delete().lt("last_seen_at", cutoff).select("id"),
+    QUERY_MS
+  );
+  if (error) throw new Error(error.message);
+  return (data ?? []).length;
+}
+
 /** Drop mail-list rows that now match a booking — cheap enough for page load. */
 export async function pruneConvertedDroppedVisitors(): Promise<number> {
   const keys = await loadBookingKeys();

@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { Cookie, Shield, Info, X, ChevronDown, ChevronUp, Check } from "lucide-react";
 import {
   ALL_PREFS,
-  CONSENT_KEY,
   DENIED_PREFS,
+  hasCurrentConsentAnswer,
+  OPEN_COOKIE_SETTINGS_EVENT,
   persistPrefs,
   readStoredPrefs,
   type CookiePrefs,
@@ -74,7 +75,7 @@ function PrefRow({
 const CookiePanel = (props: CookiePanelProps) => {
   const {
     title = "Denna webbplats använder cookies",
-    message = "Vi använder cookies för att förbättra din upplevelse.",
+    message = "Med ditt godkännande mäter vi hur sidan används så att vi kan förbättra den.",
     acceptText = "Acceptera alla",
     rejectText = "Neka alla",
     customizeText = "Anpassa",
@@ -93,18 +94,33 @@ const CookiePanel = (props: CookiePanelProps) => {
   const [prefsHeight, setPrefsHeight] = useState<number>(0);
 
   useEffect(() => {
-    const stored = localStorage.getItem(CONSENT_KEY);
+    // Answers saved under an older banner text are asked again.
+    const answered = hasCurrentConsentAnswer();
     const storedPrefs = readStoredPrefs();
 
     const frame = requestAnimationFrame(() => {
-      if (storedPrefs) setPrefs(storedPrefs);
-      if (!stored) {
+      if (storedPrefs && answered) setPrefs(storedPrefs);
+      if (!answered) {
         setRender(true);
         requestAnimationFrame(() => setVisible(true));
       }
     });
 
-    return () => cancelAnimationFrame(frame);
+    // Footer / privacy page "Cookieinställningar": reopen with the choices
+    // shown, so consent can be withdrawn as easily as it was given.
+    const reopen = () => {
+      const current = readStoredPrefs();
+      setPrefs(current && hasCurrentConsentAnswer() ? current : DENIED_PREFS);
+      setShowPrefs(true);
+      setRender(true);
+      requestAnimationFrame(() => setVisible(true));
+    };
+    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, reopen);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, reopen);
+    };
   }, []);
 
   useEffect(() => {
@@ -277,7 +293,7 @@ const CookiePanel = (props: CookiePanelProps) => {
 
               <PrefRow
                 title="Analys"
-                desc="Tredjeparts-mätning via Google (Consent Mode). Förstaparts-besök, källa och heatmap sparas oberoende av detta val."
+                desc="Heatmap över klick och scroll, ett besöks-id som känner igen din webbläsare i 30 dagar, och det du skriver i bokningsformuläret innan du skickar det, så att vi kan höra av oss om bokningen inte blev av. Även Google-mätning. Utan detta räknar vi bara besök, utan att spara något i din webbläsare."
                 field="analytics"
                 prefs={prefs}
                 setPrefs={setPrefs}

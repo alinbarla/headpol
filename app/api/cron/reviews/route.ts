@@ -1,4 +1,5 @@
 import { isAuthorizedCron, unauthorized } from "@/lib/cron";
+import { deleteExpiredDroppedVisitors } from "@/lib/analytics/droppedVisitors";
 import { getAnalyticsSettings } from "@/lib/analytics/settings";
 import { deleteExpiredAnalytics } from "@/lib/analytics/store";
 import { refreshPlaceReviews } from "@/lib/places/reviews";
@@ -20,10 +21,12 @@ async function handle(request: Request) {
   const settings = await getAnalyticsSettings();
 
   let deletedSessions = 0;
+  let deletedLeads = 0;
   let retentionError: string | null = null;
 
   try {
     deletedSessions = await deleteExpiredAnalytics(settings.retentionDays);
+    deletedLeads = await deleteExpiredDroppedVisitors();
   } catch (error) {
     retentionError =
       error instanceof Error ? error.message : "Retention failed";
@@ -37,6 +40,7 @@ async function handle(request: Request) {
       {
         retentionDays: settings.retentionDays,
         deletedSessions,
+        deletedLeads,
         error: retentionError,
         reviews,
       },
@@ -47,6 +51,7 @@ async function handle(request: Request) {
   return Response.json({
     retentionDays: settings.retentionDays,
     deletedSessions,
+    deletedLeads,
     reviews,
   });
 }

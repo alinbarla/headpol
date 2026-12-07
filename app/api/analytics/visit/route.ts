@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isBotUserAgent, truncateUserAgent } from "@/lib/analytics/bots";
-import { MAX_BATCH_BYTES } from "@/lib/analytics/constants";
+import { EXCLUDED_VIEWER_IPS, MAX_BATCH_BYTES } from "@/lib/analytics/constants";
+import { shortenIp } from "@/lib/analytics/ip";
 import { sanitizePagePath, sanitizeReferrerPath } from "@/lib/analytics/page";
 import { clientIpFromRequest, ingestAllowed } from "@/lib/analytics/rateLimit";
 import { getAnalyticsSettings } from "@/lib/analytics/settings";
@@ -28,6 +29,8 @@ export const maxDuration = 15;
 const visitSchema = z.object({
   sessionId: z.uuid(),
   visitorId: z.string().min(8).max(80),
+  /** Analys consent in the cookie banner. Absent (old clients) counts as no. */
+  consent: z.boolean().optional(),
   page: z.string(),
   referrer: z.string().max(400).optional().nullable(),
   viewportW: z.number().finite().min(1).max(10000).optional(),
@@ -97,6 +100,10 @@ export async function POST(request: Request) {
     ua
   );
   const geo = visitorGeo(request.headers);
+  // Without Analys consent only a shortened IP is kept. The owner's own IP
+  // stays whole so the Visitors page can still hide it.
+  const ownIp = ip !== null && (EXCLUDED_VIEWER_IPS as readonly string[]).includes(ip);
+  const storedIp = parsed.data.consent === true || ownIp ? ip : shortenIp(ip);
 
   try {
     await upsertVisitSession({
@@ -108,7 +115,7 @@ export async function POST(request: Request) {
       viewportH: Math.round(parsed.data.viewportH ?? 1),
       documentH: Math.round(parsed.data.documentH ?? 1),
       device,
-      ip,
+      ip: storedIp,
       city: geo.city,
       region: geo.region,
       country: geo.country,
