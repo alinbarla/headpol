@@ -187,16 +187,8 @@ export function ChatThread({
     }
   };
 
-  const bookingHref = (() => {
-    const params = new URLSearchParams();
-    if (visitor?.name) params.set("name", visitor.name);
-    if (visitor?.phone) params.set("phone", visitor.phone);
-    if (visitor?.email) params.set("email", visitor.email);
-    const suggested = [...lines].reverse().find((line) => line.book)?.book;
-    if (suggested && isProductId(suggested)) params.set("service", suggested);
-    const query = params.toString();
-    return `/bookings/new${query ? `?${query}` : ""}`;
-  })();
+  // Only the chat id goes in the URL; the booking page looks the visitor up.
+  const bookingHref = `/bookings/new?chat=${encodeURIComponent(chatId)}`;
 
   return (
     <div className="flex h-[calc(100dvh-11rem)] min-h-[28rem] flex-col rounded-xl border border-border bg-card lg:h-[calc(100dvh-7rem)]">

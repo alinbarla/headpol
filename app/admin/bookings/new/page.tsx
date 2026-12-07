@@ -3,7 +3,9 @@ import { ArrowLeftIcon } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getBookingRules } from "@/lib/bookingRules";
 import { stockholmDateKey } from "@/lib/time";
-import { isProductId } from "@/lib/products";
+import { isProductId, type ProductId } from "@/lib/products";
+import { isChatId } from "@/lib/chat/core";
+import { getChat, getVisitor, listLines } from "@/lib/chat/store";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { NewBookingForm } from "@/components/admin/NewBookingForm";
 
@@ -20,13 +22,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: S
   await requireAdmin();
   const rules = await getBookingRules();
   const params = await searchParams;
-  const service = one(params.service, 40);
-  const prefill = {
-    name: one(params.name, 80),
-    phone: one(params.phone, 40),
-    email: one(params.email, 120),
-    serviceId: isProductId(service) ? service : undefined,
-  };
+  const prefill = await chatPrefill(one(params.chat, 64));
 
   return (
     <AdminShell>
@@ -55,4 +51,28 @@ export default async function NewBookingPage({ searchParams }: { searchParams: S
       </div>
     </AdminShell>
   );
+}
+
+/** "New booking" from a website chat: the visitor's details and the service the AI offered. */
+async function chatPrefill(chatId: string | undefined): Promise<{
+  name?: string;
+  phone?: string;
+  email?: string;
+  serviceId?: ProductId;
+}> {
+  if (!isChatId(chatId)) return {};
+  try {
+    const chat = await getChat(chatId);
+    if (!chat) return {};
+    const [visitor, lines] = await Promise.all([getVisitor(chat.visitor_id), listLines(chatId)]);
+    const offered = [...lines].reverse().find((line) => line.book)?.book;
+    return {
+      name: visitor?.name ?? undefined,
+      phone: visitor?.phone ?? undefined,
+      email: visitor?.email ?? undefined,
+      serviceId: isProductId(offered) ? offered : undefined,
+    };
+  } catch {
+    return {};
+  }
 }
