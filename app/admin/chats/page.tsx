@@ -80,8 +80,8 @@ export default async function ChatsPage({ searchParams }: { searchParams: Search
         </div>
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[22rem_1fr]">
-        <section className={cn(thread && "max-lg:hidden")} aria-label="Chat list">
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
+        <section className={cn("min-w-0", thread && "max-lg:hidden")} aria-label="Chat list">
           <div className="mb-3 flex gap-1 overflow-x-auto">
             {FILTERS.map((f) => (
               <Link
@@ -137,7 +137,7 @@ export default async function ChatsPage({ searchParams }: { searchParams: Search
           </ul>
         </section>
 
-        <section aria-label="Conversation">
+        <section className="min-w-0" aria-label="Conversation">
           {thread ? (
             <>
               <Link href={qs({ id: null })} className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground lg:hidden">

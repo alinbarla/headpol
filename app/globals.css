@@ -879,3 +879,13 @@ a[aria-disabled="true"] {
     display: none;
   }
 }
+
+/* Admin on phones: a grid item may shrink below its longest line, so a long
+   name, preview or URL truncates or wraps instead of pushing the page wider
+   than the screen. */
+.admin-main .grid > * {
+  min-width: 0;
+}
+.admin-main {
+  overflow-wrap: break-word;
+}
