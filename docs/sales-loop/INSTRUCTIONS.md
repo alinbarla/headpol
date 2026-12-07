@@ -52,7 +52,7 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
 2. **Measure.** From the database (Stockholm dates, real bookings only, aggregates only): visitors, bookings,
    revenue, average order value, conversion rate per landing page and channel, booking funnel drop-off
    (`dropped_visitors`, `analytics_events`), chat → booking, callbacks → booking, gift cards issued/redeemed, repeat
-   customers. Exclude bots and `gclid like 'test%'`; read `analytics_events.input` only where `value <> ''`
+   customers. Exclude bots, `gclid like 'test%'` and the loop's own audit visits (logged per run in `STATE.md`); read `analytics_events.input` only where `value <> ''`
    (`booking-service` is always filled); treat desktop direct as probably internal until ROADMAP item 5 ships. Use
    the baseline table in `STATE.md` and update it. Compare with the previous period and with the numbers each shipped change was meant to move (in
    `DONE.md`). Judge your past changes: kept, improved or reverted.
@@ -77,7 +77,10 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    Analys consent (typing creates a `dropped_visitors` lead). Tap-only checks on the live site; anything with typing
    runs on a local build (`npm run build && npm start`).
    Measurement: custom `dataLayer` events do not reach GA4 yet (ROADMAP 2), and heatmap/input data needs consent.
-   Until a cookieless funnel counter exists (ROADMAP 1), judge changes on bookings and booking-zone sessions.
+   Until a cookieless funnel counter exists (ROADMAP 1), judge changes on bookings; scroll depth and input rows
+   are consent-gated since 2026-12-07 and only show a trend.
+   The preview pane throttles requestAnimationFrame (~3 fps) and `html` has `scroll-behavior: smooth`: script
+   scrolls need `behavior: 'instant'`, and timing measured there is not what a phone sees.
 5. **Keep going** until every roadmap item is shipped, dropped (with a reason) or truly waiting on data (name the
    number and threshold), or about 6 hours have passed, or a usage limit blocks. Two failures with the same cause
    on one item: stop that item, write a lesson, move on.

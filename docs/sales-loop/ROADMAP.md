@@ -32,6 +32,6 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
 
 - 2026-12-07 · Mobile picker assist: after a date tap the time grid scrolls into view; after a time tap the details
   panel scrolls into view (only when off-screen, reduced-motion aware, never focuses inputs). Waiting on data:
-  judge when ≥ 60 mobile sessions reach the booking zone after the deploy (≈ 5 weeks at the current rate), metric =
+  judge when ≥ 60 mobile sessions reach the booking zone after the deploy (≈ 10 weeks now that scroll depth is consent-gated), metric =
   mobile sessions that type a name ÷ mobile sessions reaching the booking zone (baseline ≈ 8 / 50, 60 d vs 30 d
   windows, consent-gated so read it as a trend only).

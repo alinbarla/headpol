@@ -26,7 +26,7 @@ What worked, what didn't, and why. Read at the start of every run; append at the
   them as "started". `booking-service` is always filled (default).
 - Custom dataLayer events never reach GA4 (28 d: only automatic events + form_start 1 + purchase 1, plus a strange
   "All anal" event ×78). Don't plan measurement around `track()` until GTM forwards them.
-- On the live site, `scrollIntoView` from a script did not move the page as expected (rects stayed ~10 000 px), so
-  measure picker layout from relative positions: time grid starts ~150 px below the tapped day row, details ~540 px
-  below. Better: test scroll behaviour on a local build.
+- Script scrolls on the live site need `behavior: 'instant'` (`html` has `scroll-behavior: smooth`), and the preview
+  pane runs requestAnimationFrame at ~3 fps, so rAF-based effects show up ~1–2 s late there. Poll `scrollY`, don't
+  read it once.
 - Never type into the live booking form during audits: it creates a `dropped_visitors` lead.

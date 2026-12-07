@@ -15,17 +15,26 @@
 | Direct desktop (likely internal) | 105 | 0 | 0 |
 | Organic desktop | 35 | 0 | 0 |
 | Google Ads (real clicks) | ~18 | 0 | 0 |
-| All | 436 | 4 (net 4 397 kr) | 0.9 % |
+| All (incl. 5 test-gclid sessions) | 436 | 4 (net 4 397 kr) | 0.9 % |
 
-Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130. Mobile sessions typing a name (60 d): 8,
-of which 4 booked.
+Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d). Mobile sessions typing a name
+(30 d, same as 60 d): 8, of which 4 booked. Both are consent-gated from 2026-12-07, so later windows see fewer.
+
+## Own audit visits (exclude from counts)
+
+- 2026-12-07 ~22:30–22:45 CET: 3 mobile-emulated sessions on `/` (one with `?v=0be03b8`), tap-only, no typing.
 
 ## Decisions
+
+- 2026-12-07 run 1 stopped after one slice (≈ 1 h, not the 6 h budget): it started at 22:25, 25 min after the
+  Ads review, and the next item (cookieless funnel counters) needs a production migration, a new public endpoint
+  and a privacy-text check, which the 10:07 run will do with a full budget.
 
 - 2026-12-07: first lever = mobile picker assist (cheap, safe, no copy or price change). Bigger picker redesign waits
   until the funnel is measurable (ROADMAP 1).
 
 ## Waiting on data
 
-- Mobile picker assist (0be03b8): judge when ≥ 60 mobile sessions reach the booking zone after deploy.
+- Mobile picker assist (0be03b8): judge when ≥ 60 mobile sessions reach the booking zone after deploy (≈ 10 weeks
+  now that scroll data is consent-gated), or sooner once ROADMAP 1 counts the steps without consent.
 - Ads: 0 conversions since launch 12-04 (176 kr spent); bidding stays Maximize clicks per plan A2 #8.
