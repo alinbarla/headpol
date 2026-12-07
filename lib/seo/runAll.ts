@@ -16,10 +16,6 @@ const RUNNERS: Record<SeoAuditType, () => Promise<SeoRunResult>> = {
   pagespeed: runPageSpeedCheck,
 };
 
-export async function runSeoTool(type: SeoAuditType): Promise<SeoRunResult> {
-  return RUNNERS[type]();
-}
-
 /**
  * Sequential so one cron run does not stampede the live site. A check that
  * throws still leaves a row with `error`, so the admin page shows the failure.

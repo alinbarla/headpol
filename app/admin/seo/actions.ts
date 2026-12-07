@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { logAdminAction, requireAdmin } from "@/lib/admin/auth";
 import { seoToolCooldown } from "@/lib/seo/rateLimit";
-import { runAllSeoTools, runSeoTool } from "@/lib/seo/runAll";
+import { runAllSeoTools } from "@/lib/seo/runAll";
 import { DAILY_SEO_TYPES, type SeoAuditType } from "@/lib/seo/types";
 import type { ActionState } from "@/app/admin/actions";
 
@@ -19,9 +19,14 @@ async function runToolAction(type: SeoAuditType): Promise<ActionState> {
   }
 
   try {
-    const result = await runSeoTool(type);
-    await logAdminAction(`seo.${type}`, { details: result.summary });
+    // runAllSeoTools stores an error row if the check throws, so the page shows it.
+    const result = (await runAllSeoTools([type]))[type];
     revalidatePath("/admin/seo");
+    if (!result) return fail("Check failed.");
+    await logAdminAction(`seo.${type}`, { details: result.summary });
+    if (typeof result.summary.error === "string") {
+      return fail(`Check failed: ${result.summary.error}`);
+    }
     if (result.skipped) {
       return { ok: true, message: result.reason ?? "Skipped — not configured." };
     }

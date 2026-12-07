@@ -14,6 +14,10 @@ export async function seoToolCooldown(
 
   const latest = await latestAuditLog(type);
   if (!latest) return { allowed: true, retryAfterMinutes: 0 };
+  // A run that threw left only an error row: allow an immediate retry.
+  if (typeof latest.summary.error === "string") {
+    return { allowed: true, retryAfterMinutes: 0 };
+  }
 
   const elapsed = Date.now() - new Date(latest.created_at).getTime();
   if (elapsed >= HOUR_MS) return { allowed: true, retryAfterMinutes: 0 };
