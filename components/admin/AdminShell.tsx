@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { logoutAction } from "@/app/admin/actions";
 import { Button } from "@/components/shadcn/button";
+import { PushPrompt } from "@/components/admin/chat/PushPrompt";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -147,6 +148,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </header>
 
         <main className="mx-auto max-w-6xl px-4 py-6 pb-28 lg:px-8 lg:pb-10">
+          <PushPrompt />
           {children}
         </main>
       </div>
