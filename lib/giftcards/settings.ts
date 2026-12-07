@@ -29,9 +29,10 @@ export type GiftCardSettings = {
 
 export const DEFAULT_GIFT_CARD_SETTINGS: GiftCardSettings = {
   giveawayEnabled: true,
-  giveawayValueOre: 20000,
+  // Owner 2026-12-07: 150 kr off the friend's first job, no thank-you card to the giver.
+  giveawayValueOre: 15000,
   giveawayValidDays: 183,
-  rewardEnabled: true,
+  rewardEnabled: false,
   rewardValueOre: 20000,
   rewardValidDays: 365,
   rewardMaxPerGiverPerYear: 5,

@@ -87,9 +87,8 @@ function PrivacySv() {
         <li>
           Presentkort: köparens namn, e-postadress och telefonnummer,
           mottagarens namn och hälsningen på kortet, kortets kod, värde och
-          saldo, och vilka bokningar kortet har använts på. Ge bort-kort och
-          Tack-kort sparas med namn, e-post och telefon från bokningen de hör
-          till
+          saldo, och vilka bokningar kortet har använts på. Ge bort-kort
+          sparas med namn, e-post och telefon från bokningen de hör till
         </li>
         <li>
           Besöksstatistik: vilka sidor du besöker, enhetstyp, trafikkälla,
@@ -136,8 +135,8 @@ function PrivacySv() {
           bokföringslagen för köpta kort.
         </li>
         <li>
-          För att skicka ett Ge bort-kort efter ditt jobb, och ett Tack-kort
-          när en vän har använt det. Rättslig grund: berättigat intresse.
+          För att skicka ett Ge bort-kort efter ditt jobb. Rättslig grund:
+          berättigat intresse.
         </li>
         <li>
           För att stoppa missbruk av formulären (uppringning, presentkort och
@@ -159,7 +158,7 @@ function PrivacySv() {
       <p>
         Vi skickar inga nyhetsbrev eller reklamutskick. Mejlen från oss gäller
         din bokning, ditt presentkort (till exempel ett Ge bort-kort efter ditt
-        jobb, och ett Tack-kort när en vän har använt det) och, om du började
+        jobb) och, om du började
         boka utan att slutföra, högst ett personligt mejl om den bokningen.
         Vi säljer aldrig dina uppgifter vidare.
       </p>

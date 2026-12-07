@@ -154,7 +154,7 @@ async function issuePaidAddOns(bookingId: string) {
   }
 }
 
-/** Every customer whose job is done gets a card to give to a friend ("Ge 200 kr, få 200 kr"). */
+/** Every customer whose job is done gets a card to give to a friend (value from the gift card settings). */
 async function issueGiveaway(booking: CompletedBooking, settings: GiftCardSettings) {
   if (!settings.giveawayEnabled) return;
   // No email, nothing to send it to: skipped (Teo can create a card by hand).

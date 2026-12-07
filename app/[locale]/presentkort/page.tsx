@@ -280,7 +280,7 @@ export default async function GiftCardPage({
               <p className="mt-3 max-w-2xl text-text-secondary">
                 {reward
                   ? "Både du som ger och vännen som får kortet tjänar på det."
-                  : "Vännen får värdet av sitt första jobb."}
+                  : `Vännen betalar ${give} mindre för sitt första jobb.`}
               </p>
               <ol className="mt-8 grid gap-6 md:grid-cols-3">
                 <li className="border-l-2 border-beam/60 pl-5">
