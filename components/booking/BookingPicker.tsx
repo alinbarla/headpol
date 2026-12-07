@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DayPicker, type Matcher } from "react-day-picker";
 import { sv, enGB } from "date-fns/locale";
 import { useLocale, useTranslations } from "next-intl";
@@ -75,6 +75,31 @@ function track(event: string, extra?: Record<string, string | number | boolean>)
   w.dataLayer?.push({ event, ...extra });
 }
 
+/**
+ * On a phone the time grid and the details panel sit below the calendar, so the
+ * next step is often under the fold after a tap. Scroll just enough to show it,
+ * and only when it is not already on screen. Never focuses an input (that would
+ * open the keyboard).
+ */
+function revealNextStep(el: HTMLElement | null, mode: "whole" | "top") {
+  if (!el) return;
+  const headerOffset = 80; // fixed site header (~59 px) plus breathing room
+  const rect = el.getBoundingClientRect();
+  const viewH = window.innerHeight;
+  let delta = 0;
+  if (mode === "whole") {
+    if (rect.bottom <= viewH - 8 && rect.top >= headerOffset) return;
+    // Bring the bottom into view, but never push the top under the header.
+    delta = Math.min(rect.bottom - viewH + 16, rect.top - headerOffset);
+  } else {
+    if (rect.top >= headerOffset && rect.top <= viewH - 160) return;
+    delta = rect.top - headerOffset - 8;
+  }
+  if (delta <= 0) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollBy({ top: delta, behavior: reduce ? "auto" : "smooth" });
+}
+
 /** Keeps ?service= in the address bar in step with the chosen service. */
 function syncServiceUrl(id: ProductId) {
   const url = new URL(window.location.href);
@@ -101,6 +126,8 @@ export function BookingPicker({
 
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const timeGridRef = useRef<HTMLDivElement>(null);
+  const detailsRef = useRef<HTMLDivElement>(null);
   const [bookedSlots, setBookedSlots] = useState<Set<string>>(new Set());
   const [availability, setAvailability] = useState<AvailabilityMap>({});
   const [rules, setRules] = useState<BookingRules>(DEFAULT_BOOKING_RULES);
@@ -616,6 +643,13 @@ export function BookingPicker({
                     setSelectedTime(null);
                     setErrorMessage(null);
                     if (status === "success") setStatus("idle");
+                    // Tapping the chosen date again clears it: nothing to reveal then.
+                    if (date) {
+                      track("booking_date_selected");
+                      requestAnimationFrame(() =>
+                        revealNextStep(timeGridRef.current, "whole")
+                      );
+                    }
                   }}
                   disabled={disabledDays}
                   locale={dateLocale}
@@ -641,7 +675,10 @@ export function BookingPicker({
             <h3 className="mt-8 text-sm font-semibold uppercase tracking-wider text-beam">
               {t("selectTime")}
             </h3>
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div
+              ref={timeGridRef}
+              className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4"
+            >
               {displayTimes.map((slot) => {
                 const isOpen = openTimes.includes(slot);
                 const isBooked = Boolean(
@@ -668,6 +705,10 @@ export function BookingPicker({
                       setSelectedTime(slot);
                       setErrorMessage(null);
                       if (status === "success") setStatus("idle");
+                      track("booking_time_selected");
+                      requestAnimationFrame(() =>
+                        revealNextStep(detailsRef.current, "top")
+                      );
                     }}
                     aria-label={isBooked ? t("slotBooked", { time: slot }) : slot}
                     className={`min-h-11 rounded-xl border px-2 py-2 text-sm font-medium transition-colors ${
@@ -690,7 +731,7 @@ export function BookingPicker({
             )}
           </div>
 
-          <div className="flex flex-col gap-6">
+          <div ref={detailsRef} className="flex flex-col gap-6">
             <div className="glass-panel rounded-3xl p-6 sm:p-8">
               <h3 className="text-sm font-semibold uppercase tracking-wider text-beam">
                 {t("yourDetails")}
