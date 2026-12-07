@@ -30,7 +30,7 @@ npm start
 
 Import [alinbarla/headpol](https://github.com/alinbarla/headpol) in Vercel (Next.js is detected automatically). Hosting region is Stockholm (`arn1`).
 
-Copy [`.env.example`](.env.example) for the full list of environment variables (Supabase service role, admin PIN/session secret, `CRON_SECRET`, DataForSEO, Google Places, etc.). Set the same keys for Production and Preview in Vercel.
+Copy [`.env.example`](.env.example) for the full list of environment variables (Supabase service role, admin PIN/session secret, `CRON_SECRET`, PageSpeed, Google Places, etc.). Set the same keys for Production and Preview in Vercel.
 
 `NEXT_PUBLIC_*` values are baked in at **build** time, so set them before the first production deploy.
 
