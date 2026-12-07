@@ -90,10 +90,16 @@
 @media (max-width: 599.98px) {
   .spc-launch { right: 16px; bottom: 16px; width: 54px; height: 54px; }
   .spc.is-open .spc-launch { visibility: hidden; } /* the open sheet has its own handle and chevron */
-  .spc-panel { inset: 64px 0 0 0; width: auto; height: auto; border-width: 1px 0 0; border-radius: 22px 22px 0 0; transform: translateY(100%); transform-origin: 50% 100%; }
+  /* full screen above the site header (fixed, z-50), so the top bar is hidden while the chat is open */
+  .spc-panel { inset: 0; z-index: 60; width: auto; height: auto; border-width: 0; border-radius: 0; transform: translateY(100%); transform-origin: 50% 100%; }
+  .spc-head { padding-top: calc(26px + env(safe-area-inset-top, 0px)); }
+  .spc-grab { top: env(safe-area-inset-top, 0px); }
+  .spc-note { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
   .spc-grab { position: absolute; z-index: 1; left: 50%; top: 0; display: block; width: 72px; height: 24px; margin-left: -36px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; }
   .spc-grab::before { content: ""; display: block; width: 40px; height: 4px; margin: 8px auto 0; border-radius: 4px; background: var(--spc-on-accent); opacity: 0.5; }
-  .spc-head { padding-top: 26px; touch-action: none; }
+  .spc-head { touch-action: none; }
+  /* the page behind does not scroll while the chat fills the screen */
+  html:has(.spc.is-open) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .spc-panel { transform: none !important; }
