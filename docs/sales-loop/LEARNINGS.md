@@ -25,7 +25,9 @@ What worked, what didn't, and why. Read at the start of every run; append at the
 - `analytics_events.input` rows exist for every form field with empty values; filter `value <> ''` before treating
   them as "started". `booking-service` is always filled (default).
 - Custom dataLayer events never reach GA4 (28 d: only automatic events + form_start 1 + purchase 1, plus a strange
-  "All anal" event ×78). Don't plan measurement around `track()` until GTM forwards them.
+  "All anal" event ×78). Don't plan measurement around `track()` until GTM forwards them. (Fixed 2026-12-08: `trackSiteEvent` sends
+  them to GA4 with gtag; GA4 event names from 12-09 on: chat_open, chat_message, callback_request,
+  booking_date_selected, ... New site events must use `trackSiteEvent`. "All anal" was the dead GTM container.)
 - Script scrolls on the live site need `behavior: 'instant'` (`html` has `scroll-behavior: smooth`), and the preview
   pane runs requestAnimationFrame at ~3 fps, so rAF-based effects show up ~1–2 s late there. Poll `scrollY`, don't
   read it once.

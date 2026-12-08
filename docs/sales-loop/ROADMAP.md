@@ -11,7 +11,10 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
    the owner runs `supabase/migrations/202612090001_funnel_counts.sql` in the SQL Editor (the loop can't reach the
    "rest" project). Next run: `select step, device, channel, sum(n) from funnel_counts group by 1,2,3`; once
    rows appear, this becomes the yardstick for items 3 and 6.
-2. **GTM "All anal" event (78 in 28 d) and dataLayer → GA4 forwarding.** Source: GA4 eventName report, run 1.
+2. **DONE 2026-12-08 (5d7f582).** "All anal" came from GTM-5R4PWQ2N and stopped on 2026-11-20 when the
+   container started to 404 (GA4: last hit 11-20, 254 since 10-09, none after). Site events now go to GA4
+   directly via `trackSiteEvent` (lib/analytics/siteEvent.ts: gtag event, send_to G-5FC03QW2M4). No GTM needed.
+   Old text: **GTM "All anal" event (78 in 28 d) and dataLayer → GA4 forwarding.** Source: GA4 eventName report, run 1.
    Hypothesis: a misnamed GTM tag sends a junk event and no tag forwards our custom events, so GA4/Ads can't see
    micro-conversions. Needs the GTM container (UI only; check whether the API tools reach it, else "Only the owner").
    Metric: GA4 shows booking_date_selected / booking_time_selected / ppf_add_on.
