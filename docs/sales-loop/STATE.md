@@ -37,4 +37,4 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
 
 - Mobile picker assist (0be03b8): judge when ≥ 60 mobile sessions reach the booking zone after deploy (≈ 10 weeks
   now that scroll data is consent-gated), or sooner once ROADMAP 1 counts the steps without consent.
-- Ads: 0 conversions since launch 12-04 (176 kr spent); bidding stays Maximize clicks per plan A2 #8.
+- Ads: 0 conversions since launch 12-04 (176 kr spent); bidding is the loop's call (no plan limits since 2026-12-08).

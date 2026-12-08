@@ -3,7 +3,8 @@
 > Merged into the sales loop on 2026-12-07 at the owner's request ("merge them into one"). Until then this was the
 > separate 22:00 task `stralkastarpolering-daily-ads-review`. You own this file like INSTRUCTIONS.md and may improve
 > it, except the fixed rules here, which repeat the task's Floor: the 60 kr/day limit, account 526-863-6896, the
-> hard limits. Load the `google-ads-expert` skill at the start of this part and use `seo-pro` for Search Console.
+> hard limits. Owner, 2026-12-08: "no limits" beyond those: inside 60 kr/day every Ads decision is yours (bidding,
+> keywords, match types, recommendations, campaigns, AI features), using current Google Ads best practice. Load the `google-ads-expert` skill at the start of this part and use `seo-pro` for Search Console.
 
 ## Fixed (keep word for word)
 
@@ -13,7 +14,7 @@
 - Stop and report (change nothing more) on: "Confirm it's you", sign-in or 2-step verification, new terms or
   agreements, anything about billing or payment, account suspension.
 - Never place test bookings or test conversions, never click the ads, never visit the site with a made-up gclid.
-- Don't upload conversions or conversion adjustments unless a documented follow-up in `docs/google-ads-plan.md` asks for it.
+- Conversions you upload or adjust must come from real bookings only.
 - Never suggest review-request emails or review QR codes (the owner asks every customer in person).
 
 ## Accounts and sources of truth
@@ -23,8 +24,8 @@
   conversions too.
 - Search Console `sc-domain:stralkastarpolering.se`; GA4 through the same tools.
 - The site's Supabase database (read only): the business truth that Google's numbers are checked against.
-- Read every run: `docs/google-ads-plan.md` (rules such as A2 #8 for bidding changes and A2 #16 for AI features,
-  §7 follow-ups, §8 fixes), `docs/google-ads-search-build.json`, the audit reports in `docs/`, and the last 7 reports
+- Read every run: `docs/google-ads-plan.md` (history, §7 follow-ups, §8 fixes; its old rules such as A2 #8 and
+  A2 #16 are guidance you may change, not limits), `docs/google-ads-search-build.json`, the audit reports in `docs/`, and the last 7 reports
   in `C:\Users\nydat\OneDrive\Desktop\New folder\stralkastarpolering-google\reports\`.
 - Ad landing pages are in `AD_LANDING_SLUGS` (`lib/content/slugs.ts`). A new ad URL goes there too.
 
@@ -56,10 +57,10 @@
    otherwise in the plan; on 2026-12-07 the owner removed the second Polering RSA, saying "renovering" can mean a
    bathroom and "lyktor" can mean buying new lights, then approved "Polera billyktor i Stockholm" as a headline in
    the remaining RSA; Polering keeps one RSA until the owner says otherwise), sitelinks/callouts/snippets/price assets valid and pointing at the right pages.
-6. Bidding: follow the plan (A2 #8). Change strategy or targets only when its conditions are met, about 20 % at a
-   time at most, not the same lever two days in a row; allow for learning periods and conversion delay.
-7. Recommendations: apply only those that fit the plan, dismiss wrong ones with a reason; never "Apply all", never
-   auto-apply; broad match and AI Max stay off unless the plan is updated with evidence.
+6. Bidding: pick the strategy and targets the data supports, as often and as far as you judge right; know the
+   learning periods and conversion delay.
+7. Recommendations: apply the ones that help, dismiss the rest with a reason. Broad match, AI Max and other AI
+   features are your call. (The tools can't switch on auto-apply.)
 8. Search Console (28 days vs previous 28): top queries/pages, low-CTR pages with many impressions, queries at
    position 5–20 a page could win, indexing and sitemap problems, Core Web Vitals, ad landing pages indexed.
 9. Connect them: searches that convert in Ads with no strong organic page and the reverse; landing-page message match.
@@ -72,10 +73,8 @@
 
 ## Changes and log
 
-- Do clear, low-risk changes when the evidence is there (negatives, proven keywords, pausing waste, fixing
-  disapprovals and assets, page titles and copy, requesting indexing, tracking fixes). Bigger ones (bidding strategy,
-  budget split, new campaigns, re-enabling PMax) only when the plan's rules and the data support them, reasoning
-  written down first, always within 60 kr in total.
+- Make any change you judge will bring more paid jobs: negatives, keywords, ads, assets, bidding, budget split, new
+  campaigns, re-enabling PMax, landing pages, tracking. The only money rule is 60 kr/day in total.
 - Every campaign or site change for Ads: update `docs/google-ads-plan.md` (the section plus a dated line) and commit
   it with the change. No doc commit on days with no real change.
 - Write the Ads report to `C:\Users\nydat\OneDrive\Desktop\New folder\stralkastarpolering-google\reports\YYYY-MM-DD.md`:

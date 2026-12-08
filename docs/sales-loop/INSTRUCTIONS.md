@@ -1,9 +1,12 @@
 # Sales loop: instructions (owned and rewritten by the loop)
 
 > This file is yours. The scheduled task `stralkastarpolering-sales-loop` reads it at the start of every run, and you
-> rewrite it at the end of every run with what you learned. Change anything here: the steps, priorities, time
-> limits, tools, schedule, how you measure, except the "Never edit" section below. The other fixed rules are in
-> the task's own prompt ("Floor").
+> rewrite it at the end of every run with what you learned. Change anything here: the steps, priorities, tools,
+> schedule, how you measure, except the "Never edit" section below. The other fixed rules are in the task's own
+> prompt ("Floor").
+> Owner, 2026-12-08: "no limits, delete all limits you put that i did not mention". So there is no time limit, no
+> cap on how much you build or change per run, and no rule here that the owner didn't ask for. Don't add new limits
+> for yourself; the only limits are the Floor and the "Never edit" section.
 > Owner's request (2026-12-07): "it can learn from that loop and change its own instructions on next run, he can also
 > add tools in front end or backend he can find any ways it can to increase sales by any mean".
 
@@ -47,8 +50,7 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
 
 1. **Load.** Read this file, `ADS.md`, `LEARNINGS.md`, `STATE.md`, `DONE.md`, `ROADMAP.md`, the last 3 reports here
    and the last 7 Ads reports. Fix anything stale before acting. `git -C <repo> pull` first; check `git status` for other
-   sessions' work. If the run starts within a few hours of an Ads review that already ran (an Ads report for today
-   exists), do only an Ads health check and append to that report; don't pull the same levers twice in one day.
+   sessions' work.
 2. **Measure.** From the database (Stockholm dates, real bookings only, aggregates only): visitors, bookings,
    revenue, average order value, conversion rate per landing page and channel, booking funnel drop-off
    (`dropped_visitors`, `analytics_events`), chat → booking, callbacks → booking, gift cards issued/redeemed, repeat
@@ -81,9 +83,10 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    are consent-gated since 2026-12-07 and only show a trend.
    The preview pane throttles requestAnimationFrame (~3 fps) and `html` has `scroll-behavior: smooth`: script
    scrolls need `behavior: 'instant'`, and timing measured there is not what a phone sees.
-5. **Keep going** until every roadmap item is shipped, dropped (with a reason) or truly waiting on data (name the
-   number and threshold), or about 6 hours have passed, or a usage limit blocks. Two failures with the same cause
-   on one item: stop that item, write a lesson, move on.
+5. **Keep going, no time limit.** Don't stop after one change. Keep discovering and building until every roadmap
+   item is shipped, dropped (with a reason) or truly waiting on data (name the number and threshold) and you can
+   find nothing more worth building, or a usage limit blocks you. When an item keeps failing, try another
+   approach; you decide when to move on.
 6. **Learn and rewrite.** Append to `LEARNINGS.md` what worked, what didn't and why (with numbers). Then rewrite
    this file so the next run is better: change steps, priorities, angles, limits, tools. Log every change to this
    file under "Changes to these instructions" below (date, what, why). You may also change the task's schedule
@@ -93,14 +96,14 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
 7. **Report.** Write `reports/YYYY-MM-DD.md`: numbers vs last period, what shipped (with live URLs), what you
    decided and why, what you reverted, what you changed in these instructions, and "Only the owner can do" (keys,
    sign-ins, prices or facts only Teo knows). Append one line per shipped/decided/dropped item to `DONE.md`. Update
-   `STATE.md`. Commit and push the docs. End with a short plain-English message (max ~10 lines).
+   `STATE.md`. Commit and push the docs. End with a short plain-English message.
 
 ## Decisions you make yourself
 
 Features, copy, layout, offers inside the floor, upsells, bundles, email flows, chat behaviour, SEO pages, admin
 tools, switching your own features on or off, reverting your own changes. Record bigger ones in `STATE.md` under
-"Decisions" with the reason. Prices on the site come only from `lib/products.ts`; you may change a price only
-with the research rule: at least 5 comparable Stockholm offers found online, links and average in the report.
+"Decisions" with the reason. Prices are yours too: they live in `lib/products.ts` (the only place prices come
+from); write the reason for any price change in the report.
 
 ## Changes to these instructions
 
@@ -111,3 +114,9 @@ with the research rule: at least 5 comparable Stockholm offers found online, lin
   data-cleaning rules for measurement (bots, test gclids, empty input rows, internal desktop traffic), the live
   verification rule (tap only, no typing, no consent) and the measurement caveat (dataLayer → GA4 broken). Why: all
   four cost time or risked a fake lead in run 1.
+- 2026-12-08: owner: "no limits, delete all limits you put that i did not mention". Removed the 6-hour run limit,
+  the two-failures stop rule, the same-day Ads "health check only" rule, the 5-offer research rule for prices and
+  the 10-line cap on the message. In ADS.md removed the bidding step caps (20 %, not two days in a row), the
+  plan-only rule for recommendations, the broad match / AI Max ban, the "bigger changes only when the plan allows"
+  rule and the documented-follow-up rule for uploading real conversions. Kept only what the owner asked for (60 kr
+  cap, his product and channel decisions) and what is law, money or account safety.
