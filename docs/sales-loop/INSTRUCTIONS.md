@@ -35,9 +35,9 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
 - Data (read only): MCP server `stralkastarpolering-google` (load with ToolSearch "stralkastarpolering"): `db_query`
   for bookings, `analytics_sessions`, `analytics_events`, `dropped_visitors`, `callback_requests`, gift cards,
   chats; `gsc_*` Search Console; `ga4_*` Analytics; `ads_search` / `ads_campaign_report` Google Ads (read).
-- Schema changes: additive migrations in `supabase/migrations/`. The site's project "rest" (rebwbmzaymjzssvcnhux)
-  is NOT in the Supabase MCP's account, so the loop can't apply them: ship code that works without the migration,
-  list the file under "Only the owner can do" (he pastes it in the SQL Editor), and check with `db_query` next run.
+- Schema changes: additive migrations in `supabase/migrations/`, applied with the Supabase MCP `apply_migration` on
+  project "rest" (`rebwbmzaymjzssvcnhux`). Since 2026-12-08 the MCP reaches it (run `list_projects` first; if "rest"
+  is missing again, list the file under "Only the owner can do"). Ship code that works without the migration.
   Any table the loop must read needs `grant select … to claude_readonly` (that role only sees granted tables). Wrap in
   `begin; set local lock_timeout = '5s'; … commit;` and `notify pgrst, 'reload schema';`. Code must still work if
   the migration is missing (fallback on 42703 / PGRST204).
@@ -127,6 +127,7 @@ from); write the reason for any price change in the report.
   plan-only rule for recommendations, the broad match / AI Max ban, the "bigger changes only when the plan allows"
   rule and the documented-follow-up rule for uploading real conversions. Kept only what the owner asked for (60 kr
   cap, his product and channel decisions) and what is law, money or account safety.
+- 2026-12-08 (after run 2): the Supabase MCP now reaches project "rest"; the loop applies migrations itself again.
 - 2026-12-08 (run 2): migrations are applied by the owner (the loop can't reach project "rest"), with the
   readonly grant; funnel counts are the first thing to read in Measure; new sales paths get a funnel step; local
   preview recipe and the focus caveat. In ADS.md: use the Search Console CLI (the MCP gsc tools fail with SSL),

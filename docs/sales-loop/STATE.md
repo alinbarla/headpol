@@ -42,8 +42,7 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
 
 ## Waiting on data
 
-- Funnel counters (b53cf01): waiting on the owner to run `supabase/migrations/202612090001_funnel_counts.sql`.
-  Check next run: `select step, device, channel, sum(n) from funnel_counts group by 1,2,3`.
+- Funnel counters (b53cf01): migration applied 2026-12-08 (0 rows at apply time). Check next run: `select step, device, channel, sum(n) from funnel_counts group by 1,2,3`.
 - Ads max-CPC ceiling: decide after 3 full days since the 12-07 restart (12-08..12-10).
 
 - Mobile picker assist (0be03b8): judge when ≥ 60 mobile sessions reach the booking zone after deploy (≈ 10 weeks

@@ -5,7 +5,7 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
 
 ## Open
 
-1. **Cookieless booking-funnel counters: code shipped 2026-12-08, waiting on the owner's migration.** Steps
+1. **Cookieless booking-funnel counters: shipped and migrated 2026-12-08; collecting.** Steps
    counted per day × page × device × channel: booking_seen, date_picked, time_picked, details_started,
    submit_clicked, phone_clicked (table `funnel_counts`, endpoint `/api/analytics/funnel`). Nothing is stored until
    the owner runs `supabase/migrations/202612090001_funnel_counts.sql` in the SQL Editor (the loop can't reach the
