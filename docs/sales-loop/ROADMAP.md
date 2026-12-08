@@ -18,7 +18,12 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
    Hypothesis: a misnamed GTM tag sends a junk event and no tag forwards our custom events, so GA4/Ads can't see
    micro-conversions. Needs the GTM container (UI only; check whether the API tools reach it, else "Only the owner").
    Metric: GA4 shows booking_date_selected / booking_time_selected / ppf_add_on.
-3. **Mobile: booking form is 9.3k px down a 16.3k px home page.** Source: 375 px audit run 1; 50 of 130 mobile "/"
+3. **Slice 1 SHIPPED 2026-12-08 (1e64a0d): sticky mobile "Boka tid · 899 kr" + call bar** after 480 px, hidden
+   while #booking or the footer is on screen; on /ppf and /polering-ppf it opens the form on that service. Counted
+   as `sticky_book_clicked` (funnel_counts). The header's "Boka" was only inside the closed "Meny" on phones.
+   Next slice (only if sticky clicks are high but date_picked stays low): a compact "Välj tid" step higher up.
+   Judge on: sticky_book_clicked vs booking_seen and date_picked per mobile page, and mobile bookings.
+   Original item: **Mobile: booking form is 9.3k px down a 16.3k px home page.** Source: 375 px audit run 1; 50 of 130 mobile "/"
    sessions (30 d) scroll ≥55 %, but only 8 mobile sessions in 60 d typed a name (and 4 of those 8 booked).
    Hypothesis: a compact "Välj tid" step higher up (or a sticky bottom "Boka – 899 kr" bar that jumps to #booking)
    gets more people into the picker. Metric: booked / mobile "/" sessions (baseline 30 d: 3 organic-mobile bookings
@@ -45,6 +50,28 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
    under a 20 kr max-CPC ceiling. Hypothesis: a lower ceiling (≈ 12–14 kr) buys more ad visits a day while there
    are no conversions to bid on. Decide in the Ads review once there are 3 full days after the 12-07 restart.
    Metric: ad sessions/day and paid bookings.
+
+10. **Slice 1 SHIPPED 2026-12-08 (cd32b88): the sticky bar sends `sticky_book_click` to GA4.** Next: mark the
+    useful GA4 events (date picked, callback, chat) as Ads secondary conversions once they show in GA4 (from 12-09).
+    Original: **Send the sales-path counts to GA4 too.** Source: run 3 (the other session's `trackSiteEvent`, 5d7f582).
+    Hypothesis: `sticky_book_clicked` and the other funnel steps as GA4 events (and later as Ads secondary
+    conversions) let Smart Bidding learn from more than ~1 booking a week. Metric: GA4 shows the events; Ads gets a
+    micro-conversion signal. Small: call `trackSiteEvent` next to `countFunnelStep` in MobileBookBar.
+11. **Hero eyebrow "Begränsat antal platser denna vecka" is a standing scarcity claim.** Source: run 3 legal pass.
+    It is the owner's flyer copy (2026-08-20) and shown every day. Hypothesis: a true line (e.g. the next free day
+    from the real calendar, or "Vi kommer till dig i hela Stockholm") keeps the urgency honest. Owner decision
+    asked in the run 3 report; change only after the owner answers (the free-times strip was his "no", so a
+    next-free-day line needs his OK too).
+12. **Slice 1 SHIPPED 2026-12-08 (de1ceb5): picker line "Fast pris per par, moms ingår. Jämför: en ny
+    strålkastare kostar ofta 5 000–20 000 kr styck."** Next slice: the same comparison beside the price on "/" and
+    /priser if the funnel shows booking_seen → date_picked lower than before the strike-through went.
+    Original: **Honest price anchor instead of the removed "ord." prices.** Source: run 3. Hypothesis: the strike-through was
+    doing anchoring work; a true comparison ("Nya strålkastare: ofta 5 000–20 000 kr styck. Polering: 899 kr/par")
+    next to the price on "/", /priser and the picker restores it legally. Metric: booking conversion on those pages
+    (funnel booking_seen → submit_clicked).
+13. **Competitor booking flows (next run's discovery angle).** Source: STATE rotation. Look at 3–5 Swedish
+    headlight / mobile car-care firms' mobile booking (steps, price display, trust, deposit), list what they do
+    better. Metric: new buildable items.
 
 ## Shipped
 

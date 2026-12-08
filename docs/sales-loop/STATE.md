@@ -1,11 +1,13 @@
 # Sales loop: state
 
-- Runs so far: 2.
-- Last run: 2026-12-08 morning (run 2).
+- Runs so far: 3.
+- Last run: 2026-12-08 10:07 scheduled run (run 3).
 - Discovery angles used: run 1 = own funnel on mobile at 375 px + measurement audit (DB fields, GA4 events).
   Run 2 = measurement (funnel counters) + Search Console page/query check.
-  Next angles, in order: competitors' booking flows (Swedish headlight / mobile car-care), copy and offer on
-  /priser and /stralkastarpolering (ad landing page), chat/Lumi quality, partnerships (besiktning, garages).
+  Run 3 = mobile navigation (no book button after the hero) + copy/offer and legal pass on prices
+  (/stralkastarpolering ad landing page, picker, hero sticker).
+  Next angles, in order: competitors' booking flows (ROADMAP 13), chat/Lumi quality (read recent chats,
+  aggregates), /priser copy, partnerships (besiktning, garages).
 
 ## Baseline (30 d to 2026-12-07, bots and test gclids excluded)
 
@@ -23,11 +25,21 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
 
 ## Own audit visits (exclude from counts)
 
+- 2026-12-08 ~11:15–11:45 CET: live checks of "/" and /stralkastarpolering at 375 px (scroll only, no taps on
+  forms, no typing, no consent). These may add booking_seen counts for "/" mobile direct on 12-08.
+
 - 2026-12-08: none on the live site (verification ran on a local build).
 
 - 2026-12-07 ~22:30–22:45 CET: 3 mobile-emulated sessions on `/` (one with `?v=0be03b8`), tap-only, no typing.
 
 ## Decisions
+
+- 2026-12-08 run 3: removed the struck-through "before" prices (1499/2499/3499) everywhere, the hero sticker now
+  says "Fast pris". Reason: 899/1899/2599 kr has been the only price since September, so the strike-through
+  breaks prisinformationslagen 7 a § and the Floor. Watch "/" and /priser conversion; an honest anchor
+  (new headlights cost 5 000–20 000 kr each) replaces it in the picker.
+- 2026-12-08 run 3: hero eyebrow "Begränsat antal platser denna vecka" left as is (owner's flyer copy); asked the
+  owner (ROADMAP 11).
 
 - 2026-12-08 run 2: built the funnel counters (ROADMAP 1 + 7) and left the picker redesign until the counts
   exist. The migration can't be applied by the loop (project "rest" is outside the Supabase MCP), so the owner runs
@@ -41,6 +53,10 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
   until the funnel is measurable (ROADMAP 1).
 
 ## Waiting on data
+
+- Sticky mobile bar (1e64a0d, live 2026-12-08 ~11:10): compare mobile booking_seen, date_picked and bookings
+  for the 14 days after with the 14 days before (bookings) / with sticky_book_clicked share. First read 12-15.
+- funnel_counts: 0 rows at 11:00 on 12-08 (quiet morning, endpoints verified). Read again next run.
 
 - Funnel counters (b53cf01): migration applied 2026-12-08 (0 rows at apply time). Check next run: `select step, device, channel, sum(n) from funnel_counts group by 1,2,3`.
 - Ads max-CPC ceiling: decide after 3 full days since the 12-07 restart (12-08..12-10).

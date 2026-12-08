@@ -51,13 +51,17 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
 ## Each run
 
 1. **Load.** Read this file, `ADS.md`, `LEARNINGS.md`, `STATE.md`, `DONE.md`, `ROADMAP.md`, the last 3 reports here
-   and the last 7 Ads reports. Fix anything stale before acting. `git -C <repo> pull` first; check `git status` for other
-   sessions' work.
+   and the last 7 Ads reports. Fix anything stale before acting. `git -C <repo> pull` first; check `git status` and
+   `git log` since the last run for other sessions' work: other sessions edit the site and these docs too (on
+   2026-12-08 one closed ROADMAP 2 and its commit swept in an uncommitted hunk of the loop's). Always commit with
+   explicit paths, never `git add -A`, and pull again before writing the docs.
 2. **Measure.** From the database (Stockholm dates, real bookings only, aggregates only): visitors, bookings,
    revenue, average order value, conversion rate per landing page and channel, booking funnel drop-off
    (`dropped_visitors`, `analytics_events`), chat → booking, callbacks → booking, gift cards issued/redeemed, repeat
-   customers. Read the funnel counts first (`funnel_counts`, once migrated: steps per day × page × device × channel; the
-   main yardstick for picker and page changes). Exclude bots, `gclid like 'test%'` and the loop's own audit visits (logged per run in `STATE.md`); read `analytics_events.input` only where `value <> ''`
+   customers. Read the funnel counts first (`funnel_counts`: steps per day × page × device × channel, incl.
+   `sticky_book_clicked`; the main yardstick for picker and page changes). An empty morning is normal; before
+   calling tracking broken, POST a bad body to `/api/hp/visit` and `/api/analytics/funnel` with a phone user agent
+   (expect 400; curl's own UA is treated as a bot and gets 204). Exclude bots, `gclid like 'test%'` and the loop's own audit visits (logged per run in `STATE.md`); read `analytics_events.input` only where `value <> ''`
    (`booking-service` is always filled); treat desktop direct as probably internal until ROADMAP item 5 ships. Use
    the baseline table in `STATE.md` and update it. Compare with the previous period and with the numbers each shipped change was meant to move (in
    `DONE.md`). Judge your past changes: kept, improved or reverted.
@@ -68,7 +72,8 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    (Swedish headlight/car-care firms, mobile car services, booking flows of top local-service sites), the own funnel
    on mobile (use the built-in browser at 375px), copy and offers, trust and proof, speed, SEO pages for real search
    demand (use `seo-pro`), chat/Lumi quality (read recent chats, aggregates only), emails, admin tools that help Teo
-   close more, automations, partnerships (garages, besiktning stations, car dealers). Use skills such as `cro`,
+   close more, automations, partnerships (garages, besiktning stations, car dealers). Every run also does a short legal pass on what visitors see (prices, "ord."/strike-through, scarcity,
+   guarantees, claims in Lumi's knowledge) against the Floor and prisinformationslagen 7 a §. Use skills such as `cro`,
    `pricing`, `referrals`, `lead-magnets`, `ux-writing`, `seo-pro`, `ui-ux-pro-max`. Add at least 3 new buildable items
    per run to `ROADMAP.md`, each with source, hypothesis and the metric it should move. Check `DONE.md` first so
    nothing is proposed twice.
@@ -81,10 +86,14 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    Live verification: never type into the live booking, chat, gift-card or callback forms and never accept the
    Analys consent (typing creates a `dropped_visitors` lead). Tap-only checks on the live site; anything with typing
    runs on a local build (`npm run build && npm start`).
-   Measurement: custom `dataLayer` events do not reach GA4 yet (ROADMAP 2), and heatmap/input data needs consent.
+   Measurement: site events reach GA4 since 2026-12-08 only through `trackSiteEvent` (lib/analytics/siteEvent.ts;
+   the GTM container is dead), so new events use it; heatmap/input data needs consent.
    New sales paths get a `countFunnelStep()` call (lib/analytics/funnelClient.ts; add the step to funnelSteps.ts
    and the migration's check list). Until `funnel_counts` has rows, judge changes on bookings; scroll depth and input rows
    are consent-gated since 2026-12-07 and only show a trend.
+   Unattended runs may be refused `preview_start` for the local build; then verify on the live site after the
+   deploy (scroll and look only). If a Vercel build fails on code that builds locally (e.g. the Turbopack
+   next/font error "queries have exactly one entry"), push an empty commit to retry before debugging.
    Local preview: the `headpol-local` entry in New folder/.claude/launch.json runs `next start` on the last build
    (no Supabase env, so APIs fail quietly). The hidden pane has no window focus, so `.focus()` fires no focus
    events: dispatch `focusin` to test focus handlers.
@@ -113,6 +122,11 @@ tools, switching your own features on or off, reverting your own changes. Record
 from); write the reason for any price change in the report.
 
 ## Changes to these instructions
+
+- 2026-12-08 (run 3): Load checks `git log` for other sessions and commits with explicit paths; Measure
+  explains that an empty morning is normal and how to test the endpoints; Discover adds a legal pass every run
+  (the site had illegal strike-through prices for 3 months); Build adds the live-verify fallback and the Vercel
+  next/font retry. Why: each cost time or was found in run 3.
 
 - 2026-12-07: first version, written from the owner's request.
 - 2026-12-07: owner added the "Never edit" section: the 60 kr/day Google Ads limit can never be raised or edited.

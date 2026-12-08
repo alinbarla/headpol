@@ -45,3 +45,23 @@ What worked, what didn't, and why. Read at the start of every run; append at the
 - The `gsc_*` MCP tools fail with an SSL error two runs in a row; the CLI (`cli.py gsc-top`) works. Use the CLI.
 - Ads 12-07: the whole 60 kr went in 3 evening clicks at ~19 kr (budget-lost IS 75 % after the 19:00 restart).
   A full normal day (12-05) was 7 clicks at 11.5 kr. Judge CPC on full days only.
+
+## Run 3 (2026-12-08, 10:07 scheduled run)
+
+- `funnel_counts` had 0 rows and `analytics_sessions` had none since 23:37 the night before. Not a bug: the
+  endpoints answer 400 to a bad body with a browser user agent (curl's UA counts as a bot and gets 204, which looks
+  like "tracking off"), runtime logs only show cold starts and crawlers, and Ads had 33 impressions / 0 clicks.
+  Tuesday mornings can simply be empty. Test endpoints with a phone UA before calling tracking broken.
+- On phones the header shows only the logo and "Meny" (the "Boka" link is in the closed menu), so after the hero
+  there was no visible way to book until the form ~9 300 px down. Shipped a sticky "Boka tid · 899 kr" + call bar.
+- The site showed struck-through "before" prices (1499/2499/3499 kr) since 2026-09-19, while 899/1899/2599 kr has
+  always been the price. That breaks prisinformationslagen 7 a § (a reference price must be the lowest price of
+  the last 30 days) and the Floor's "no misleading prices". Lumi also called them "ordinarie". Removed everywhere;
+  the hero sticker now says "Fast pris". Check every new price element against this rule.
+- Another session worked in the same checkout during the run (GA4 event forwarding, 5d7f582) and its commit swept
+  in one of my uncommitted hunks. Commit with explicit paths, pull before writing docs, and expect other sessions to
+  edit `docs/sales-loop/` too (it closed ROADMAP 2).
+- The unattended run could not start the local preview (`preview_start headpol-local` was refused). Live
+  verification after deploy (scroll and tap only) is the fallback.
+- A Vercel production build failed with a Turbopack next/font error ("next/font/google queries have exactly one
+  entry") on a commit that built fine locally; the deploy 3 minutes earlier was fine. Retry with an empty commit.

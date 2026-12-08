@@ -7,3 +7,8 @@ One line per item: date · shipped / decided / dropped / reverted · what · met
 - 2026-12-07 · decided · baseline funnel written to STATE.md (ROADMAP item 1 of the first version) · — · docs
 - 2026-12-08 · shipped · cookieless funnel counters (booking seen/date/time/details/submit, phone, chat, callback, gift card, quote) per day × page × device × channel; privacy text sv+en · makes the funnel measurable (migration applied the same day) · b53cf01
 - 2026-12-08 · decided · no Ads change (partial day after the pause); max-CPC ceiling decision after 12-10 · — · docs
+- 2026-12-08 · shipped · sticky mobile booking bar ("Boka tid · pris" + call) after the hero, hidden near the form/footer; counted as sticky_book_clicked (migration 202612100001 applied) · mobile booking_seen/date_picked and mobile bookings · 1e64a0d
+- 2026-12-08 · shipped · removed struck-through "before" prices (1499/2499/3499 kr) from hero, service cards, /priser, picker, FAQ, PPF pages, Lumi's knowledge and JSON-LD; hero sticker now "Fast pris" (prisinformationslagen 7 a §) · legal risk off; watch conversion on "/" and /priser · 1e64a0d (picker line went out in 5d7f582)
+- 2026-12-08 · decided · no Ads change in run 3 (12-07 reviewed in run 2; today 33 impressions, 0 clicks by 11:00; "polerkit"/"slipa" already negatives) · — · docs
+- 2026-12-08 · shipped · sticky bar rechecks on page-height changes; sticky_book_click to GA4 · GA4 signal · cd32b88
+- 2026-12-08 · shipped · honest price anchor in the picker (fixed price, VAT; new headlights 5 000–20 000 kr each) · booking_seen → date_picked · de1ceb5
