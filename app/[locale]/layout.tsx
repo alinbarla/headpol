@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Libre_Franklin, Public_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { GoogleTagManager } from "@/components/analytics/GoogleTagManager";
 import {
@@ -34,22 +34,26 @@ import { LazyChatWidget } from "@/components/chat/LazyChatWidget";
 import { getChatSettings, isAiConfigured } from "@/lib/chat/settings";
 import "../globals.css";
 
-// Both families are variable fonts: Google serves one file for every weight
-// requested, so a single preloaded file per family covers all weights above
-// the fold and no weight swaps in after first paint (which shifted the hero).
-const libreFranklin = Libre_Franklin({
+// Both families are variable fonts: one preloaded file per family covers every
+// weight, so no weight swaps in after first paint (which shifted the hero).
+// Self-hosted (app/fonts, Latin subset from @fontsource-variable, OFL) since
+// 2026-12-08: next/font/google downloads at build time and failed Vercel
+// builds four times that day ("queries have exactly one entry").
+const libreFranklin = localFont({
+  src: "../fonts/libre-franklin-latin-wght-normal.woff2",
   variable: "--font-libre",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: "100 900",
+  style: "normal",
   display: "swap",
   preload: true,
   fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],
 });
 
-const publicSans = Public_Sans({
+const publicSans = localFont({
+  src: "../fonts/public-sans-latin-wght-normal.woff2",
   variable: "--font-public",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: "100 900",
+  style: "normal",
   display: "swap",
   preload: true,
   fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],

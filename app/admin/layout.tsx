@@ -1,14 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Public_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "@/components/shadcn/sonner";
 import { GoogleTagManager } from "@/components/analytics/GoogleTagManager";
 import "../globals.css";
 
-const publicSans = Public_Sans({
+// Self-hosted like the public site (see app/[locale]/layout.tsx).
+const publicSans = localFont({
+  src: "../fonts/public-sans-latin-wght-normal.woff2",
   variable: "--font-public",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "100 900",
+  style: "normal",
   display: "swap",
 });
 

@@ -65,3 +65,5 @@ What worked, what didn't, and why. Read at the start of every run; append at the
   verification after deploy (scroll and tap only) is the fallback.
 - A Vercel production build failed with a Turbopack next/font error ("next/font/google queries have exactly one
   entry") on a commit that built fine locally; the deploy 3 minutes earlier was fine. Retry with an empty commit.
+- 2026-12-08: the next/font/google Vercel failures (4 that day: 872ddcd, 5d7f582, 1e64a0d, 4662c39) are gone for good:
+  fonts are self-hosted in app/fonts via next/font/local. No more empty-commit retries; a font error now is a real bug.
