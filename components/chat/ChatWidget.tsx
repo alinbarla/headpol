@@ -21,6 +21,7 @@ import { CallbackForm } from "@/components/chat/CallbackForm";
 import { PhotoPickError, resizePhoto } from "@/components/chat/resizePhoto";
 import { PHOTO_PLACEHOLDER } from "@/lib/chat/photo";
 import { ChatTeaser, OPENED_KEY } from "@/components/chat/ChatTeaser";
+import { trackSiteEvent } from "@/lib/analytics/siteEvent";
 
 /**
  * Website chat: the AI receptionist answers first, "Prata med Teo" (or the
@@ -74,8 +75,7 @@ function save(state: Stored) {
 }
 
 function track(event: string) {
-  const w = window as unknown as { dataLayer?: unknown[] };
-  w.dataLayer?.push({ event });
+  trackSiteEvent(event);
 }
 
 function mergeLines(current: ChatLine[], incoming: ChatLine[]): ChatLine[] {

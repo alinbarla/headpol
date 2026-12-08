@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { trackSiteEvent } from "@/lib/analytics/siteEvent";
 
 /** The dialog (and chat.css) load on the first click, not with the page. */
 const CallbackDialog = dynamic(
@@ -31,8 +32,7 @@ export function CallbackButton({
         className={className}
         aria-haspopup="dialog"
         onClick={() => {
-          const w = window as unknown as { dataLayer?: unknown[] };
-          w.dataLayer?.push({ event: "callback_open" });
+          trackSiteEvent("callback_open");
           setOpen(true);
         }}
       >

@@ -14,6 +14,7 @@ import {
   type BusinessField,
 } from "@/lib/callbacks/business";
 import { normalizeSwedishPhone } from "@/lib/callbacks/shared";
+import { trackSiteEvent } from "@/lib/analytics/siteEvent";
 
 /**
  * "Begär offert" on /foretag. Posts to /api/callback/business, which puts the
@@ -26,8 +27,7 @@ type Values = Record<BusinessField, string>;
 const EMPTY: Values = { company: "", name: "", phone: "", email: "", fleet: "", message: "" };
 
 function track(event: string) {
-  const w = window as unknown as { dataLayer?: unknown[] };
-  w.dataLayer?.push({ event });
+  trackSiteEvent(event);
 }
 
 function check(values: Values): Partial<Record<BusinessField, string>> {

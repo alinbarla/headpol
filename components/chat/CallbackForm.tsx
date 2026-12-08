@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { TEAM_NAME } from "@/lib/chat/core";
 import { CONTACT_PHONE, CONTACT_PHONE_DISPLAY } from "@/lib/booking";
+import { trackSiteEvent } from "@/lib/analytics/siteEvent";
 import {
   CALLBACK_WHEN,
   WHEN_LABEL_SV,
@@ -22,8 +23,7 @@ import {
 const PHONE_ERROR = "Skriv ett svenskt telefonnummer, t.ex. 070-123 45 67.";
 
 function track(event: string) {
-  const w = window as unknown as { dataLayer?: unknown[] };
-  w.dataLayer?.push({ event });
+  trackSiteEvent(event);
 }
 
 export function CallbackForm({

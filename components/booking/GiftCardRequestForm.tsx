@@ -8,6 +8,7 @@ import { CircleCheckIcon } from "lucide-react";
 import { CONTACT_PHONE, CONTACT_PHONE_DISPLAY, formatOre } from "@/lib/booking";
 import { normalizeSwedishPhone } from "@/lib/callbacks/shared";
 import { PRODUCT_LIST } from "@/lib/products";
+import { trackSiteEvent } from "@/lib/analytics/siteEvent";
 
 /**
  * "Beställ presentkort" on /presentkort. Posts to /api/giftcards/request,
@@ -36,8 +37,7 @@ const PRESETS = PRODUCT_LIST.map((product) => ({
 }));
 
 function track(event: string) {
-  const w = window as unknown as { dataLayer?: unknown[] };
-  w.dataLayer?.push({ event });
+  trackSiteEvent(event);
 }
 
 export function GiftCardRequestForm() {

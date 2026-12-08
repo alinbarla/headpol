@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Avatar } from "@/components/chat/Avatar";
 import { ASSISTANT_NAME, TEAM_NAME } from "@/lib/chat/core";
+import { trackSiteEvent } from "@/lib/analytics/siteEvent";
 
 /**
  * "Lumi speaks first": a small static bubble next to the launcher after 20 s
@@ -80,8 +81,7 @@ function blocked(): boolean {
 }
 
 function track(event: string) {
-  const w = window as unknown as { dataLayer?: unknown[] };
-  w.dataLayer?.push({ event });
+  trackSiteEvent(event);
 }
 
 export function ChatTeaser({

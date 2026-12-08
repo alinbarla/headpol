@@ -50,6 +50,7 @@ import {
 import { PpfAddOn } from "@/components/booking/PpfAddOn";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { trackSiteEvent } from "@/lib/analytics/siteEvent";
 import "react-day-picker/style.css";
 
 type BookingStatus = "idle" | "submitting" | "error" | "success";
@@ -72,8 +73,7 @@ type BookingsResponse = {
 
 /** Same dataLayer push the other booking forms use. */
 function track(event: string, extra?: Record<string, string | number | boolean>) {
-  const w = window as unknown as { dataLayer?: unknown[] };
-  w.dataLayer?.push({ event, ...extra });
+  trackSiteEvent(event, extra);
 }
 
 /**
@@ -617,7 +617,6 @@ export function BookingPicker({
                       {label}
                     </span>
                     <span className="mt-1 flex items-baseline gap-2 text-sm">
-                      <s className="text-text-muted">{product.listPriceLabel}</s>
                       <span className="font-semibold text-beam">
                         {product.priceLabel}/{product.unit}
                       </span>
