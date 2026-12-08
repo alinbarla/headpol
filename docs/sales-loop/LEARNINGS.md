@@ -30,3 +30,16 @@ What worked, what didn't, and why. Read at the start of every run; append at the
   pane runs requestAnimationFrame at ~3 fps, so rAF-based effects show up ~1–2 s late there. Poll `scrollY`, don't
   read it once.
 - Never type into the live booking form during audits: it creates a `dropped_visitors` lead.
+
+## Run 2 (2026-12-08, morning)
+
+- The site's Supabase project "rest" (rebwbmzaymjzssvcnhux, org psy) is **not reachable through the Supabase MCP**
+  (it lists only agency, digitaltlyft-admin, editoria-web). The loop cannot apply migrations itself; earlier ones
+  (0101–0104) were applied by the owner in the SQL Editor. So: ship code that tolerates the missing table, put the
+  migration file name under "Only the owner can do", and check next run with `db_query`.
+- `db_query`'s `claude_readonly` role sees only tables it was granted, so `information_schema` hides the rest
+  (chat_hits, business_leads looked "missing" but exist). New tables the loop must read need
+  `grant select … to claude_readonly` in their migration.
+- The `gsc_*` MCP tools fail with an SSL error two runs in a row; the CLI (`cli.py gsc-top`) works. Use the CLI.
+- Ads 12-07: the whole 60 kr went in 3 evening clicks at ~19 kr (budget-lost IS 75 % after the 19:00 restart).
+  A full normal day (12-05) was 7 clicks at 11.5 kr. Judge CPC on full days only.

@@ -35,8 +35,10 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
 - Data (read only): MCP server `stralkastarpolering-google` (load with ToolSearch "stralkastarpolering"): `db_query`
   for bookings, `analytics_sessions`, `analytics_events`, `dropped_visitors`, `callback_requests`, gift cards,
   chats; `gsc_*` Search Console; `ga4_*` Analytics; `ads_search` / `ads_campaign_report` Google Ads (read).
-- Schema changes: additive migrations in `supabase/migrations/`, applied with the Supabase MCP `apply_migration`
-  on the project the site uses (check `list_projects` / the repo's env names first). Wrap in
+- Schema changes: additive migrations in `supabase/migrations/`. The site's project "rest" (rebwbmzaymjzssvcnhux)
+  is NOT in the Supabase MCP's account, so the loop can't apply them: ship code that works without the migration,
+  list the file under "Only the owner can do" (he pastes it in the SQL Editor), and check with `db_query` next run.
+  Any table the loop must read needs `grant select … to claude_readonly` (that role only sees granted tables). Wrap in
   `begin; set local lock_timeout = '5s'; … commit;` and `notify pgrst, 'reload schema';`. Code must still work if
   the migration is missing (fallback on 42703 / PGRST204).
 - Earlier sales work and its rules: `docs/sales-tools/` (PLAN, ROADMAP, AUDITs), `docs/google-ads-plan.md`.
@@ -54,7 +56,8 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
 2. **Measure.** From the database (Stockholm dates, real bookings only, aggregates only): visitors, bookings,
    revenue, average order value, conversion rate per landing page and channel, booking funnel drop-off
    (`dropped_visitors`, `analytics_events`), chat → booking, callbacks → booking, gift cards issued/redeemed, repeat
-   customers. Exclude bots, `gclid like 'test%'` and the loop's own audit visits (logged per run in `STATE.md`); read `analytics_events.input` only where `value <> ''`
+   customers. Read the funnel counts first (`funnel_counts`, once migrated: steps per day × page × device × channel; the
+   main yardstick for picker and page changes). Exclude bots, `gclid like 'test%'` and the loop's own audit visits (logged per run in `STATE.md`); read `analytics_events.input` only where `value <> ''`
    (`booking-service` is always filled); treat desktop direct as probably internal until ROADMAP item 5 ships. Use
    the baseline table in `STATE.md` and update it. Compare with the previous period and with the numbers each shipped change was meant to move (in
    `DONE.md`). Judge your past changes: kept, improved or reverted.
@@ -79,8 +82,12 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    Analys consent (typing creates a `dropped_visitors` lead). Tap-only checks on the live site; anything with typing
    runs on a local build (`npm run build && npm start`).
    Measurement: custom `dataLayer` events do not reach GA4 yet (ROADMAP 2), and heatmap/input data needs consent.
-   Until a cookieless funnel counter exists (ROADMAP 1), judge changes on bookings; scroll depth and input rows
+   New sales paths get a `countFunnelStep()` call (lib/analytics/funnelClient.ts; add the step to funnelSteps.ts
+   and the migration's check list). Until `funnel_counts` has rows, judge changes on bookings; scroll depth and input rows
    are consent-gated since 2026-12-07 and only show a trend.
+   Local preview: the `headpol-local` entry in New folder/.claude/launch.json runs `next start` on the last build
+   (no Supabase env, so APIs fail quietly). The hidden pane has no window focus, so `.focus()` fires no focus
+   events: dispatch `focusin` to test focus handlers.
    The preview pane throttles requestAnimationFrame (~3 fps) and `html` has `scroll-behavior: smooth`: script
    scrolls need `behavior: 'instant'`, and timing measured there is not what a phone sees.
 5. **Keep going, no time limit.** Don't stop after one change. Keep discovering and building until every roadmap
@@ -120,3 +127,7 @@ from); write the reason for any price change in the report.
   plan-only rule for recommendations, the broad match / AI Max ban, the "bigger changes only when the plan allows"
   rule and the documented-follow-up rule for uploading real conversions. Kept only what the owner asked for (60 kr
   cap, his product and channel decisions) and what is law, money or account safety.
+- 2026-12-08 (run 2): migrations are applied by the owner (the loop can't reach project "rest"), with the
+  readonly grant; funnel counts are the first thing to read in Measure; new sales paths get a funnel step; local
+  preview recipe and the focus caveat. In ADS.md: use the Search Console CLI (the MCP gsc tools fail with SSL),
+  judge CPC on full days only. Why: each cost time in run 2.

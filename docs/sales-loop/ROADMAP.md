@@ -5,13 +5,12 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
 
 ## Open
 
-1. **Cookieless booking-funnel counters.** Source: run 1 (2026-12-07) found that custom dataLayer events
-   (`ppf_add_on`, `booking_date_selected`, gift-card events) never reach GA4 (GA4 28 d shows only automatic events,
-   `form_start` 1, `purchase` 1), and since 2026-12-07 the heatmap/input data needs Analys consent. So the picker
-   steps cannot be measured at all. Hypothesis: aggregate counters per day × page × device × step (booking section
-   seen, date picked, time picked, details started, submitted), no IDs, no cookies, stored server-side like the
-   cookieless visit counts, let every later change be judged. Metric: makes the funnel measurable; ship before any
-   bigger picker redesign. Check the consent banner text covers it (aggregate, no personal data).
+1. **Cookieless booking-funnel counters: code shipped 2026-12-08, waiting on the owner's migration.** Steps
+   counted per day × page × device × channel: booking_seen, date_picked, time_picked, details_started,
+   submit_clicked, phone_clicked (table `funnel_counts`, endpoint `/api/analytics/funnel`). Nothing is stored until
+   the owner runs `supabase/migrations/202612090001_funnel_counts.sql` in the SQL Editor (the loop can't reach the
+   "rest" project). Next run: `select step, device, channel, sum(n) from funnel_counts group by 1,2,3`; once
+   rows appear, this becomes the yardstick for items 3 and 6.
 2. **GTM "All anal" event (78 in 28 d) and dataLayer → GA4 forwarding.** Source: GA4 eventName report, run 1.
    Hypothesis: a misnamed GTM tag sends a junk event and no tag forwards our custom events, so GA4/Ads can't see
    micro-conversions. Needs the GTM container (UI only; check whether the API tools reach it, else "Only the owner").
@@ -27,6 +26,22 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
 5. **Desktop direct traffic is mostly internal.** Source: 105 desktop direct sessions in 30 d, 0 bookings. Hypothesis:
    owner/team visits inflate the baseline; flag known internal visitors (admin cookie → `is_internal`) so
    conversion rates are true. Metric: honest denominator.
+
+6. **Admin "Bokningssteg" card.** Source: run 2. Hypothesis: Teo (and the loop) sees where visitors stop (seen →
+   date → time → details → submit, by device/channel, 7 and 30 d) on the admin home, so fixes target the real
+   leak. Metric: decisions backed by the counts. Build after item 1's table has a few days of rows.
+7. **Count the other ways to buy.** Source: run 2 (only the picker and phone links are counted). Hypothesis: chat
+   opened, callback sent, gift card requested and business quote sent are real sales paths; counting them per
+   page/channel shows which pages sell. Metric: complete path counts. Small: add steps + calls in the 4 forms.
+8. **Home page ranking for "strålkastarpolering".** Source: Search Console 28 d to 12-07: the head term has 219
+   impressions at position 7.4 (CTR 1.8 %), the home page 1 049 impressions at 6.1 (CTR 2.9 %); the title is
+   already on target, so it's a ranking problem. Hypothesis: stronger internal links with that anchor from the
+   cluster pages and a short "Vad är strålkastarpolering?" block on "/" lift it into the top 3. Metric: GSC
+   position and clicks for the query (use `seo-pro`).
+9. **Ads: more clicks per 60 kr.** Source: Ads 12-05 (full day) 7 clicks at 11.5 kr vs 12-07 evening 3 at 19 kr
+   under a 20 kr max-CPC ceiling. Hypothesis: a lower ceiling (≈ 12–14 kr) buys more ad visits a day while there
+   are no conversions to bid on. Decide in the Ads review once there are 3 full days after the 12-07 restart.
+   Metric: ad sessions/day and paid bookings.
 
 ## Shipped
 

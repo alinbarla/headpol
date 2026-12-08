@@ -57,11 +57,12 @@
    otherwise in the plan; on 2026-12-07 the owner removed the second Polering RSA, saying "renovering" can mean a
    bathroom and "lyktor" can mean buying new lights, then approved "Polera billyktor i Stockholm" as a headline in
    the remaining RSA; Polering keeps one RSA until the owner says otherwise), sitelinks/callouts/snippets/price assets valid and pointing at the right pages.
-6. Bidding: pick the strategy and targets the data supports, as often and as far as you judge right; know the
+6. Bidding: judge CPC and clicks on full days only (a restart or pause day spends the budget in a few hours). Pick the strategy and targets the data supports, as often and as far as you judge right; know the
    learning periods and conversion delay.
 7. Recommendations: apply the ones that help, dismiss the rest with a reason. Broad match, AI Max and other AI
    features are your call. (The tools can't switch on auto-apply.)
-8. Search Console (28 days vs previous 28): top queries/pages, low-CTR pages with many impressions, queries at
+8. Search Console (28 days vs previous 28; the MCP `gsc_*` tools fail with an SSL error, so use the CLI
+   `cli.py gsc-top --dimension page|query`): top queries/pages, low-CTR pages with many impressions, queries at
    position 5–20 a page could win, indexing and sitemap problems, Core Web Vitals, ad landing pages indexed.
 9. Connect them: searches that convert in Ads with no strong organic page and the reverse; landing-page message match.
 10. Google vs our data (Stockholm dates, real bookings only, aggregates): bookings and revenue per day and channel;
