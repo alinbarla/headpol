@@ -62,7 +62,6 @@ type ServiceItem = {
   title: string;
   description: string;
   price: string;
-  oldPrice?: string;
   href: string;
   badge?: string;
 };
@@ -155,19 +154,13 @@ export async function ServicesSection() {
                 <p className="mt-3 text-sm leading-relaxed text-text-secondary">
                   {item.description}
                 </p>
-                {item.oldPrice ? (
-                  <div className="mt-6">
-                    <PriceSticker
-                      oldPrice={item.oldPrice}
-                      price={item.price}
-                      unit={t("priceUnit")}
-                    />
-                  </div>
-                ) : (
-                  <p className="headline-display mt-6 text-2xl font-bold text-beam">
-                    {item.price}
-                  </p>
-                )}
+                <div className="mt-6">
+                  <PriceSticker
+                    label={t("priceLabel")}
+                    price={item.price}
+                    unit={t("priceUnit")}
+                  />
+                </div>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                   <Button
                     href={item.href}

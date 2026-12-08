@@ -9,6 +9,7 @@ import {
 import { DeferredGoogleTagManager } from "@/components/analytics/DeferredGoogleTagManager";
 import { GTM_ID } from "@/lib/seo";
 import { AttributionCapture } from "@/components/analytics/AttributionCapture";
+import { MobileBookBar } from "@/components/booking/MobileBookBar";
 import { LazyHeatmapTracker } from "@/components/analytics/LazyHeatmapTracker";
 import { LazyReplayBridge } from "@/components/analytics/LazyReplayBridge";
 import { getAdminOrigins } from "@/lib/analytics/origins";
@@ -184,6 +185,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         <GrainOverlay />
         <NextIntlClientProvider messages={messages}>
           {children}
+          <MobileBookBar />
         </NextIntlClientProvider>
         <CookiePanel
           privacyHref="/integritetspolicy"

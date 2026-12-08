@@ -339,7 +339,6 @@ export const HUB_PAGES: ClusterDoc[] = [
         title: PRODUCTS.polering.nameSv,
         description:
           "Slipning, polering och UV-skydd av båda strålkastarna. Vi kommer till din adress. Ingen startavgift och ingen milersättning inom området.",
-        oldPrice: PRODUCTS.polering.listPriceLabel,
         price: PRODUCTS.polering.priceLabel,
         unit: PRODUCTS.polering.unit,
         badge: "Mest bokad",
@@ -360,7 +359,6 @@ export const HUB_PAGES: ClusterDoc[] = [
         title: PRODUCTS.ppf.nameSv,
         description:
           "Skyddsfolie på båda strålkastarna. Passar när glaset redan är klart, eller som extra skydd efter polering.",
-        oldPrice: PRODUCTS.ppf.listPriceLabel,
         price: PRODUCTS.ppf.priceLabel,
         unit: PRODUCTS.ppf.unit,
         includes: [
@@ -378,7 +376,6 @@ export const HUB_PAGES: ClusterDoc[] = [
         title: PRODUCTS["polering-ppf"].nameSv,
         description:
           "Vi polerar först och lägger PPF-folie samma besök. 199 kr billigare än att boka dem var för sig.",
-        oldPrice: PRODUCTS["polering-ppf"].listPriceLabel,
         price: PRODUCTS["polering-ppf"].priceLabel,
         unit: PRODUCTS["polering-ppf"].unit,
         featured: true,
@@ -450,7 +447,7 @@ export const HUB_PAGES: ClusterDoc[] = [
     kind: "service-ppf",
     title: "PPF-folie för strålkastare – 1899 kr/par, Stockholm",
     description:
-      "PPF-folie på strålkastare i Stockholms län: 1899 kr/par (ord. 2499 kr). TPU-skydd mot stenskott och ny UV-skada. Vi kommer till din adress.",
+      "PPF-folie på strålkastare i Stockholms län: 1899 kr/par. TPU-skydd mot stenskott och ny UV-skada. Vi kommer till din adress.",
     h1: "PPF-folie för strålkastare",
     lead: "PPF är en klar TPU-folie som sitter på strålkastarglaset. Den tar stenskott och ny UV-belastning så att polykarbonatet under inte oxiderar om. Det är inte samma sak som UV-keramiskt skydd efter polering — folien är ett fysiskt skikt, inte en beläggning.",
     sections: [
@@ -483,7 +480,7 @@ export const HUB_PAGES: ClusterDoc[] = [
       {
         heading: "Pris och bokning",
         paragraphs: [
-          "PPF-folie kostar 1899 kr för båda strålkastarna, ned från 2499 kr. Moms och 12 månaders garanti ingår. Samma pris i hela området vi tar. Boka i kalendern eller ring.",
+          "PPF-folie kostar 1899 kr för båda strålkastarna. Moms och 12 månaders garanti ingår. Samma pris i hela området vi tar. Boka i kalendern eller ring.",
         ],
       },
     ],
@@ -511,7 +508,7 @@ export const HUB_PAGES: ClusterDoc[] = [
       {
         question: "Vad kostar PPF-folie för strålkastare?",
         answer:
-          "1899 kr för båda sidorna, ned från 2499 kr. Paketet med polering samma besök kostar 2599 kr.",
+          "1899 kr för båda sidorna. Paketet med polering samma besök kostar 2599 kr.",
       },
     ],
     related: [
@@ -527,7 +524,7 @@ export const HUB_PAGES: ClusterDoc[] = [
     kind: "service-combo",
     title: "Polering + PPF – 2599 kr/par, 12 mån garanti",
     description:
-      "Polera strålkastare och lägg PPF-folie samma besök i Stockholm: 2599 kr/par (ord. 3499 kr). Sparar 199 kr mot att boka var för sig.",
+      "Polera strålkastare och lägg PPF-folie samma besök i Stockholm: 2599 kr/par. Sparar 199 kr mot att boka var för sig.",
     h1: "Polering + PPF för strålkastare",
     lead: "Paketet är ett besök: vi tar bort oxidationen, polerar till klar yta och lägger PPF-folie ovanpå. Du betalar 2599 kr för paret — 199 kr mindre än 899 + 1899 om du bokar jobben separat.",
     sections: [
@@ -559,7 +556,7 @@ export const HUB_PAGES: ClusterDoc[] = [
       {
         heading: "Pris",
         paragraphs: [
-          "2599 kr för paret, ned från 3499 kr. Moms och 12 månaders garanti ingår. Samma pris i hela Stockholmsområdet vi tar. Boka paketet i kalendern.",
+          "2599 kr för paret. Moms och 12 månaders garanti ingår. Samma pris i hela Stockholmsområdet vi tar. Boka paketet i kalendern.",
         ],
       },
     ],
@@ -706,7 +703,7 @@ export const HUB_PAGES: ClusterDoc[] = [
       {
         question: "Vad kostar PPF-folie för strålkastare?",
         answer:
-          "1899 kr för båda strålkastarna, ned från 2499 kr. Gulnade glas måste poleras först — då är paketet polering + PPF 2599 kr.",
+          "1899 kr för båda strålkastarna. Gulnade glas måste poleras först — då är paketet polering + PPF 2599 kr.",
       },
       {
         question: "Vad är skillnaden mellan PPF och UV-keramiskt skydd?",

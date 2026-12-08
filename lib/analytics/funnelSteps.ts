@@ -16,6 +16,7 @@ export const FUNNEL_STEPS = [
   "callback_sent",
   "giftcard_requested",
   "quote_sent",
+  "sticky_book_clicked",
 ] as const;
 
 export type FunnelStep = (typeof FUNNEL_STEPS)[number];

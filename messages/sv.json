@@ -19,6 +19,8 @@
     "booking": "Boka",
     "contact": "Kontakt",
     "menu": "Meny",
+    "bookTime": "Boka tid",
+    "callUs": "Ring oss på {phone}",
     "giftCards": "Presentkort"
   },
   "hero": {
@@ -31,7 +33,7 @@
     "offersLabel": "Boka en tjänst",
     "ctaPrimary": "Ring nu – vi kommer till dig!",
     "ctaSecondary": "Boka tid",
-    "oldPrice": "1499kr",
+    "priceLabel": "Fast pris",
     "price": "899kr",
     "priceUnit": "par",
     "scroll": "Scrolla",
@@ -153,6 +155,7 @@
     "exampleNote": "Tjänster & priser",
     "guaranteeNote": "Alla priser är per par, inklusive moms. 12 månaders garanti. Polering 899 kr, PPF 1899 kr, paket 2599 kr.",
     "priceUnit": "par",
+    "priceLabel": "Fast pris",
     "chipPolering": "Polering",
     "chipPpf": "PPF",
     "chipCombo": "Paket",
@@ -161,7 +164,6 @@
         "id": "polering",
         "title": "Polering",
         "description": "Slipning, polering och UV-keramiskt skydd för båda strålkastarna. Vi kommer till dig.",
-        "oldPrice": "1499kr",
         "price": "899kr",
         "href": "/stralkastarpolering",
         "badge": "Mest bokad"
@@ -170,7 +172,6 @@
         "id": "ppf",
         "title": "PPF-folie",
         "description": "Skyddsfolie på båda strålkastarna. Skyddar mot stenskott och ny UV-skada när glaset redan är klart.",
-        "oldPrice": "2499kr",
         "price": "1899kr",
         "href": "/ppf"
       },
@@ -178,7 +179,6 @@
         "id": "polering-ppf",
         "title": "Polering + PPF",
         "description": "Vi polerar först och lägger PPF-folie samma besök. Sparar 199 kr mot att boka dem var för sig.",
-        "oldPrice": "3499kr",
         "price": "2599kr",
         "href": "/polering-ppf",
         "badge": "Paket · spara 199 kr"
@@ -264,7 +264,7 @@
       },
       {
         "question": "Vad kostar det att polera strålkastarna?",
-        "answer": "Polering av båda strålkastarna kostar 899 kr/par (ord. 1499 kr). PPF-folie 1899 kr/par (ord. 2499 kr). Polering + PPF samma besök 2599 kr/par (ord. 3499 kr). UV-skydd och 12 månaders garanti ingår i poleringen."
+        "answer": "Polering av båda strålkastarna kostar 899 kr/par. PPF-folie 1899 kr/par. Polering + PPF samma besök 2599 kr/par. UV-skydd och 12 månaders garanti ingår i poleringen."
       },
       {
         "question": "Vad är PPF-folie på strålkastare?",
@@ -280,7 +280,7 @@
       },
       {
         "question": "Vad kostar PPF-folie för strålkastare?",
-        "answer": "PPF-folie på båda strålkastarna kostar 1899 kr/par (ord. 2499 kr). Vill du polera och lägga folie samma besök är paketet 2599 kr/par. Moms och 12 månaders garanti ingår. Vi kommer till din adress i Stockholms län.",
+        "answer": "PPF-folie på båda strålkastarna kostar 1899 kr/par. Vill du polera och lägga folie samma besök är paketet 2599 kr/par. Moms och 12 månaders garanti ingår. Vi kommer till din adress i Stockholms län.",
         "href": "/ppf",
         "linkLabel": "Pris och bokning för PPF-folie"
       },

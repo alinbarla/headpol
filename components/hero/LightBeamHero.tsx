@@ -74,7 +74,7 @@ export async function LightBeamHero({
               <HeroShowcaseImage />
               <div className="absolute -bottom-5 left-3 z-10 sm:left-6">
                 <PriceSticker
-                  oldPrice={t("oldPrice")}
+                  label={t("priceLabel")}
                   price={t("price")}
                   unit={t("priceUnit")}
                 />

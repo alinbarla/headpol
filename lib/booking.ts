@@ -4,7 +4,6 @@ export const CONTACT_PHONE_DISPLAY = "076-344 11 68";
 
 /** Pair price shown on the flyer and in booking emails. */
 export const BOOKING_PRICE = "899kr/par";
-export const BOOKING_OLD_PRICE = "1499kr/par";
 
 /**
  * Weekly hours, weekdays and the booking horizon used to be constants here.

@@ -57,9 +57,9 @@ export function PriceCards({
             </p>
 
             <div className="mt-6">
-              {tier.oldPrice && tier.unit ? (
+              {tier.unit ? (
                 <PriceSticker
-                  oldPrice={tier.oldPrice}
+                  label="Fast pris"
                   price={tier.price}
                   unit={tier.unit}
                 />

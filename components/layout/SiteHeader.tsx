@@ -12,7 +12,7 @@ import { routing } from "@/lib/i18n";
  * form while the browser shows "/…". Comparing without it keeps both renders
  * the same.
  */
-function visiblePath(pathname: string): string {
+export function visiblePath(pathname: string): string {
   for (const locale of routing.locales) {
     if (pathname === `/${locale}`) return "/";
     if (pathname.startsWith(`/${locale}/`)) {

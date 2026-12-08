@@ -19,6 +19,8 @@
     "booking": "Book",
     "contact": "Contact",
     "menu": "Menu",
+    "bookTime": "Book a time",
+    "callUs": "Call us on {phone}",
     "giftCards": "Gift cards"
   },
   "hero": {
@@ -31,7 +33,7 @@
     "offersLabel": "Book a service",
     "ctaPrimary": "Call now — we come to you!",
     "ctaSecondary": "Book a time",
-    "oldPrice": "1499kr",
+    "priceLabel": "Fixed price",
     "price": "899kr",
     "priceUnit": "pair",
     "scroll": "Scroll",
@@ -153,6 +155,7 @@
     "exampleNote": "Services & pricing",
     "guaranteeNote": "All prices are per pair, including VAT. 12-month warranty. Polishing 899 SEK, PPF 1899 SEK, package 2599 SEK.",
     "priceUnit": "pair",
+    "priceLabel": "Fixed price",
     "chipPolering": "Polishing",
     "chipPpf": "PPF",
     "chipCombo": "Package",
@@ -161,7 +164,6 @@
         "id": "polering",
         "title": "Polishing",
         "description": "Sanding, polishing and UV ceramic protection for both headlights. We come to you.",
-        "oldPrice": "1499kr",
         "price": "899kr",
         "href": "/stralkastarpolering",
         "badge": "Most booked"
@@ -170,7 +172,6 @@
         "id": "ppf",
         "title": "PPF film",
         "description": "Protection film on both headlights. Guards against stone chips and new UV damage when the lens is already clear.",
-        "oldPrice": "2499kr",
         "price": "1899kr",
         "href": "/ppf"
       },
@@ -178,7 +179,6 @@
         "id": "polering-ppf",
         "title": "Polishing + PPF",
         "description": "We polish first and apply PPF film in the same visit. Save 199 SEK versus booking them separately.",
-        "oldPrice": "3499kr",
         "price": "2599kr",
         "href": "/polering-ppf",
         "badge": "Package · save 199 SEK"
@@ -244,7 +244,7 @@
       },
       {
         "question": "How much does it cost to restore headlights?",
-        "answer": "Polishing both headlights is 899 SEK/pair (was 1499). PPF film is 1899 SEK/pair (was 2499). Polishing + PPF in the same visit is 2599 SEK/pair (was 3499). UV protection and a 12-month warranty are included with polishing."
+        "answer": "Polishing both headlights is 899 SEK/pair. PPF film is 1899 SEK/pair. Polishing + PPF in the same visit is 2599 SEK/pair. UV protection and a 12-month warranty are included with polishing."
       },
       {
         "question": "What is PPF film on headlights?",
@@ -260,7 +260,7 @@
       },
       {
         "question": "How much does PPF film for headlights cost?",
-        "answer": "PPF film on both headlights is 1899 SEK/pair (was 2499). If you want polishing and film in the same visit the package is 2599 SEK/pair. VAT and a 12-month warranty are included. We come to your address in Stockholm County.",
+        "answer": "PPF film on both headlights is 1899 SEK/pair. If you want polishing and film in the same visit the package is 2599 SEK/pair. VAT and a 12-month warranty are included. We come to your address in Stockholm County.",
         "href": "/ppf",
         "linkLabel": "PPF film price and booking"
       },
@@ -282,7 +282,7 @@
       },
       {
         "question": "What's the difference versus replacing the headlights?",
-        "answer": "New headlights often cost several thousand SEK each plus fitting. Premium restoration gives you headlights like new for 899kr/pair, down from 1499kr/pair."
+        "answer": "New headlights often cost several thousand SEK each plus fitting. Premium restoration gives you headlights like new for 899kr/pair."
       },
       {
         "question": "Can I restore headlights myself?",

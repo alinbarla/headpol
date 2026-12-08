@@ -48,7 +48,6 @@ export type ClusterPriceTier = {
   title: string;
   description: string;
   price: string;
-  oldPrice?: string;
   unit?: string;
   featured?: boolean;
   badge?: string;

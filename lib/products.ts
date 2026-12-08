@@ -11,6 +11,11 @@ export type CatalogProduct = {
   id: ProductId;
   slug: string;
   priceOre: number;
+  /**
+   * Not shown anywhere. Never present it as a former or "ordinarie" price:
+   * prisinformationslagen 7 a § only allows a reference price that was really
+   * charged in the last 30 days, and priceOre has always been the price.
+   */
   listPriceOre: number;
   /** Compact UI label, e.g. "899kr". */
   priceLabel: string;

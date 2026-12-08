@@ -230,7 +230,6 @@ function websiteNode(locale: Locale) {
 function saleOffer(product: CatalogProduct): Record<string, unknown> {
   const url = localeUrl("sv", product.slug);
   const sale = String(Math.round(product.priceOre / 100));
-  const list = String(Math.round(product.listPriceOre / 100));
 
   return {
     "@type": "Offer",
@@ -245,15 +244,6 @@ function saleOffer(product: CatalogProduct): Record<string, unknown> {
     priceSpecification: [
       {
         "@type": "UnitPriceSpecification",
-        priceType: "https://schema.org/ListPrice",
-        price: list,
-        priceCurrency: NAP.currency,
-        valueAddedTaxIncluded: true,
-        unitText: "par",
-      },
-      {
-        "@type": "UnitPriceSpecification",
-        priceType: "https://schema.org/SalePrice",
         price: sale,
         priceCurrency: NAP.currency,
         valueAddedTaxIncluded: true,
