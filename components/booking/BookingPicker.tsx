@@ -625,6 +625,7 @@ export function BookingPicker({
                 );
               })}
             </div>
+            <p className="mt-3 text-xs leading-relaxed text-text-muted">{t("priceAnchor")}</p>
             {(serviceId === "polering" ||
               (serviceId === "polering-ppf" && ppfAdded)) && (
               <PpfAddOn

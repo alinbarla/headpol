@@ -351,6 +351,7 @@
     "title": "Boka strålkastarpolering",
     "subtitle": "Välj tjänst, datum och tid. Du får en bekräftelse på e-post och upptagna tider visas utgråade.",
     "selectService": "Välj tjänst",
+    "priceAnchor": "Fast pris per par, moms ingår. Jämför: en ny strålkastare kostar ofta 5 000–20 000 kr styck.",
     "selectDate": "Välj datum",
     "selectTime": "Välj tid",
     "yourDetails": "Dina uppgifter",
