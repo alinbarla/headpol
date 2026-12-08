@@ -1,5 +1,7 @@
 "use client";
 
+import { countFunnelStep } from "@/lib/analytics/funnelClient";
+
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { CircleCheckIcon } from "lucide-react";
@@ -76,6 +78,7 @@ export function BusinessQuoteForm() {
       });
       if (response.ok) {
         track("business_quote_request");
+        countFunnelStep("quote_sent");
         setDone(true);
         return;
       }

@@ -247,6 +247,9 @@ function PrivacySv() {
         Utan ditt samtycke räknar vi besök utan att spara eller läsa något i
         din webbläsare: sida, enhetstyp, trafikkälla (annons, sökning,
         hänvisning eller direkt), ungefärlig ort och en förkortad IP-adress.
+        Vi räknar också hur många som tar sig till bokningens steg (bokningen
+        visas, datum, tid, uppgifter, skicka, ringa) som ett antal per dag,
+        sida, enhetstyp och trafikkälla, utan något som kan knytas till dig.
         Trafikkällan följer med bokningen om du bokar under samma besök.
       </p>
       <p>
@@ -461,7 +464,10 @@ function PrivacyEn() {
         Without your consent we count visits without storing or reading
         anything in your browser: page, device type, traffic source (ad,
         search, referral or direct), approximate location and a shortened IP
-        address. The traffic source is attached to your booking if you book
+        address. We also count how many visitors reach each booking step
+        (booking shown, date, time, details, send, call) as a number per day,
+        page, device type and traffic source, with nothing that can be linked
+        to you. The traffic source is attached to your booking if you book
         during the same visit.
       </p>
       <p>

@@ -1,5 +1,7 @@
 "use client";
 
+import { countFunnelStep } from "@/lib/analytics/funnelClient";
+
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./chat.css";
@@ -395,6 +397,7 @@ export function ChatWidget({ aiOn, photoRequest = 0 }: { aiOn: boolean; photoReq
     if (!body || busy) return;
     setText("");
     track("chat_message");
+    countFunnelStep("chat_message_sent");
     void post("message", body);
   };
 
@@ -536,6 +539,7 @@ export function ChatWidget({ aiOn, photoRequest = 0 }: { aiOn: boolean; photoReq
     setOpen(on);
     if (on) {
       track("chat_open");
+      countFunnelStep("chat_opened");
       setTeaserGone(true);
       try {
         // Functional flag only: the teaser never shows again for this browser.
@@ -621,7 +625,7 @@ export function ChatWidget({ aiOn, photoRequest = 0 }: { aiOn: boolean; photoReq
             <button type="button" role="menuitem" onClick={showCallback}>
               Ring mig upp
             </button>
-            <a role="menuitem" href={PHONE_HREF} onClick={() => track("chat_call_click")}>
+            <a role="menuitem" href={PHONE_HREF} onClick={() => { track("chat_call_click"); countFunnelStep("phone_clicked"); }}>
               Ring {CONTACT_PHONE_DISPLAY}
             </a>
           </div>

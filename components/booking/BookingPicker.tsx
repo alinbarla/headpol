@@ -5,6 +5,7 @@ import { DayPicker, type Matcher } from "react-day-picker";
 import { sv, enGB } from "date-fns/locale";
 import { useLocale, useTranslations } from "next-intl";
 import { PhoneCallLink } from "@/components/analytics/PhoneCallLink";
+import { countFunnelStep } from "@/lib/analytics/funnelClient";
 import {
   analyticsSessionIdForBookingPost,
   attributionForBookingPost,
@@ -128,6 +129,7 @@ export function BookingPicker({
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const timeGridRef = useRef<HTMLDivElement>(null);
   const detailsRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const [bookedSlots, setBookedSlots] = useState<Set<string>>(new Set());
   const [availability, setAvailability] = useState<AvailabilityMap>({});
   const [rules, setRules] = useState<BookingRules>(DEFAULT_BOOKING_RULES);
@@ -452,8 +454,26 @@ export function BookingPicker({
     }
   }
 
+  // Cookieless funnel count: the booking section came on screen.
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || isSmootherly || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          countFunnelStep("booking_seen");
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isSmootherly]);
+
   async function handleBooking() {
     if (!selectedKey || !selectedTime || !detailsReady) return;
+    if (!isSmootherly) countFunnelStep("submit_clicked");
 
     setStatus("submitting");
     setErrorMessage(null);
@@ -554,7 +574,7 @@ export function BookingPicker({
   }
 
   return (
-    <section id="booking" className="section-anchor py-24 sm:py-32">
+    <section id="booking" ref={sectionRef} className="section-anchor py-24 sm:py-32">
       <Container>
         <div className="mb-12 max-w-2xl">
           <h2 className="headline-display text-4xl font-bold text-text-primary sm:text-5xl">
@@ -646,6 +666,7 @@ export function BookingPicker({
                     // Tapping the chosen date again clears it: nothing to reveal then.
                     if (date) {
                       track("booking_date_selected");
+                      if (!isSmootherly) countFunnelStep("date_picked");
                       requestAnimationFrame(() =>
                         revealNextStep(timeGridRef.current, "whole")
                       );
@@ -706,6 +727,7 @@ export function BookingPicker({
                       setErrorMessage(null);
                       if (status === "success") setStatus("idle");
                       track("booking_time_selected");
+                      if (!isSmootherly) countFunnelStep("time_picked");
                       requestAnimationFrame(() =>
                         revealNextStep(detailsRef.current, "top")
                       );
@@ -731,7 +753,18 @@ export function BookingPicker({
             )}
           </div>
 
-          <div ref={detailsRef} className="flex flex-col gap-6">
+          <div
+            ref={detailsRef}
+            className="flex flex-col gap-6"
+            onFocusCapture={(event) => {
+              // Only the contact fields (they all carry autocomplete), not the
+              // gift code or the terms checkbox.
+              const field = event.target as HTMLElement;
+              if (!isSmootherly && field.tagName === "INPUT" && field.hasAttribute("autocomplete")) {
+                countFunnelStep("details_started");
+              }
+            }}
+          >
             <div className="glass-panel rounded-3xl p-6 sm:p-8">
               <h3 className="text-sm font-semibold uppercase tracking-wider text-beam">
                 {t("yourDetails")}

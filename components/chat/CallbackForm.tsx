@@ -1,5 +1,7 @@
 "use client";
 
+import { countFunnelStep } from "@/lib/analytics/funnelClient";
+
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { TEAM_NAME } from "@/lib/chat/core";
@@ -84,6 +86,7 @@ export function CallbackForm({
       });
       if (res.ok) {
         track("callback_request");
+        countFunnelStep("callback_sent");
         setDone(true);
         return;
       }

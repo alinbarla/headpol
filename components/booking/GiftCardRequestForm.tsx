@@ -1,5 +1,7 @@
 "use client";
 
+import { countFunnelStep } from "@/lib/analytics/funnelClient";
+
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { CircleCheckIcon } from "lucide-react";
@@ -102,6 +104,7 @@ export function GiftCardRequestForm() {
       });
       if (response.ok) {
         track("giftcard_request");
+        countFunnelStep("giftcard_requested");
         setDoneEmail(email.trim());
         return;
       }

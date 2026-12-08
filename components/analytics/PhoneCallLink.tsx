@@ -3,10 +3,12 @@
 import type { MouseEvent, ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { CONTACT_PHONE } from "@/lib/booking";
+import { countFunnelStep } from "@/lib/analytics/funnelClient";
 
 const TEL_HREF = `tel:${CONTACT_PHONE}`;
 
 function trackPhoneClick(event: MouseEvent<HTMLAnchorElement>) {
+  countFunnelStep("phone_clicked");
   const report = window.gtag_report_conversion;
   if (typeof report !== "function") return;
   event.preventDefault();
