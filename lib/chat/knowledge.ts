@@ -104,7 +104,7 @@ export function staticKnowledge(
 ): string {
   const products = PRODUCT_LIST.map(
     (p) =>
-      `- ${p.nameSv} (id: ${p.id}): ${kr(p.priceOre)} per par, inklusive moms (fast pris, inget rabatterat "ordinarie" pris). ${p.shortSv}.`
+      `- ${p.nameSv} (id: ${p.id}): ${kr(p.priceOre)} per par, inklusive moms, fast pris. ${p.shortSv}.`
   ).join("\n");
 
   const days = [...rules.weekdays]

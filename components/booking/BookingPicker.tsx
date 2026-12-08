@@ -116,8 +116,11 @@ export type BookingPickerVariant = "default" | "smootherly";
 
 export function BookingPicker({
   variant = "default",
+  defaultService,
 }: {
   variant?: BookingPickerVariant;
+  /** The page's own service (/ppf, /polering-ppf) when the URL has no ?service=. */
+  defaultService?: ProductId;
 }) {
   const t = useTranslations("booking");
   const tContact = useTranslations("contact");
@@ -144,7 +147,7 @@ export function BookingPicker({
   const [postalTouched, setPostalTouched] = useState(false);
   const [message, setMessage] = useState("");
   const [withdrawalConsent, setWithdrawalConsent] = useState(false);
-  const [serviceId, setServiceId] = useState<ProductId>(DEFAULT_PRODUCT_ID);
+  const [serviceId, setServiceId] = useState<ProductId>(defaultService ?? DEFAULT_PRODUCT_ID);
   /** The combo is selected because the PPF add-on put it there (so it can be undone). */
   const [ppfAdded, setPpfAdded] = useState(false);
 
@@ -226,7 +229,7 @@ export function BookingPicker({
 
     const applyFromUrl = () => {
       const fromUrl = new URLSearchParams(window.location.search).get("service");
-      setServiceId(getProduct(fromUrl).id);
+      setServiceId(getProduct(fromUrl ?? defaultService).id);
       setPpfAdded(false);
     };
 
@@ -246,7 +249,7 @@ export function BookingPicker({
       window.removeEventListener(BOOKING_SET_SERVICE_EVENT, onSetService);
       window.removeEventListener("popstate", applyFromUrl);
     };
-  }, [mounted, isSmootherly]);
+  }, [mounted, isSmootherly, defaultService]);
 
   // A code brought from /presentkort (#kod=, ?kod= or this tab's sessionStorage) is
   // filled in and checked straight away.

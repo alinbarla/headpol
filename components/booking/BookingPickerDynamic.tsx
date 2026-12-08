@@ -1,5 +1,7 @@
 "use client";
 
+import type { ProductId } from "@/lib/products";
+
 import dynamic from "next/dynamic";
 
 const BookingPicker = dynamic(
@@ -28,8 +30,10 @@ export type BookingPickerVariant = "default" | "smootherly";
 
 export function BookingPickerDynamic({
   variant = "default",
+  defaultService,
 }: {
   variant?: BookingPickerVariant;
+  defaultService?: ProductId;
 }) {
-  return <BookingPicker variant={variant} />;
+  return <BookingPicker variant={variant} defaultService={defaultService} />;
 }

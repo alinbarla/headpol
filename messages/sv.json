@@ -24,7 +24,7 @@
     "giftCards": "Presentkort"
   },
   "hero": {
-    "eyebrow": "Begränsat antal platser denna vecka",
+    "eyebrow": "Vi kommer till dig i hela Stockholms län",
     "title": "<lead>Polera strålkastare i Stockholm – </lead><visible>kristallklara igen</visible>",
     "ratingLabel": "Recensioner",
     "ratingSr": "{rating} av 5 stjärnor baserat på {count, plural, one {# recension} other {# recensioner}}",

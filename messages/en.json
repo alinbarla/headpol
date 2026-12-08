@@ -24,7 +24,7 @@
     "giftCards": "Gift cards"
   },
   "hero": {
-    "eyebrow": "Limited spots this week",
+    "eyebrow": "We come to you anywhere in Stockholm County",
     "title": "<lead>Polish headlights in Stockholm – </lead><visible>crystal clear again</visible>",
     "ratingLabel": "Reviews",
     "ratingSr": "{rating} out of 5 stars based on {count, plural, one {# review} other {# reviews}}",

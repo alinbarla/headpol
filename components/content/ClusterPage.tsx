@@ -399,7 +399,13 @@ export async function ClusterPage({
           ) : null}
         </Container>
 
-        {bookingOnPage ? <BookingPickerDynamic /> : null}
+        {bookingOnPage ? (
+          <BookingPickerDynamic
+            defaultService={
+              page.slug === "ppf" ? "ppf" : page.slug === "polering-ppf" ? "polering-ppf" : undefined
+            }
+          />
+        ) : null}
 
         <Container>
           {page.faqs && page.faqs.length > 0 && (
