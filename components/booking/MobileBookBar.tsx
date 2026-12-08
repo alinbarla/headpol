@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { PhoneCallLink } from "@/components/analytics/PhoneCallLink";
 import { visiblePath } from "@/components/layout/SiteHeader";
 import { countFunnelStep } from "@/lib/analytics/funnelClient";
+import { trackSiteEvent } from "@/lib/analytics/siteEvent";
 import { CONTACT_PHONE_DISPLAY } from "@/lib/booking";
 import { selectBookingService } from "@/lib/bookingNav";
 import { isAdLandingSlug } from "@/lib/content/slugs";
@@ -64,7 +65,12 @@ export function MobileBookBar() {
     update();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
+    // The booking form loads lazily and FAQ items open: page height changes
+    // without a scroll event, which would leave the bar in a stale state.
+    const resized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+    resized?.observe(document.body);
     return () => {
+      resized?.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       if (frame) window.cancelAnimationFrame(frame);
@@ -84,6 +90,7 @@ export function MobileBookBar() {
         href={href}
         onClick={(event) => {
           countFunnelStep("sticky_book_clicked");
+          trackSiteEvent("sticky_book_click", { service });
           // The price shown is this page's service: open the form on it too.
           if (bookingOnPage && service !== "polering" && selectBookingService(service)) {
             event.preventDefault();
