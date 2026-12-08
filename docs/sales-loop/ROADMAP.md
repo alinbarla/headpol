@@ -31,7 +31,12 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
 4. **Win-back / maintenance email for past customers** (only where the law allows: existing customers, similar
    service, clear opt-out). Source: polished headlights yellow again after 1–2 years. Hypothesis: repeat jobs and
    PPF upsell. Metric: repeat bookings. Effort medium; customer base is ~15 jobs, so value is small until it grows.
-5. **Desktop direct traffic is mostly internal.** Source: 105 desktop direct sessions in 30 d, 0 bookings. Hypothesis:
+5. **Run 3 finding:** the owner's IP (EXCLUDED_VIEWER_IPS) is 23 of 157 organic-mobile sessions (30 d) but only 1 of
+   105 desktop-direct, so desktop direct is NOT the owner at home; likely dev/automation sessions (Claude browsers,
+   Vercel checks) from other IPs. Query rule added to INSTRUCTIONS (exclude EXCLUDED_VIEWER_IPS). Corrected organic
+   mobile: 134 sessions, 3 bookings (2.2 %). Still open: tag automation visits (e.g. a `?_v=` / headless UA flag) —
+   waiting until funnel_counts gives a cleaner yardstick (2 weeks of rows, read 12-22).
+   Original: **Desktop direct traffic is mostly internal.** Source: 105 desktop direct sessions in 30 d, 0 bookings. Hypothesis:
    owner/team visits inflate the baseline; flag known internal visitors (admin cookie → `is_internal`) so
    conversion rates are true. Metric: honest denominator.
 
@@ -41,7 +46,9 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
 7. **Count the other ways to buy.** Source: run 2 (only the picker and phone links are counted). Hypothesis: chat
    opened, callback sent, gift card requested and business quote sent are real sales paths; counting them per
    page/channel shows which pages sell. Metric: complete path counts. Small: add steps + calls in the 4 forms.
-8. **Home page ranking for "strålkastarpolering".** Source: Search Console 28 d to 12-07: the head term has 219
+8. **Waiting (next run, with `seo-pro`):** first split the query by page in Search Console (both "/" and
+   /stralkastarpolering may compete for the head term). Run 3 spent its time on the legal and mobile fixes.
+   Original: **Home page ranking for "strålkastarpolering".** Source: Search Console 28 d to 12-07: the head term has 219
    impressions at position 7.4 (CTR 1.8 %), the home page 1 049 impressions at 6.1 (CTR 2.9 %); the title is
    already on target, so it's a ranking problem. Hypothesis: stronger internal links with that anchor from the
    cluster pages and a short "Vad är strålkastarpolering?" block on "/" lift it into the top 3. Metric: GSC
@@ -57,7 +64,10 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     Hypothesis: `sticky_book_clicked` and the other funnel steps as GA4 events (and later as Ads secondary
     conversions) let Smart Bidding learn from more than ~1 booking a week. Metric: GA4 shows the events; Ads gets a
     micro-conversion signal. Small: call `trackSiteEvent` next to `countFunnelStep` in MobileBookBar.
-11. **Hero eyebrow "Begränsat antal platser denna vecka" is a standing scarcity claim.** Source: run 3 legal pass.
+11. **DECIDED + SHIPPED 2026-12-08:** replaced with "Vi kommer till dig i hela Stockholms län". Data: 1 booking this
+    week and 1.1/week over 90 d against ~44 open hourly slots a week, so "limited spots this week" was not true in
+    practice (Floor: no fake scarcity). The owner can put it back in chat.
+    Original: **Hero eyebrow "Begränsat antal platser denna vecka" is a standing scarcity claim.** Source: run 3 legal pass.
     It is the owner's flyer copy (2026-08-20) and shown every day. Hypothesis: a true line (e.g. the next free day
     from the real calendar, or "Vi kommer till dig i hela Stockholm") keeps the urgency honest. Owner decision
     asked in the run 3 report; change only after the owner answers (the free-times strip was his "no", so a
@@ -69,9 +79,18 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     doing anchoring work; a true comparison ("Nya strålkastare: ofta 5 000–20 000 kr styck. Polering: 899 kr/par")
     next to the price on "/", /priser and the picker restores it legally. Metric: booking conversion on those pages
     (funnel booking_seen → submit_clicked).
-13. **Competitor booking flows (next run's discovery angle).** Source: STATE rotation. Look at 3–5 Swedish
+13. **Next run (first discovery angle):** run 3's discovery went to the legal pass and the mobile navigation.
+    **Competitor booking flows.** Source: STATE rotation. Look at 3–5 Swedish
     headlight / mobile car-care firms' mobile booking (steps, price display, trust, deposit), list what they do
     better. Metric: new buildable items.
+
+14. **SHIPPED 2026-12-08: picker defaults to the page's service on /ppf and /polering-ppf.** Found while testing the
+    sticky bar: a visitor on /ppf (an ad sitelink and price-asset URL) saw "Polering 899 kr" preselected in the form.
+    Metric: PPF / package bookings from those pages (funnel submit_clicked per page).
+15. **Cookie banner covers the sticky bar on the first visit.** Source: run 3 review. The consent banner (z-50,
+    bottom) sits over the bar (z-40) until the visitor chooses; that is right for consent. Watch: if
+    sticky_book_clicked stays near 0 on first-visit-heavy ad pages while booking_seen is fine, test placing the bar
+    above the banner. Metric: sticky_book_clicked on ad pages.
 
 ## Shipped
 

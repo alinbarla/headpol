@@ -61,7 +61,8 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    customers. Read the funnel counts first (`funnel_counts`: steps per day × page × device × channel, incl.
    `sticky_book_clicked`; the main yardstick for picker and page changes). An empty morning is normal; before
    calling tracking broken, POST a bad body to `/api/hp/visit` and `/api/analytics/funnel` with a phone user agent
-   (expect 400; curl's own UA is treated as a bot and gets 204). Exclude bots, `gclid like 'test%'` and the loop's own audit visits (logged per run in `STATE.md`); read `analytics_events.input` only where `value <> ''`
+   (expect 400; curl's own UA is treated as a bot and gets 204). Exclude bots, `gclid like 'test%'`, the owner's IP (`EXCLUDED_VIEWER_IPS` in lib/analytics/constants.ts; never
+   write the IP into docs) and the loop's own audit visits (logged per run in `STATE.md`); read `analytics_events.input` only where `value <> ''`
    (`booking-service` is always filled); treat desktop direct as probably internal until ROADMAP item 5 ships. Use
    the baseline table in `STATE.md` and update it. Compare with the previous period and with the numbers each shipped change was meant to move (in
    `DONE.md`). Judge your past changes: kept, improved or reverted.
@@ -126,7 +127,8 @@ from); write the reason for any price change in the report.
 - 2026-12-08 (run 3): Load checks `git log` for other sessions and commits with explicit paths; Measure
   explains that an empty morning is normal and how to test the endpoints; Discover adds a legal pass every run
   (the site had illegal strike-through prices for 3 months); Build adds the live-verify fallback and the Vercel
-  next/font retry. Why: each cost time or was found in run 3.
+  next/font retry; Measure excludes the owner's IP (23 of 157 organic-mobile sessions were his). Why: each cost
+  time or was found in run 3.
 
 - 2026-12-07: first version, written from the owner's request.
 - 2026-12-07: owner added the "Never edit" section: the 60 kr/day Google Ads limit can never be raised or edited.

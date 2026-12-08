@@ -26,7 +26,8 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
 ## Own audit visits (exclude from counts)
 
 - 2026-12-08 ~11:15–11:45 CET: live checks of "/" and /stralkastarpolering at 375 px (scroll only, no taps on
-  forms, no typing, no consent). These may add booking_seen counts for "/" mobile direct on 12-08.
+  forms, no typing, no consent). These added booking_seen for "/" and /ppf (mobile, direct) and one sticky_book_clicked on /ppf on 12-08
+  (one tap on the pill to test it; no form typing).
 
 - 2026-12-08: none on the live site (verification ran on a local build).
 
@@ -38,8 +39,10 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
   says "Fast pris". Reason: 899/1899/2599 kr has been the only price since September, so the strike-through
   breaks prisinformationslagen 7 a § and the Floor. Watch "/" and /priser conversion; an honest anchor
   (new headlights cost 5 000–20 000 kr each) replaces it in the picker.
-- 2026-12-08 run 3: hero eyebrow "Begränsat antal platser denna vecka" left as is (owner's flyer copy); asked the
-  owner (ROADMAP 11).
+- 2026-12-08 run 3: hero eyebrow "Begränsat antal platser denna vecka" replaced with "Vi kommer till dig i hela
+  Stockholms län": 1.1 bookings/week (90 d) against ~44 open slots/week, so the scarcity was not true (ROADMAP 11).
+- 2026-12-08 run 3: "899 kr has always been the price" is backed by bookings: 799 kr until 2026-09-02, 899 kr on all
+  15 polering bookings since 09-04; 1 499 kr was never charged.
 
 - 2026-12-08 run 2: built the funnel counters (ROADMAP 1 + 7) and left the picker redesign until the counts
   exist. The migration can't be applied by the loop (project "rest" is outside the Supabase MCP), so the owner runs

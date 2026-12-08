@@ -12,3 +12,6 @@ One line per item: date · shipped / decided / dropped / reverted · what · met
 - 2026-12-08 · decided · no Ads change in run 3 (12-07 reviewed in run 2; today 33 impressions, 0 clicks by 11:00; "polerkit"/"slipa" already negatives) · — · docs
 - 2026-12-08 · shipped · sticky bar rechecks on page-height changes; sticky_book_click to GA4 · GA4 signal · cd32b88
 - 2026-12-08 · shipped · honest price anchor in the picker (fixed price, VAT; new headlights 5 000–20 000 kr each) · booking_seen → date_picked · de1ceb5
+- 2026-12-08 · shipped · picker defaults to the page's own service on /ppf and /polering-ppf (was "Polering 899 kr" on the PPF page) · PPF/package submits from those pages · 6f029d5
+- 2026-12-08 · shipped · hero eyebrow "Begränsat antal platser denna vecka" → "Vi kommer till dig i hela Stockholms län" (1.1 bookings/week vs ~44 open slots: scarcity not true) · legal; watch "/" booking_seen → submit · 6f029d5
+- 2026-12-08 · decided · ROADMAP 5 → query rule (exclude owner IP; it was 23/157 organic-mobile sessions), 8 and 13 → next run with reasons · — · docs
