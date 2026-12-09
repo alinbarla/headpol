@@ -19,3 +19,5 @@ One line per item: date · shipped / decided / dropped / reverted · what · met
 - 2026-12-09 · decided · Ads budget stays 60 kr despite 119.79 kr on 12-08 (Google over-delivery; 59 kr/calendar day since launch, ≈ 74 kr on the 4 serving days); max-CPC decision still after 12-10 · — · docs
 - 2026-12-09 · shipped · breadcrumb home link "Start" → "Strålkastarpolering" on every cluster page and /foretag (the header logo link already says "Strålkastarpolering", so the gain is small) · GSC position of "strålkastarpolering" on "/" (6.7) · b75198b
 - 2026-12-09 · decided · ROADMAP 7 closed (already in b53cf01); 13 done light; new 16 (Reco.se, owner), 17 ("polera strålkastare" split), 18 (DIY queries) · — · docs
+- 2026-12-09 · shipped · kit guide title/description name Jula, Biltema, Mekonomen, Autosol + Autosol FAQ (the DIY searches it should own landed on the ad page) · GSC clicks to /polera-stralkastare-kit · c4a234c
+- 2026-12-09 · decided · ROADMAP 17 waits until 2027-01-06 (28 d after this run's link and title changes), then decide which page owns "polera strålkastare" · — · docs

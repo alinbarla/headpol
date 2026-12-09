@@ -108,13 +108,22 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     to several firms. Hypothesis: a free profile brings quote requests and a trusted review page (reviews collected
     by Reco only; no review-request emails from us, per the Floor). Needs an account → "Only the owner can do".
     Metric: referral sessions from reco.se, quote requests.
-17. **"polera strålkastare" is split between two pages.** Source: GSC 28 d to 12-08: 177 impressions at 19.2
+17. **WAITING until 2027-01-06** (the 28 d after this run's breadcrumb and kit-guide changes). Then rerun
+    `gsc_search_analytics` query × page for "polera strålkastare": if the hub is still past position 20 while "/"
+    is near 12, point the guides' "Polera strålkastare" anchors at "/" (or the reverse if the hub has caught up).
+    **"polera strålkastare" is split between two pages.** Source: GSC 28 d to 12-08: 177 impressions at 19.2
     overall; "/" 73 at 11.9, /stralkastarpolering 99 at 24.8 (both titles say "polera strålkastare"; every guide
     links to the hub with the anchor "Polera strålkastare"). "polering av strålkastare" 57 at 32.8 (hub 46 at
     34.8), "polering strålkastare" 51 at 14. Hypothesis: one clear target wins page 1. Next run with `seo-pro`:
     strengthen the hub (also the ad page, so keep message match) or point the guides' anchor at "/". Don't touch
     the "/" title/H1 (it carries every booking). Metric: position + clicks for the three queries.
-18. **DIY-product searches land near page 1.** Source: GSC 28 d: "polera strålkastare jula" 48 at 10.4,
+18. **Slice 1 SHIPPED 2026-12-09 (c4a234c).** Query × page showed the DIY searches land on the hub
+    /stralkastarpolering (Jula 48 at 10.4, Mekonomen 23 at 8.8, Autosol 16 + 7 at ~12; 0 clicks), not the kit
+    guide (only "strålkastarrenovering kit" at 27). The hub already links to the guide from its DIY section. The
+    guide's title is now "Polera strålkastare med kit från Jula, Biltema, Mekonomen?", its description adds
+    Mekonomen and Autosol, and it has a new Autosol FAQ. Judge on 2027-01-06: impressions/clicks of
+    /polera-stralkastare-kit for these queries (now ~0).
+    **DIY-product searches land near page 1.** Source: GSC 28 d: "polera strålkastare jula" 48 at 10.4,
     "…mekonomen" 26 at 8.1, "…autosol" 17 + 7 at ~11, "polera lyktglas" 23 at 19.7. Hypothesis: the
     /polera-stralkastare-kit guide (honest kit vs. professional: when a kit is enough) ranks for these and turns
     DIY-ers whose kit fails into bookings. Check which page ranks for each first. Metric: GSC clicks to the guide
