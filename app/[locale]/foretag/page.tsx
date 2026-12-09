@@ -123,7 +123,7 @@ export default async function BusinessPage({
             <ol className="flex flex-wrap items-center gap-1.5">
               <li>
                 <Link href="/" className="transition-colors hover:text-beam">
-                  Start
+                  Strålkastarpolering
                 </Link>
               </li>
               <li aria-hidden="true">/</li>

@@ -499,7 +499,7 @@
     "areasLabel": "Områden"
   },
   "cluster": {
-    "homeCrumb": "Start",
+    "homeCrumb": "Strålkastarpolering",
     "ratingLabel": "Recensioner",
     "ratingSr": "{rating} av 5 stjärnor baserat på {count, plural, one {# recension} other {# recensioner}}",
     "compareTitle": "Före och efter: polera strålkastare",
