@@ -351,3 +351,11 @@ The old link to 297-757-5347 (googleAdsLinks/16118774890) was removed the same e
   strålkastare. Instead, on the owner's go-ahead, headline 11 of the Polering RSA (ad
   833781485750) changed "Bättre ljusbild på vägen" → "Polera billyktor i Stockholm" (the benefit
   stays in description 4). Same ad ID; goes back through Google review.
+- **2026-12-09, sales loop run 4:** 12-08 was the first full day after the restart: 81 impressions,
+  8 clicks, 119.79 kr (CPC 15.0 kr; Google's up-to-2x daily over-delivery on a 60 kr budget, averaged
+  out over the month: launch to date ≈ 59 kr per active day), 0 Bokning (webb). Added campaign
+  negatives (broad) "cream", "kräm", "slipning" (product / DIY sanding searches). A phrase negative
+  "göra rent" was added and removed the same run: "göra rent strålkastare bil" took yesterday's
+  only morning click, and cleaning searches are kept like "putsa"/"fixa" (buyer intent until the
+  data says otherwise). Bidding unchanged (Maximize clicks, 20 kr ceiling); ceiling decision after
+  12-10 as planned. Budget stays 60 kr (lowering to 30 would hard-cap a day at 60 kr but halve clicks).
