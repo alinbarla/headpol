@@ -44,7 +44,7 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
 ## Decisions
 
 - 2026-12-09 run 4: Ads budget stays 60 kr/day although 12-08 spent 119.79 kr. That is Google's up-to-2× daily
-  over-delivery, evened out over the month (launch to date ≈ 59 kr per active day). Lowering to 30 kr would make 60 kr
+  over-delivery, evened out over the month (launch to date 59 kr per calendar day, ≈ 74 kr on the 4 days ads served). Lowering to 30 kr would make 60 kr
   a hard daily ceiling but halve the clicks; flagged to the owner, who can ask for it in chat.
 - 2026-12-09 run 4: Ads negatives cream / kräm / slipning added; "göra rent" added and removed the same run
   (cleaning searches stay, like putsa/fixa, until data shows they don't book).

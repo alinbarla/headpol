@@ -16,6 +16,6 @@ One line per item: date · shipped / decided / dropped / reverted · what · met
 - 2026-12-08 · shipped · hero eyebrow "Begränsat antal platser denna vecka" → "Vi kommer till dig i hela Stockholms län" (1.1 bookings/week vs ~44 open slots: scarcity not true) · legal; watch "/" booking_seen → submit · 6f029d5
 - 2026-12-08 · decided · ROADMAP 5 → query rule (exclude owner IP; it was 23/157 organic-mobile sessions), 8 and 13 → next run with reasons · — · docs
 - 2026-12-09 · shipped (Ads) · campaign negatives cream, kräm, slipning; "göra rent" added and removed (kept as buyer intent) · less waste on product/DIY searches · Ads change log
-- 2026-12-09 · decided · Ads budget stays 60 kr despite 119.79 kr on 12-08 (Google over-delivery; ≈ 59 kr/day average); max-CPC decision still after 12-10 · — · docs
-- 2026-12-09 · shipped · breadcrumb home link "Start" → "Strålkastarpolering" on every cluster page and /foretag (head-term anchor to "/") · GSC position of "strålkastarpolering" on "/" (6.7) · b75198b
+- 2026-12-09 · decided · Ads budget stays 60 kr despite 119.79 kr on 12-08 (Google over-delivery; 59 kr/calendar day since launch, ≈ 74 kr on the 4 serving days); max-CPC decision still after 12-10 · — · docs
+- 2026-12-09 · shipped · breadcrumb home link "Start" → "Strålkastarpolering" on every cluster page and /foretag (the header logo link already says "Strålkastarpolering", so the gain is small) · GSC position of "strålkastarpolering" on "/" (6.7) · b75198b
 - 2026-12-09 · decided · ROADMAP 7 closed (already in b53cf01); 13 done light; new 16 (Reco.se, owner), 17 ("polera strålkastare" split), 18 (DIY queries) · — · docs

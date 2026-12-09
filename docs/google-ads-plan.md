@@ -353,7 +353,7 @@ The old link to 297-757-5347 (googleAdsLinks/16118774890) was removed the same e
   stays in description 4). Same ad ID; goes back through Google review.
 - **2026-12-09, sales loop run 4:** 12-08 was the first full day after the restart: 81 impressions,
   8 clicks, 119.79 kr (CPC 15.0 kr; Google's up-to-2x daily over-delivery on a 60 kr budget, averaged
-  out over the month: launch to date ≈ 59 kr per active day), 0 Bokning (webb). Added campaign
+  out over the month: launch to date 59 kr per calendar day, ≈ 74 kr per day on the 4 days ads served), 0 Bokning (webb). Added campaign
   negatives (broad) "cream", "kräm", "slipning" (product / DIY sanding searches). A phrase negative
   "göra rent" was added and removed the same run: "göra rent strålkastare bil" took yesterday's
   only morning click, and cleaning searches are kept like "putsa"/"fixa" (buyer intent until the
