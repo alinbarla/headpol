@@ -48,7 +48,9 @@
 ## Analysis (yesterday, last 7 and 30 days, vs the previous period)
 
 1. Health: campaign and ad status, policy disapprovals, limited ads/assets, "Bokning (webb)" tracking status, notices.
-2. Money: spend per day vs 60 kr, clicks, CPC, CTR, conversions, cost per conversion, value; impression share lost to budget vs rank.
+2. Money: spend per day vs 60 kr (Google may spend up to 2× the budget on one day and evens it out over the
+   month; whenever a day is over 60 kr, put the figure and month-to-date average per day at the top of the owner
+   message), clicks, CPC, CTR, conversions, cost per conversion, value; impression share lost to budget vs rank.
 3. Search terms: add clearly irrelevant ones as negatives (DIY/kits/products, jobs, courses, other services, outside
    the area) at the right level and match type, checked against keywords so you never block a wanted search. Promote
    proven relevant terms to phrase/exact keywords.
@@ -61,8 +63,9 @@
    learning periods and conversion delay.
 7. Recommendations: apply the ones that help, dismiss the rest with a reason. Broad match, AI Max and other AI
    features are your call. (The tools can't switch on auto-apply.)
-8. Search Console (28 days vs previous 28; the MCP `gsc_*` tools fail with an SSL error, so use the CLI
-   `cli.py gsc-top --dimension page|query`): top queries/pages, low-CTR pages with many impressions, queries at
+8. Search Console (28 days vs previous 28; use the MCP `gsc_search_analytics` (works again since 2026-12-09;
+   dimensions query+page with a query filter splits a query by page), CLI `cli.py gsc-top --dimension page|query`
+   only if the MCP fails): top queries/pages, low-CTR pages with many impressions, queries at
    position 5–20 a page could win, indexing and sitemap problems, Core Web Vitals, ad landing pages indexed.
 9. Connect them: searches that convert in Ads with no strong organic page and the reverse; landing-page message match.
 10. Google vs our data (Stockholm dates, real bookings only, aggregates): bookings and revenue per day and channel;

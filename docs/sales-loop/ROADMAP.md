@@ -43,10 +43,17 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
 6. **Admin "Bokningssteg" card.** Source: run 2. Hypothesis: Teo (and the loop) sees where visitors stop (seen →
    date → time → details → submit, by device/channel, 7 and 30 d) on the admin home, so fixes target the real
    leak. Metric: decisions backed by the counts. Build after item 1's table has a few days of rows.
-7. **Count the other ways to buy.** Source: run 2 (only the picker and phone links are counted). Hypothesis: chat
+7. **DONE (found in run 4): already shipped in b53cf01.** chat_opened, chat_message_sent, callback_sent,
+   giftcard_requested and quote_sent are counted in ChatWidget, CallbackForm, GiftCardRequestForm and
+   BusinessQuoteForm. Old text: **Count the other ways to buy.** Source: run 2 (only the picker and phone links are counted). Hypothesis: chat
    opened, callback sent, gift card requested and business quote sent are real sales paths; counting them per
    page/channel shows which pages sell. Metric: complete path counts. Small: add steps + calls in the 4 forms.
-8. **Waiting (next run, with `seo-pro`):** first split the query by page in Search Console (both "/" and
+8. **Slice 1 SHIPPED 2026-12-09 (b75198b): the breadcrumb home link on every cluster page and /foretag reads
+   "Strålkastarpolering" (was "Start"), matching the JSON-LD BreadcrumbList name.** Split by page (28 d to 12-08):
+   "/" owns the head term (187 impressions at 6.7, CTR 1.6 %), /stralkastarpolering has 12 at ~20, so no
+   cannibalisation; /sv/* URLs 308 to the unprefixed ones. "/" already has a "Vad är strålkastarpolering?" FAQ.
+   Judge: GSC position for "strålkastarpolering" on "/" over the 28 d to 2027-01-06 (baseline 6.7).
+   Older: **Waiting (next run, with `seo-pro`):** first split the query by page in Search Console (both "/" and
    /stralkastarpolering may compete for the head term). Run 3 spent its time on the legal and mobile fixes.
    Original: **Home page ranking for "strålkastarpolering".** Source: Search Console 28 d to 12-07: the head term has 219
    impressions at position 7.4 (CTR 1.8 %), the home page 1 049 impressions at 6.1 (CTR 2.9 %); the title is
@@ -79,7 +86,11 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     doing anchoring work; a true comparison ("Nya strålkastare: ofta 5 000–20 000 kr styck. Polering: 899 kr/par")
     next to the price on "/", /priser and the picker restores it legally. Metric: booking conversion on those pages
     (funnel booking_seen → submit_clicked).
-13. **Next run (first discovery angle):** run 3's discovery went to the legal pass and the mobile navigation.
+13. **DONE run 4 (light):** a web search for mobile headlight polishing in Stockholm with price + booking found
+    no visible competitor offer: results are DIY kits (Biltema, Meguiars ~362 kr), directories (Reco.se, Eniro)
+    and a Norwegian ad at 1 000 kr. The organic competition is DIY content, not firms (→ 16, 18). A deeper look at
+    the booking flows of Reco-listed Stockholm bilvård firms is still open.
+    Old: **Next run (first discovery angle):** run 3's discovery went to the legal pass and the mobile navigation.
     **Competitor booking flows.** Source: STATE rotation. Look at 3–5 Swedish
     headlight / mobile car-care firms' mobile booking (steps, price display, trust, deposit), list what they do
     better. Metric: new buildable items.
@@ -91,6 +102,23 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     bottom) sits over the bar (z-40) until the visitor chooses; that is right for consent. Watch: if
     sticky_book_clicked stays near 0 on first-visit-heavy ad pages while booking_seen is fine, test placing the bar
     above the banner. Metric: sticky_book_clicked on ad pages.
+
+16. **Reco.se company profile (owner action).** Source: run 4 competitor search: Reco is the review/quote
+    directory that shows for Stockholm car care (42 reviewed bilvårdare in Stockholm), and one visitor request goes
+    to several firms. Hypothesis: a free profile brings quote requests and a trusted review page (reviews collected
+    by Reco only; no review-request emails from us, per the Floor). Needs an account → "Only the owner can do".
+    Metric: referral sessions from reco.se, quote requests.
+17. **"polera strålkastare" is split between two pages.** Source: GSC 28 d to 12-08: 177 impressions at 19.2
+    overall; "/" 73 at 11.9, /stralkastarpolering 99 at 24.8 (both titles say "polera strålkastare"; every guide
+    links to the hub with the anchor "Polera strålkastare"). "polering av strålkastare" 57 at 32.8 (hub 46 at
+    34.8), "polering strålkastare" 51 at 14. Hypothesis: one clear target wins page 1. Next run with `seo-pro`:
+    strengthen the hub (also the ad page, so keep message match) or point the guides' anchor at "/". Don't touch
+    the "/" title/H1 (it carries every booking). Metric: position + clicks for the three queries.
+18. **DIY-product searches land near page 1.** Source: GSC 28 d: "polera strålkastare jula" 48 at 10.4,
+    "…mekonomen" 26 at 8.1, "…autosol" 17 + 7 at ~11, "polera lyktglas" 23 at 19.7. Hypothesis: the
+    /polera-stralkastare-kit guide (honest kit vs. professional: when a kit is enough) ranks for these and turns
+    DIY-ers whose kit fails into bookings. Check which page ranks for each first. Metric: GSC clicks to the guide
+    and its booking_seen in funnel_counts.
 
 ## Shipped
 

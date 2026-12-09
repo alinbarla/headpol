@@ -77,7 +77,8 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    guarantees, claims in Lumi's knowledge) against the Floor and prisinformationslagen 7 a §. Use skills such as `cro`,
    `pricing`, `referrals`, `lead-magnets`, `ux-writing`, `seo-pro`, `ui-ux-pro-max`. Add at least 3 new buildable items
    per run to `ROADMAP.md`, each with source, hypothesis and the metric it should move. Check `DONE.md` first so
-   nothing is proposed twice.
+   nothing is proposed twice, and grep the code before building an item (ROADMAP 7 sat open after it had shipped).
+   Edit these docs with the Edit tool, not shell heredocs (a stray `cat > file` hung run 4 for 2 minutes).
 4. **Build.** Work down `ROADMAP.md` by expected sales impact ÷ effort. Front end, back end, admin, database,
    emails, chat, automations: anything. Big items in slices. For each slice: write it, run the gates, review the diff
    with a fresh-context reviewer agent (`ecc:code-reviewer`, plus `ecc:security-reviewer` for input/auth/data), fix,
@@ -123,6 +124,11 @@ tools, switching your own features on or off, reverting your own changes. Record
 from); write the reason for any price change in the report.
 
 ## Changes to these instructions
+
+- 2026-12-09 (run 4): Discover: grep the code before building a roadmap item, edit docs with the Edit tool. ADS.md:
+  Search Console through the MCP again (CLI only as fallback); any day over 60 kr spend goes at the top of the owner
+  message with the month-to-date average. Why: ROADMAP 7 was already built; a shell heredoc hung; GSC MCP works;
+  12-08 spent 119.79 kr on a 60 kr budget and the owner treats 60 kr as his spending limit.
 
 - 2026-12-08 (run 3): Load checks `git log` for other sessions and commits with explicit paths; Measure
   explains that an empty morning is normal and how to test the endpoints; Discover adds a legal pass every run

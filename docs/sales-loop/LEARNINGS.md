@@ -67,3 +67,17 @@ What worked, what didn't, and why. Read at the start of every run; append at the
   entry") on a commit that built fine locally; the deploy 3 minutes earlier was fine. Retry with an empty commit.
 - 2026-12-08: the next/font/google Vercel failures (4 that day: 872ddcd, 5d7f582, 1e64a0d, 4662c39) are gone for good:
   fonts are self-hosted in app/fonts via next/font/local. No more empty-commit retries; a font error now is a real bug.
+
+## Run 4 (2026-12-09, 10:07 scheduled run)
+
+- The `gsc_*` MCP tools work again (no SSL error); `gsc_search_analytics` with dimensions query+page and a
+  query filter answers page-split questions the CLI can't. Use the MCP first, the CLI as fallback.
+- Google spends up to 2x the daily budget on a single day: 12-08 spent 119.79 kr on 60 kr. Report it to the
+  owner at the top every time it happens; only lowering the budget can stop it.
+- GAQL on search_term_view / ad_group needs a finite date range: `segments.date >= 'X'` alone is refused
+  (EXPECTED_FILTERS_ON_DATE_RANGE); use BETWEEN. `ads_campaign_report` for 7 days is ~69 k characters: query with GAQL.
+- ROADMAP 7 had been shipped in run 2 without being closed. Grep the code before building a roadmap item.
+- A shell heredoc that starts with a bare `cat > file` (no input) hangs the Bash tool for 2 minutes. Edit docs with
+  the Edit tool.
+- Competitor search: nobody else visibly sells mobile headlight polishing in Stockholm with a fixed price and
+  online booking; the organic rivals are DIY kits and directories (Reco.se).

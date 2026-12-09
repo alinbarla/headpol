@@ -1,13 +1,21 @@
 # Sales loop: state
 
-- Runs so far: 3.
-- Last run: 2026-12-08 10:07 scheduled run (run 3).
+- Runs so far: 4.
+- Last run: 2026-12-09 10:07 scheduled run (run 4).
 - Discovery angles used: run 1 = own funnel on mobile at 375 px + measurement audit (DB fields, GA4 events).
   Run 2 = measurement (funnel counters) + Search Console page/query check.
   Run 3 = mobile navigation (no book button after the hero) + copy/offer and legal pass on prices
   (/stralkastarpolering ad landing page, picker, hero sticker).
-  Next angles, in order: competitors' booking flows (ROADMAP 13), chat/Lumi quality (read recent chats,
-  aggregates), /priser copy, partnerships (besiktning, garages).
+  Run 4 = Search Console query × page split (head term, "polera strålkastare", DIY queries) + a light competitor
+  search (no visible mobile fixed-price rival; Reco.se directory) + legal pass (clean).
+  Next angles, in order: ROADMAP 17/18 with `seo-pro`, chat/Lumi quality (read recent chats, aggregates),
+  /priser copy, partnerships (besiktning, garages), Reco-listed firms' booking flows.
+
+## funnel_counts so far (real visits; the loop's own 12-08 audit hits removed)
+
+- 12-08: google_ads booking_seen 3 (/stralkastarpolering ×2, /stralkastarpolering-sodertalje), date_picked 1
+  (mobile, /stralkastarpolering); organic booking_seen 2 (/priser desktop, /stralkastarpolering-haninge mobile);
+  direct desktop /priser 1. sticky_book_clicked: 0 real (the one on /ppf was the loop's test tap).
 
 ## Baseline (30 d to 2026-12-07, bots and test gclids excluded)
 
@@ -35,6 +43,12 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
 
 ## Decisions
 
+- 2026-12-09 run 4: Ads budget stays 60 kr/day although 12-08 spent 119.79 kr. That is Google's up-to-2× daily
+  over-delivery, evened out over the month (launch to date ≈ 59 kr per active day). Lowering to 30 kr would make 60 kr
+  a hard daily ceiling but halve the clicks; flagged to the owner, who can ask for it in chat.
+- 2026-12-09 run 4: Ads negatives cream / kräm / slipning added; "göra rent" added and removed the same run
+  (cleaning searches stay, like putsa/fixa, until data shows they don't book).
+
 - 2026-12-08 run 3: removed the struck-through "before" prices (1499/2499/3499) everywhere, the hero sticker now
   says "Fast pris". Reason: 899/1899/2599 kr has been the only price since September, so the strike-through
   breaks prisinformationslagen 7 a § and the Floor. Watch "/" and /priser conversion; an honest anchor
@@ -59,7 +73,8 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
 
 - Sticky mobile bar (1e64a0d, live 2026-12-08 ~11:10): compare mobile booking_seen, date_picked and bookings
   for the 14 days after with the 14 days before (bookings) / with sticky_book_clicked share. First read 12-15.
-- funnel_counts: 0 rows at 11:00 on 12-08 (quiet morning, endpoints verified). Read again next run.
+- funnel_counts: collecting since 12-08 (10 rows on 12-09 morning, see above). Breadcrumb anchor (b75198b):
+  judge GSC "strålkastarpolering" on "/" (6.7) in the 28 d to 2027-01-06.
 
 - Funnel counters (b53cf01): migration applied 2026-12-08 (0 rows at apply time). Check next run: `select step, device, channel, sum(n) from funnel_counts group by 1,2,3`.
 - Ads max-CPC ceiling: decide after 3 full days since the 12-07 restart (12-08..12-10).
