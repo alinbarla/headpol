@@ -353,9 +353,9 @@ export const GUIDE_PAGES: ClusterDoc[] = [
     // general DIY vs hiring and hands kit questions here.
     slug: "polera-stralkastare-kit",
     kind: "other",
-    title: "Strålkastarpolering kit – fungerar det? Kit eller proffs",
+    title: "Polera strålkastare med kit från Jula, Biltema, Mekonomen?",
     description:
-      "Strålkastarpolering kit från Jula eller Biltema: vad ett bra kit ska innehålla, vanliga misstag och när 899 kr/par med UV-skydd och 12 mån garanti lönar sig.",
+      "Kit från Jula, Biltema eller Mekonomen, eller Autosol? Vad ett bra kit ska innehålla, vanliga misstag och när 899 kr/par med UV-skydd och 12 mån garanti lönar sig.",
     h1: "Strålkastarpolering kit – fungerar det?",
     lead: "Ett strålkastarpolering kit fungerar på lätt matta glas om det har flera slipsteg och ett riktigt UV-skydd, och om du följer varje steg. På djupt gula glas, eller glas som gulnat igen efter en tidigare polering, räcker kitet sällan. Här är vad ett bra kit ska innehålla, var det brukar gå fel och vad det kostar jämfört med att låta oss göra jobbet för 899 kr/par.",
     offerStrip: {
@@ -484,9 +484,14 @@ export const GUIDE_PAGES: ClusterDoc[] = [
           "Det kit som har flera slipkorn och avslutas med en UV-försegling eller klarlack gjord för polykarbonat. Ett kit som bara innehåller polish ger klarare glas en kort tid men inget nytt skydd. Stegen betyder mer än märket.",
       },
       {
-        question: "Strålkastarpolering kit från Jula eller Biltema – vilket ska jag välja?",
+        question: "Strålkastarpolering kit från Jula, Biltema eller Mekonomen – vilket ska jag välja?",
         answer:
           "Jämför innehållet, inte butiken: hur många slipkorn som ingår, om det finns en UV-försegling eller klarlack och om kitet är för hand eller borrmaskin. Är glaset tydligt gult, välj ett kit med grovt startkorn eller låt oss göra jobbet.",
+      },
+      {
+        question: "Kan jag polera strålkastare med Autosol?",
+        answer:
+          "Autosol är en metallpolish. Den tar bort en lätt hinna så att glaset blir klarare en tid, men den slipar inte bort oxidationen längre in och lägger inget UV-skydd. Använd den bara på lätt matta glas och avsluta med ett UV-skydd för plast, annars gulnar glaset snart igen.",
       },
       {
         question: "Hur länge håller resultatet från ett kit?",
