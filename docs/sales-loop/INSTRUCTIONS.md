@@ -18,6 +18,10 @@
   recommendations that add spend), and never edit, disable or bypass the budget guard in
   `C:\Users\nydat\OneDrive\Desktop\New folder\stralkastarpolering-google` (code, config, the 60.0 kr setting, the
   WRITE_LOCK file). Only the owner can change this, in chat. It is also rule 0 of the task's Floor.
+- **Google Ads account closed.** Owner, 2026-12-11: account 186-123-3590 was cancelled at the owner's request to get
+  the unused 2,785.30 kr refunded (due on the card by 2026-12-18). Never reactivate it, never create or reactivate
+  any other Google Ads account, and make no Ads writes. Skip the Google Ads part of `ADS.md` (Search Console work
+  goes on). Only the owner can reopen Ads, in chat.
 
 ## Goal
 
