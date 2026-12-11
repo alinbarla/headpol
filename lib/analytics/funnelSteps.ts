@@ -24,6 +24,7 @@ export type FunnelStep = (typeof FUNNEL_STEPS)[number];
 export const FUNNEL_CHANNELS = [
   "google_ads",
   "organic_search",
+  "ai_assistant",
   "referral",
   "direct",
 ] as const;
@@ -66,6 +67,16 @@ export function funnelPage(raw: unknown): string | null {
 /** Paid-click markers Google Ads adds to the landing URL. */
 const PAID_PARAMS = ["gclid", "gbraid", "wbraid", "gad_source"] as const;
 
+/** AI assistants: they often strip the referrer and leave utm_source=chatgpt.com. */
+const AI_HOST_RE =
+  /(?:^|\.)(?:chatgpt\.com|openai\.com|perplexity\.ai|copilot\.microsoft\.com|gemini\.google\.com|claude\.ai|you\.com|phind\.com)$/i;
+
+function isAiSource(value: string): boolean {
+  const v = value.trim().toLowerCase();
+  if (!v) return false;
+  return AI_HOST_RE.test(v.replace(/^www\./, "")) || /^(?:chatgpt|openai|perplexity|copilot|gemini|claude)$/.test(v);
+}
+
 const SEARCH_HOST_RE =
   /(?:^|\.)(?:google|bing|yahoo|duckduckgo|baidu|yandex|ecosia|search\.brave)(?:\.[a-z.]+)?$/i;
 
@@ -79,6 +90,9 @@ export function funnelChannel(search: string, referrer: string, siteHost: string
   const medium = (params.get("utm_medium") ?? "").toLowerCase();
   if (["cpc", "ppc", "paid", "paidsearch", "paid_search"].includes(medium)) return "google_ads";
 
+  const source = params.get("utm_source") ?? "";
+  if (isAiSource(source)) return "ai_assistant";
+
   let host = "";
   try {
     host = referrer ? new URL(referrer).hostname.replace(/^www\./i, "").toLowerCase() : "";
@@ -86,7 +100,14 @@ export function funnelChannel(search: string, referrer: string, siteHost: string
     host = "";
   }
   const site = siteHost.replace(/^www\./i, "").toLowerCase();
-  if (!host || host === site || host.endsWith(`.${site}`)) return "direct";
+  if (isAiSource(host)) return "ai_assistant";
+  if (!host || host === site || host.endsWith(`.${site}`)) {
+    // Referrer stripped but tagged (newsletter, QR code, directory link).
+    // A search engine named in utm_source is still organic.
+    const src = source.trim().toLowerCase().replace(/^www\./, "");
+    if (SEARCH_HOST_RE.test(src) || /^(?:google|bing|duckduckgo|ecosia)$/.test(src)) return "organic_search";
+    return src && src !== site ? "referral" : "direct";
+  }
   if (SEARCH_HOST_RE.test(host) && !host.startsWith("gemini.")) return "organic_search";
   return "referral";
 }

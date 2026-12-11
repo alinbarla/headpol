@@ -21,6 +21,21 @@ describe("funnelPage", () => {
 });
 
 describe("funnelChannel", () => {
+  it("counts AI assistants as their own channel, also without a referrer", () => {
+    assert.equal(funnelChannel("?utm_source=chatgpt.com", "", SITE), "ai_assistant");
+    assert.equal(funnelChannel("", "https://chatgpt.com/", SITE), "ai_assistant");
+    assert.equal(funnelChannel("", "https://www.perplexity.ai/search", SITE), "ai_assistant");
+    assert.equal(funnelChannel("", "https://gemini.google.com/", SITE), "ai_assistant");
+    assert.equal(funnelChannel("?utm_source=Perplexity", "", SITE), "ai_assistant");
+  });
+  it("treats a tagged visit without referrer as referral, and ads still win", () => {
+    assert.equal(funnelChannel("?utm_source=reco", "", SITE), "referral");
+    assert.equal(funnelChannel("?utm_source=stralkastarpolering.se", "", SITE), "direct");
+    assert.equal(funnelChannel("?utm_source=google", "", SITE), "organic_search");
+    assert.equal(funnelChannel("", "https://myopenai.com.evil.se/", SITE), "referral");
+    assert.equal(funnelChannel("", "https://xclaude.ai/", SITE), "referral");
+    assert.equal(funnelChannel("?gclid=x&utm_source=chatgpt.com", "", SITE), "google_ads");
+  });
   it("counts every Google Ads click marker as paid", () => {
     for (const q of ["?gclid=x", "?gbraid=x", "?wbraid=x", "?gad_source=1", "?utm_medium=cpc"]) {
       assert.equal(funnelChannel(q, "https://www.google.com/", SITE), "google_ads");
@@ -28,7 +43,6 @@ describe("funnelChannel", () => {
   });
   it("splits organic, referral and direct", () => {
     assert.equal(funnelChannel("", "https://www.google.se/", SITE), "organic_search");
-    assert.equal(funnelChannel("", "https://gemini.google.com/", SITE), "referral");
     assert.equal(funnelChannel("", "https://facebook.com/", SITE), "referral");
     assert.equal(funnelChannel("", "", SITE), "direct");
     assert.equal(funnelChannel("", "https://www.stralkastarpolering.se/priser", SITE), "direct");

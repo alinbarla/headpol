@@ -1104,7 +1104,7 @@ export const LOCATION_PAGES: ClusterDoc[] = [
     slug: "stralkastarpolering-vallentuna",
     kind: "location",
     title: "Polera strålkastare i Vallentuna – 899 kr/par, 12 mån garanti",
-    description: "Polera strålkastare i Vallentuna. Tätort, Oroust och villaområden. Fast pris 899 kr/par, UV-skydd och 12 månaders garanti.",
+    description: "Polera strålkastare i Vallentuna: centrum, Bällsta, Ormsta, Kragstalund, Lindholmen och Karby. Fast pris 899 kr/par, UV-skydd och 12 månaders garanti.",
     h1: "Polera strålkastare i Vallentuna",
     lead: "Vill du polera strålkastare i Vallentuna? Vallentuna ligger norr om Täby med mycket villa. Vi kommer till uppfarten — samma fastpris som i övriga Stockholms län.",
     locationName: "Vallentuna",
@@ -1113,6 +1113,7 @@ export const LOCATION_PAGES: ClusterDoc[] = [
         heading: "Vallentuna tätort och villa",
         paragraphs: [
           "Tätorten har blandat boende — boka utomhusplats. Omkringliggande villaområden är enklare: uppfart, fri nos, en timmes stillastående.",
+          "Vi tar adresser i hela kommunen: centrum, Bällsta, Ormsta, Kragstalund, Lindholmen, Karby och Brottby, till samma fasta pris.",
         ],
       },
       {
