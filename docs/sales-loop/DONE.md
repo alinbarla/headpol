@@ -20,4 +20,8 @@ One line per item: date · shipped / decided / dropped / reverted · what · met
 - 2026-12-09 · shipped · breadcrumb home link "Start" → "Strålkastarpolering" on every cluster page and /foretag (the header logo link already says "Strålkastarpolering", so the gain is small) · GSC position of "strålkastarpolering" on "/" (6.7) · b75198b
 - 2026-12-09 · decided · ROADMAP 7 closed (already in b53cf01); 13 done light; new 16 (Reco.se, owner), 17 ("polera strålkastare" split), 18 (DIY queries) · — · docs
 - 2026-12-09 · shipped · kit guide title/description name Jula, Biltema, Mekonomen, Autosol + Autosol FAQ (the DIY searches it should own landed on the ad page) · GSC clicks to /polera-stralkastare-kit · c4a234c
+- 2026-12-11 · decided · no Ads change: the owner paused Search himself (12-11 09:04, mobile app); not re-enabled · — · Ads report 2026-12-11
+- 2026-12-11 · shipped · funnel channel ai_assistant (ChatGPT/Perplexity/Copilot/Gemini/Claude, also via utm_source), tagged referrer-less visits → referral; migration 202612110001 applied · AI booking path visible · de728a1
+- 2026-12-11 · shipped · Vallentuna page: invented "Oroust" replaced by real areas (Bällsta, Ormsta, Kragstalund, Lindholmen, Karby, Brottby) · trust on the page ChatGPT sends to · de728a1
+- 2026-12-11 · shipped · IndexNow key + scripts/indexnow.mjs; 54 sitemap URLs submitted (202) · ai_assistant sessions/week (≈ 3) · abc937c
 - 2026-12-09 · decided · ROADMAP 17 waits until 2027-01-06 (28 d after this run's link and title changes), then decide which page owns "polera strålkastare" · — · docs

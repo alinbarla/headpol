@@ -1,7 +1,10 @@
 # Sales loop: state
 
-- Runs so far: 4.
-- Last run: 2026-12-09 10:07 scheduled run (run 4).
+- Runs so far: 5.
+- Last run: 2026-12-11 (run 5; scheduled 10:07, started 16:46; no run on 12-10).
+- Run 5 angle: AI referrals (the day's booking came from ChatGPT) + Ads status (owner paused Search 12-11 09:04).
+  Next angles, in order: ROADMAP 21 (location fact check), 23 (AI landing pages at 375 px), chat/Lumi quality,
+  /priser copy, partnerships (besiktning, garages).
 - Discovery angles used: run 1 = own funnel on mobile at 375 px + measurement audit (DB fields, GA4 events).
   Run 2 = measurement (funnel counters) + Search Console page/query check.
   Run 3 = mobile navigation (no book button after the hero) + copy/offer and legal pass on prices
@@ -41,7 +44,20 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
 
 - 2026-12-07 ~22:30–22:45 CET: 3 mobile-emulated sessions on `/` (one with `?v=0be03b8`), tap-only, no typing.
 
+## funnel_counts 12-08..12-11 (4 days)
+
+booking_seen 19 (ads 5, organic 7, direct 7), date_picked 3, time_picked 2, details_started 2, submit_clicked 2
+(both desktop "direct": 12-08 /, and 12-11 = the ChatGPT booking, mislabelled before de728a1),
+sticky_book_clicked 2 (1 real, ads mobile 12-09), chat_opened 2, phone_clicked 1 (ads mobile 12-10).
+
+## Bookings (real, not cancelled)
+- 11-23 organic "/" 899; 12-02 organic "/" 899; 12-06 organic "/" 2599 (polering+PPF); 12-07 direct "/" 899;
+  12-11 ChatGPT → /stralkastarpolering-vallentuna 899 (confirmed). Ads since 12-04: 434.70 kr, 33 clicks, 0.
+
 ## Decisions
+
+- 2026-12-11 run 5: the owner paused the Search campaign himself (12-11 09:04, mobile app). The loop does not
+  re-enable it; restarting is his call. No Ads changes this run.
 
 - 2026-12-09 run 4: Ads budget stays 60 kr/day although 12-08 spent 119.79 kr. That is Google's up-to-2× daily
   over-delivery, evened out over the month (launch to date 59 kr per calendar day, ≈ 74 kr on the 4 days ads served). Lowering to 30 kr would make 60 kr

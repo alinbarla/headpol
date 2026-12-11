@@ -64,7 +64,9 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    (expect 400; curl's own UA is treated as a bot and gets 204). Exclude bots, `gclid like 'test%'`, the owner's IP (`EXCLUDED_VIEWER_IPS` in lib/analytics/constants.ts; never
    write the IP into docs) and the loop's own audit visits (logged per run in `STATE.md`); read `analytics_events.input` only where `value <> ''`
    (`booking-service` is always filled); treat desktop direct as probably internal until ROADMAP item 5 ships. Use
-   the baseline table in `STATE.md` and update it. Compare with the previous period and with the numbers each shipped change was meant to move (in
+   the baseline table in `STATE.md` and update it. Count AI-assistant visits separately (sessions with
+   `utm_source` or `referrer_host` like chatgpt/perplexity/copilot/gemini/claude; funnel channel `ai_assistant`):
+   on 2026-12-11 ChatGPT was the best-converting source (13 sessions, 1 booking). Compare with the previous period and with the numbers each shipped change was meant to move (in
    `DONE.md`). Judge your past changes: kept, improved or reverted.
    **Then do the Google Ads and Search Console review in `ADS.md`** (yesterday is complete by the morning run):
    analyse, make the changes the data justifies within 60 kr/day, write the Ads report. Ads and search findings that
@@ -82,7 +84,10 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
 4. **Build.** Work down `ROADMAP.md` by expected sales impact ÷ effort. Front end, back end, admin, database,
    emails, chat, automations: anything. Big items in slices. For each slice: write it, run the gates, review the diff
    with a fresh-context reviewer agent (`ecc:code-reviewer`, plus `ecc:security-reviewer` for input/auth/data), fix,
-   commit, push, wait for the Vercel deploy, verify on the live site. Use parallel agents for independent items.
+   commit, push, wait for the Vercel deploy, verify on the live site. After a content change is live, run
+   `node scripts/indexnow.mjs <paths>` (Bing's index feeds ChatGPT search and Copilot). Write code with the
+   Write/Edit tools only: a shell heredoc stripped the backslashes from regexes in run 5. Check every place or
+   street name in local copy against a real source before shipping it. Use parallel agents for independent items.
    If another session has uncommitted changes in the checkout, work in a separate git worktree from `origin/master`
    and push `HEAD:master`; never overwrite changes you didn't make.
    Live verification: never type into the live booking, chat, gift-card or callback forms and never accept the
@@ -124,6 +129,13 @@ tools, switching your own features on or off, reverting your own changes. Record
 from); write the reason for any price change in the report.
 
 ## Changes to these instructions
+
+- 2026-12-11 (run 5): Measure reads AI referrals (`utm_source`/referrer chatgpt, perplexity, copilot, gemini,
+  claude; funnel channel `ai_assistant`) as their own channel; Build runs `node scripts/indexnow.mjs [paths]` after
+  every content change that is live; code goes through Write/Edit only (no heredoc patches); location/area facts
+  are checked before shipping. ADS.md: start with `change_event` and respect the owner's own changes (he paused
+  Search on 12-11). Why: the day's booking came from ChatGPT and was mislabelled; a heredoc stripped regex
+  backslashes; an invented place name sat on the page ChatGPT sends buyers to.
 
 - 2026-12-09 (run 4): Discover: grep the code before building a roadmap item, edit docs with the Edit tool. ADS.md:
   Search Console through the MCP again (CLI only as fallback); any day over 60 kr spend goes at the top of the owner

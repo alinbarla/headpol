@@ -47,6 +47,9 @@
 
 ## Analysis (yesterday, last 7 and 30 days, vs the previous period)
 
+0. Owner changes first: `change_event` for the last days (client type GOOGLE_ADS_MOBILE_APP / web UI by the
+   owner). The owner paused Search himself on 2026-12-11 09:04; never undo his changes (re-enable, re-add,
+   restore). Report them and plan around them. If the last Ads report is older than a day, review every missed day.
 1. Health: campaign and ad status, policy disapprovals, limited ads/assets, "Bokning (webb)" tracking status, notices.
 2. Money: spend per day vs 60 kr (Google may spend up to 2× the budget on one day and evens it out over the
    month; whenever a day is over 60 kr, put the figure and month-to-date average per day at the top of the owner

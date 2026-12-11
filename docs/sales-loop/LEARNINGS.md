@@ -81,3 +81,16 @@ What worked, what didn't, and why. Read at the start of every run; append at the
   the Edit tool.
 - Competitor search: nobody else visibly sells mobile headlight polishing in Stockholm with a fixed price and
   online booking; the organic rivals are DIY kits and directories (Reco.se).
+
+## Run 5 (2026-12-11, scheduled 10:07, started 16:46)
+
+- ChatGPT is a real sales channel: 13 sessions since 11-18 and 1 booking (12-11, Vallentuna page), against ~2 %
+  for organic mobile. It strips the referrer and leaves `utm_source=chatgpt.com`, so the funnel counted it as
+  direct. Always read `utm_source` as well as the referrer when classifying.
+- AI picks deep location pages (Vallentuna, Täby, Järfälla), so a wrong fact there is seen by buyers. The
+  Vallentuna description had an invented place ("Oroust"). Generated local copy must be fact-checked.
+- The owner can change the Ads account himself from the phone app (paused Search 12-11 09:04). Check
+  `change_event` for the owner's own changes first in every Ads review, and never undo them.
+- The Bash tool removed the backslashes from regexes inside a node patch heredoc (`\.` became `.`); the reviewer
+  caught it. Write code with Write/Edit, never through a shell heredoc.
+- A missed day (no run on 12-10) is possible; read two days of Ads data when the last report is older than a day.

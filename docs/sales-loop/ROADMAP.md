@@ -60,7 +60,9 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
    already on target, so it's a ranking problem. Hypothesis: stronger internal links with that anchor from the
    cluster pages and a short "Vad är strålkastarpolering?" block on "/" lift it into the top 3. Metric: GSC
    position and clicks for the query (use `seo-pro`).
-9. **Ads: more clicks per 60 kr.** Source: Ads 12-05 (full day) 7 clicks at 11.5 kr vs 12-07 evening 3 at 19 kr
+9. **ON HOLD 2026-12-11: the owner paused the Search campaign (09:04, mobile app).** Full days 12-09/12-10 ran at
+   12.3–12.9 kr CPC, so a ceiling cut would change little. Revisit only if the owner restarts the ads.
+   **Ads: more clicks per 60 kr.** Source: Ads 12-05 (full day) 7 clicks at 11.5 kr vs 12-07 evening 3 at 19 kr
    under a 20 kr max-CPC ceiling. Hypothesis: a lower ceiling (≈ 12–14 kr) buys more ad visits a day while there
    are no conversions to bid on. Decide in the Ads review once there are 3 full days after the 12-07 restart.
    Metric: ad sessions/day and paid bookings.
@@ -128,6 +130,26 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     /polera-stralkastare-kit guide (honest kit vs. professional: when a kit is enough) ranks for these and turns
     DIY-ers whose kit fails into bookings. Check which page ranks for each first. Metric: GSC clicks to the guide
     and its booking_seen in funnel_counts.
+
+19. **SHIPPED 2026-12-11 (de728a1 + migration 202612110001 applied): funnel channel `ai_assistant`.** Source: run 5:
+    the 12-11 booking came from ChatGPT (`utm_source=chatgpt.com`, /stralkastarpolering-vallentuna), but its funnel
+    steps were counted as "direct" (ChatGPT strips the referrer). ChatGPT: 13 sessions / 10 visitors since 11-18,
+    1 booking (≈ 8 % of sessions vs ≈ 2 % organic mobile). Metric: ai_assistant booking_seen → submit per page.
+20. **SHIPPED 2026-12-11 (abc937c): IndexNow key + `node scripts/indexnow.mjs`.** ChatGPT search and Copilot answer
+    from Bing's index. All 54 sitemap URLs submitted (202). Run it after any content change (pass paths to submit
+    only those). Owner: add the site in Bing Webmaster Tools (import from Search Console) to see Bing's numbers.
+    Metric: ai_assistant sessions/week (baseline ≈ 3/week since 11-18), Bing referral sessions.
+21. **Fact-check every location page (open).** Source: run 5: the Vallentuna description named "Oroust" (Orust is an
+    island in Bohuslän), on the very page ChatGPT sent a customer to. Hypothesis: invented place names hurt trust
+    and AI citations. Check every `lib/content/locations.ts` area/street name against a map source (Lantmäteriet /
+    Wikipedia); fix or remove anything not verifiable. Metric: zero unverifiable names; ai_assistant sessions.
+22. **IndexNow on deploy (open, small).** Source: run 5. Hypothesis: pinging changed URLs automatically (e.g. a
+    post-deploy step or the loop running the script after content commits) keeps Bing/ChatGPT fresh. Metric: Bing
+    crawl dates once the owner adds Bing Webmaster Tools.
+23. **Pages ChatGPT sends people to answer the basics on the first screen (open).** Source: run 5. ChatGPT sent visitors to
+    /, /priser, /stralkastarpolering and the Järfälla, Täby, Vallentuna pages. Hypothesis: those pages answer the
+    questions an assistant summarises (price, area, time on site, guarantee, payment after the job) in the first
+    screen; check each at 375 px and add a short fact box where missing. Metric: ai_assistant booking_seen → submit.
 
 ## Shipped
 
