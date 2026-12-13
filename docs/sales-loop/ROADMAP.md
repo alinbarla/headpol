@@ -110,7 +110,8 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     to several firms. Hypothesis: a free profile brings quote requests and a trusted review page (reviews collected
     by Reco only; no review-request emails from us, per the Floor). Needs an account → "Only the owner can do".
     Metric: referral sessions from reco.se, quote requests.
-17. **WAITING until 2027-01-06** (the 28 d after this run's breadcrumb and kit-guide changes). Then rerun
+17. **Run 6 note:** with Ads closed, the hub /stralkastarpolering no longer needs ad message match, so either
+    page may take the term on 2027-01-06. **WAITING until 2027-01-06** (the 28 d after this run's breadcrumb and kit-guide changes). Then rerun
     `gsc_search_analytics` query × page for "polera strålkastare": if the hub is still past position 20 while "/"
     is near 12, point the guides' "Polera strålkastare" anchors at "/" (or the reverse if the hub has caught up).
     **"polera strålkastare" is split between two pages.** Source: GSC 28 d to 12-08: 177 impressions at 19.2
@@ -135,6 +136,8 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     the 12-11 booking came from ChatGPT (`utm_source=chatgpt.com`, /stralkastarpolering-vallentuna), but its funnel
     steps were counted as "direct" (ChatGPT strips the referrer). ChatGPT: 13 sessions / 10 visitors since 11-18,
     1 booking (≈ 8 % of sessions vs ≈ 2 % organic mobile). Metric: ai_assistant booking_seen → submit per page.
+    **Update run 6:** that booking was cancelled on the job day, so ChatGPT is 13 sessions / 0 kept bookings.
+    Still worth tracking (assistants send buyers with intent), but not "the best channel".
 20. **SHIPPED 2026-12-11 (abc937c): IndexNow key + `node scripts/indexnow.mjs`.** ChatGPT search and Copilot answer
     from Bing's index. All 54 sitemap URLs submitted (202). Run it after any content change (pass paths to submit
     only those). Owner: add the site in Bing Webmaster Tools (import from Search Console) to see Bing's numbers.
@@ -150,6 +153,31 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     /, /priser, /stralkastarpolering and the Järfälla, Täby, Vallentuna pages. Hypothesis: those pages answer the
     questions an assistant summarises (price, area, time on site, guarantee, payment after the job) in the first
     screen; check each at 375 px and add a short fact box where missing. Metric: ai_assistant booking_seen → submit.
+
+24. **Slice 1 SHIPPED 2026-12-13: Christmas wording on /presentkort, 1–24 Dec only.** Source: run 6: 2 of 9
+    real sessions on 12-12 landed on /presentkort from Google, 12 days before Christmas. Title "Julklapp:
+    presentkort på strålkastarpolering i Stockholm", eyebrow "Julklapp till någon med bil", one true line (the
+    card is mailed as a PDF once paid, so it can be printed); no delivery-time promise. Turns itself off after
+    24 Dec (ISR, hourly). Breadcrumb "Start" → brand like the other pages. Metric: giftcard_requested in
+    funnel_counts and /presentkort sessions 12-13..12-24 (baseline: 2 sessions on 12-12, 0 requests counted
+    since 12-08). Next slice (only if requests come): a small "Julklapp? Presentkort" link on "/" in December.
+    Re-use the same switch next year (and maybe Mother's/Father's Day).
+25. **Guide snippets with impressions and no clicks.** Source: GSC 28 d to 12-12. Slice 1 SHIPPED 2026-12-13:
+    /gula-stralkastare (122 impressions at 7.5, 0 clicks; visible query "gula framlyktor" 12 at 7) title and
+    description now say "framlyktor". Next: /byta-stralkastare-pris (238 at 5.2, CTR 1.7 %) and
+    /stralkastare-besiktning (200 at 7.1, CTR 2 %): check their live SERP snippet first (most queries are
+    anonymised). Judge each on 2027-01-10 (28 d after): clicks and CTR per page.
+26. **Organic is the only paid-traffic replacement now (Ads closed 12-11).** Source: run 6. Ads brought 16
+    mobile sessions in the last 7 d (the tail of the campaign); they stop now. Hypothesis: the local pack
+    (Google Business Profile) and Bing/ChatGPT are the cheapest replacements. Owner actions: weekly GBP post with
+    a before/after photo, add Bing Webmaster Tools (import from GSC). Loop actions: keep IndexNow after every
+    content change; read GBP-sourced sessions (utm or referrer maps.google) if any. Metric: organic + AI
+    sessions/week (last 7 d: organic 36, AI 0).
+27. **Besiktning partnership (open, needs owner for contact).** Source: /stralkastare-besiktning gets 200
+    impressions in 28 d: people fail inspection on headlights. Hypothesis: a besiktning station or a garage
+    near Teo hands out a card ("Underkänd på strålkastarna? Vi kommer till dig, 899 kr"). The loop can make a
+    printable A6 card (PDF) with a page-specific `?utm_source=besiktning` link; the owner picks the partner.
+    Metric: sessions with utm_source=besiktning and their bookings.
 
 ## Shipped
 

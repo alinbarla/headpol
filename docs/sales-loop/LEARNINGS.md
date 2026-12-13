@@ -94,3 +94,19 @@ What worked, what didn't, and why. Read at the start of every run; append at the
 - The Bash tool removed the backslashes from regexes inside a node patch heredoc (`\.` became `.`); the reviewer
   caught it. Write code with Write/Edit, never through a shell heredoc.
 - A missed day (no run on 12-10) is possible; read two days of Ads data when the last report is older than a day.
+
+## Run 6 (2026-12-13; no run on 12-12)
+
+- One booking is not a channel verdict: the ChatGPT booking that made run 5 call ChatGPT "the best-converting
+  source" was cancelled on the job day. Re-check every booking's status before drawing a channel conclusion, and
+  read single bookings as anecdotes until a channel has ≥ 3 kept bookings.
+- Funnel health check recipe: the built-in browser pane does not run IntersectionObserver (hidden pane), so it
+  can't fire `booking_seen`. Playwright MCP at 375 px does (its UA is plain Chrome, not flagged as a bot), but
+  `sendBeacon` requests don't show in its network list: check `funnel_counts` for today's row instead. The
+  loop's machine IP is not the excluded owner IP, so its visits count: log them under "Own audit visits".
+- With the Ads account closed, `ads_search` fails with CUSTOMER_NOT_ENABLED. Don't retry it.
+- Location copy: an agent checked ~125 names in 42 pages in ~2 minutes and found 9 real places in the wrong spot
+  (no more inventions). Real-but-wrong is the common error in generated local copy: check "is it next to X",
+  not just "does X exist".
+- Seasonal copy can switch itself off: an ISR page (`revalidate`) re-runs a date check in both the page and
+  `generateMetadata`, so time-limited wording needs no follow-up commit.

@@ -70,16 +70,25 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    (`booking-service` is always filled); treat desktop direct as probably internal until ROADMAP item 5 ships. Use
    the baseline table in `STATE.md` and update it. Count AI-assistant visits separately (sessions with
    `utm_source` or `referrer_host` like chatgpt/perplexity/copilot/gemini/claude; funnel channel `ai_assistant`):
-   on 2026-12-11 ChatGPT was the best-converting source (13 sessions, 1 booking). Compare with the previous period and with the numbers each shipped change was meant to move (in
+   ChatGPT sent 13 sessions in 30 d to 2026-12-13 and 1 booking, which was cancelled. Always re-read the
+   `status` of every booking you name (bookings get cancelled later) and treat one booking as an anecdote, not a
+   channel verdict, until a channel has ≥ 3 kept bookings. Compare with the previous period and with the numbers each shipped change was meant to move (in
    `DONE.md`). Judge your past changes: kept, improved or reverted.
-   **Then do the Google Ads and Search Console review in `ADS.md`** (yesterday is complete by the morning run):
-   analyse, make the changes the data justifies within 60 kr/day, write the Ads report. Ads and search findings that
-   need site work (landing pages, titles, new pages, tracking fixes) go into `ROADMAP.md`.
+   If `funnel_counts` has no rows for a day with real sessions, check before calling it broken: Playwright MCP at
+   375 px on /priser, scroll `#booking` into view, then look for today's row (the built-in pane doesn't fire
+   IntersectionObserver; Playwright doesn't list `sendBeacon`). Log the visit under "Own audit visits".
+   **Then do the Search Console review in `ADS.md`** (Google Ads is closed since 2026-12-11, see "Never edit";
+   skip every Ads step and don't call the Ads API, it answers CUSTOMER_NOT_ENABLED). Search findings that
+   need site work (titles, snippets, new pages, tracking fixes) go into `ROADMAP.md`. With no ads, organic
+   search, the local pack, Bing/ChatGPT and partners are the only ways in: give them the discovery time.
 3. **Discover.** Find new ways to sell more. Rotate angles each run and log them in `STATE.md`: competitors
    (Swedish headlight/car-care firms, mobile car services, booking flows of top local-service sites), the own funnel
    on mobile (use the built-in browser at 375px), copy and offers, trust and proof, speed, SEO pages for real search
    demand (use `seo-pro`), chat/Lumi quality (read recent chats, aggregates only), emails, admin tools that help Teo
-   close more, automations, partnerships (garages, besiktning stations, car dealers). Every run also does a short legal pass on what visitors see (prices, "ord."/strike-through, scarcity,
+   close more, automations, partnerships (garages, besiktning stations, car dealers). Seasons: look two weeks ahead for a
+   buying moment (Christmas gift cards, winter darkness and besiktning, spring car care, Mother's/Father's Day)
+   and ship time-limited copy behind a date switch that turns itself off (see /presentkort
+   `isChristmasSeason`). Every run also does a short legal pass on what visitors see (prices, "ord."/strike-through, scarcity,
    guarantees, claims in Lumi's knowledge) against the Floor and prisinformationslagen 7 a §. Use skills such as `cro`,
    `pricing`, `referrals`, `lead-magnets`, `ux-writing`, `seo-pro`, `ui-ux-pro-max`. Add at least 3 new buildable items
    per run to `ROADMAP.md`, each with source, hypothesis and the metric it should move. Check `DONE.md` first so
@@ -133,6 +142,13 @@ tools, switching your own features on or off, reverting your own changes. Record
 from); write the reason for any price change in the report.
 
 ## Changes to these instructions
+
+- 2026-12-13 (run 6): Measure no longer calls ChatGPT the best source (its one booking was cancelled), re-reads
+  booking status and needs ≥ 3 kept bookings before a channel verdict; adds the funnel health-check recipe
+  (Playwright, not the built-in pane); step 2 runs only the Search Console part of ADS.md (Ads closed, API
+  refuses) and points discovery at organic, local pack, Bing/ChatGPT and partners. Discover: seasonal pages
+  (gift cards before Christmas, Mother's/Father's Day) use a self-expiring date switch. Why: a wrong channel
+  verdict in run 5, a false "tracking broken" scare, and the Ads account closing.
 
 - 2026-12-11 (run 5): Measure reads AI referrals (`utm_source`/referrer chatgpt, perplexity, copilot, gemini,
   claude; funnel channel `ai_assistant`) as their own channel; Build runs `node scripts/indexnow.mjs [paths]` after

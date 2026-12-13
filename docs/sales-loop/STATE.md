@@ -1,7 +1,14 @@
 # Sales loop: state
 
-- Runs so far: 5.
-- Last run: 2026-12-11 (run 5; scheduled 10:07, started 16:46; no run on 12-10).
+- Runs so far: 6.
+- Last run: 2026-12-13 (run 6; no run on 12-12). Angle: Ads gone → organic only; seasonal gift cards
+  (Christmas), snippet CTR on guides with impressions and no clicks, location fact check (ROADMAP 21), funnel
+  health check. Next angles, in order: ROADMAP 23 (AI landing pages at 375 px), chat/Lumi quality, /priser and
+  /byta-stralkastare-pris snippets, partnerships (besiktning stations, garages), Google Business Profile posts
+  (owner), Bing Webmaster (owner).
+
+Previous:
+- Run 5: 2026-12-11 (scheduled 10:07, started 16:46; no run on 12-10).
 - Run 5 angle: AI referrals (the day's booking came from ChatGPT) + Ads status (owner paused Search 12-11 09:04).
   Next angles, in order: ROADMAP 21 (location fact check), 23 (AI landing pages at 375 px), chat/Lumi quality,
   /priser copy, partnerships (besiktning, garages).
@@ -36,6 +43,11 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
 
 ## Own audit visits (exclude from counts)
 
+- 2026-12-13 ~09:25–09:30 UTC: funnel health check on /priser. Added funnel_counts 12-13 booking_seen
+  desktop direct /priser 1 (a direct POST) and mobile direct /priser 1 (Playwright scroll at 375 px), plus two
+  analytics_sessions on /priser (built-in browser at 1024 px, Playwright 375 px). Tap/scroll only, no typing,
+  no consent.
+
 - 2026-12-08 ~11:15–11:45 CET: live checks of "/" and /stralkastarpolering at 375 px (scroll only, no taps on
   forms, no typing, no consent). These added booking_seen for "/" and /ppf (mobile, direct) and one sticky_book_clicked on /ppf on 12-08
   (one tap on the pill to test it; no form typing).
@@ -51,10 +63,23 @@ booking_seen 19 (ads 5, organic 7, direct 7), date_picked 3, time_picked 2, deta
 sticky_book_clicked 2 (1 real, ads mobile 12-09), chat_opened 2, phone_clicked 1 (ads mobile 12-10).
 
 ## Bookings (real, not cancelled)
-- 11-23 organic "/" 899; 12-02 organic "/" 899; 12-06 organic "/" 2599 (polering+PPF); 12-07 direct "/" 899;
-  12-11 ChatGPT → /stralkastarpolering-vallentuna 899 (confirmed). Ads since 12-04: 434.70 kr, 33 clicks, 0.
+- 11-23 organic "/" 899; 12-02 organic "/" 899; 12-06 organic "/" 2599 (polering+PPF); 12-07 direct "/" 899.
+  Ads 12-04..12-11: 434.70 kr, 33 clicks, 0 bookings (account closed by the owner 12-11).
+- 12-11 ChatGPT → /stralkastarpolering-vallentuna 899 was **cancelled** on the job day (12-12 09:35, no reason
+  given). Only cancellation of 17 web bookings in 120 days, so not a pattern. ChatGPT: 13 sessions / 10 visitors
+  in 30 d, 0 kept bookings.
+- None since. Last 7 d (owner IP and bots out): 115 sessions (prev 7 d: 101); organic mobile 25 / 18 visitors
+  (prev 27 / 20).
+
+## funnel_counts 12-11..12-13
+- 12-11: booking_seen 3, date/time/details/submit 1 each (desktop direct "/"). 12-12: none (9 real sessions,
+  none reached a booking form). Endpoint and client checked on 12-13 (rows land; see audit visits), so zero
+  means no one got there, not broken tracking.
 
 ## Decisions
+
+- 2026-12-13 run 6: Christmas wording on /presentkort runs 1–24 Dec every year via a date switch (no follow-up
+  needed). Ads steps retired until the owner reopens Ads. ChatGPT no longer called the best channel.
 
 - 2026-12-11 run 5: the owner paused the Search campaign himself (12-11 09:04, mobile app). The loop does not
   re-enable it; restarting is his call. No Ads changes this run.

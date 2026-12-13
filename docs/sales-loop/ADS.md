@@ -1,5 +1,10 @@
 # Sales loop: Google Ads and search review (part of every run)
 
+> **Since 2026-12-11 only the Search Console part runs** (Analysis step 8, step 9 for organic, step 10 without
+> Ads). The owner closed the Ads account (see INSTRUCTIONS "Never edit"); `ads_search` answers
+> CUSTOMER_NOT_ENABLED, so don't call the Ads tools and write no Ads report. Everything below about Ads stays
+> as the record and for the day the owner reopens Ads in chat. Search Console notes go in the sales report.
+
 > Merged into the sales loop on 2026-12-07 at the owner's request ("merge them into one"). Until then this was the
 > separate 22:00 task `stralkastarpolering-daily-ads-review`. You own this file like INSTRUCTIONS.md and may improve
 > it, except the fixed rules here, which repeat the task's Floor: the 60 kr/day limit, account 526-863-6896, the

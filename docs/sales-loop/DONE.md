@@ -24,4 +24,10 @@ One line per item: date · shipped / decided / dropped / reverted · what · met
 - 2026-12-11 · shipped · funnel channel ai_assistant (ChatGPT/Perplexity/Copilot/Gemini/Claude, also via utm_source), tagged referrer-less visits → referral; migration 202612110001 applied · AI booking path visible · de728a1
 - 2026-12-11 · shipped · Vallentuna page: invented "Oroust" replaced by real areas (Bällsta, Ormsta, Kragstalund, Lindholmen, Karby, Brottby) · trust on the page ChatGPT sends to · de728a1
 - 2026-12-11 · shipped · IndexNow key + scripts/indexnow.mjs; 54 sitemap URLs submitted (202) · ai_assistant sessions/week (≈ 3) · abc937c
+- 2026-12-13 · checked · funnel counter works end to end (client beacon + endpoint + table); 12-12 zero = no one reached a form · — · STATE
+- 2026-12-13 · shipped · /presentkort Christmas wording 1–24 Dec (title, eyebrow, PDF line, JSON-LD), self-expiring; breadcrumb names the brand · giftcard_requested, /presentkort sessions to 12-24 · ea02acc
+- 2026-12-13 · shipped · /gula-stralkastare title/description add "framlyktor" (122 impressions at 7.5, 0 clicks) · GSC CTR 2027-01-10 · ea02acc
+- 2026-12-13 · shipped · ROADMAP 21 location fact check: ~125 names checked, 9 fixes (Strawberry Arena, Sickla köpkvarter, Södra länken, Älta/Saltsjöbaden neighbours, Saltsjöbadsleden, Hågelbyleden, two tätort labels) · trust on local pages · 71868cd
+- 2026-12-13 · decided · ChatGPT booking of 12-11 was cancelled on the job day; ChatGPT = 13 sessions / 0 kept bookings · — · docs
+- 2026-12-13 · decided · Ads part retired from the run (account closed 12-11, API now CUSTOMER_NOT_ENABLED); new 24–27 · — · docs
 - 2026-12-09 · decided · ROADMAP 17 waits until 2027-01-06 (28 d after this run's link and title changes), then decide which page owns "polera strålkastare" · — · docs
