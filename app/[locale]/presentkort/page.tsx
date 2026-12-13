@@ -15,6 +15,7 @@ import { CONTACT_PHONE_DISPLAY, formatOre } from "@/lib/booking";
 import { getGiftCardSettings, type GiftCardSettings } from "@/lib/giftcards/settings";
 import { routing, type Locale } from "@/lib/i18n";
 import { PRODUCTS } from "@/lib/products";
+import { isChristmasSeason } from "@/lib/season";
 import { BRAND, SITE_URL, buildPageMetadata, localeUrl } from "@/lib/seo";
 
 const PATH = "presentkort";
@@ -27,18 +28,11 @@ const PUBLISHED = "2026-12-07";
 // hour, so the Christmas wording goes away by itself after Christmas Eve.
 const CHRISTMAS_TITLE = "Julklapp: presentkort på strålkastarpolering i Stockholm";
 const CHRISTMAS_DESCRIPTION =
-  "Julklapp till någon med bil? Presentkort från 100 kr för polering eller PPF, utfört hos mottagaren i Stockholms län. Mejlas som PDF. Ingen betalning online.";
+  "Julklapp till någon med bil? Presentkort från 100 kr för polering eller PPF, utfört hos mottagaren i Stockholms län. Ingen betalning online.";
 
-function isChristmasSeason(now: Date = new Date()): boolean {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Stockholm",
-    month: "numeric",
-    day: "numeric",
-  }).formatToParts(now);
-  const month = Number(parts.find((p) => p.type === "month")?.value);
-  const day = Number(parts.find((p) => p.type === "day")?.value);
-  return month === 12 && day <= 24;
-}
+// The "under granen" line stops on the 22nd: cards are issued by hand after
+// payment, so a later order may not arrive by Christmas Eve.
+const PDF_LINE_LAST_DAY = 22;
 
 // The amounts and validity come from the owner's settings (admin → Gift
 // cards). The page stays static and picks up a change within the hour.
@@ -221,7 +215,7 @@ export default async function GiftCardPage({
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-text-secondary">
                 Ett presentkort på strålkastarpolering eller PPF-folie. Vi kommer hem till den som får
                 kortet, gör jobbet på plats och drar av värdet från priset. Inget betalas online.
-                {christmas
+                {isChristmasSeason(PDF_LINE_LAST_DAY)
                   ? " När kortet är betalt mejlar vi det som PDF, så du kan skriva ut det och lägga det under granen."
                   : null}
               </p>

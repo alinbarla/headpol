@@ -19,7 +19,7 @@ export const GUIDE_PAGES: ClusterDoc[] = [
     description:
       "Gula, matta framlyktor är oxiderad plast. Så påverkar det ljuset och besiktningen, och så tas gulnaden bort för gott: 899 kr/par, vi kommer till din adress.",
     h1: "Gula strålkastare",
-    lead: "Gula, matta eller mjölkiga strålkastare är nästan alltid oxiderad plast på utsidan, inte smuts på insidan. Det går att slipa bort, polera klart och skydda — utan att byta hela enheten.",
+    lead: "Gula, matta eller mjölkiga strålkastare (framlyktor) är nästan alltid oxiderad plast på utsidan, inte smuts på insidan. Det går att slipa bort, polera klart och skydda — utan att byta hela enheten.",
     sections: [
       {
         heading: "Varför blir strålkastare gula?",
@@ -267,7 +267,7 @@ export const GUIDE_PAGES: ClusterDoc[] = [
   {
     slug: "byta-stralkastare-pris",
     kind: "other",
-    title: "Byta strålkastare – pris jämfört med att polera dem",
+    title: "Byta strålkastare: ofta 5 000–20 000 kr/st – polera 899 kr/par",
     description:
       "Vad kostar det att byta strålkastare? Ofta 5 000–20 000 kr styck med montering. Se när det räcker att polera för 899 kr/par och när ett byte behövs.",
     h1: "Byta strålkastare eller polera?",

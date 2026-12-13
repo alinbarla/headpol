@@ -10,6 +10,7 @@ import { ServiceAreaSection } from "@/components/area/ServiceAreaSection";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { LiveReviewRating } from "@/components/reviews/LiveReviewRating";
 import { FaqSection } from "@/components/faq/FaqSection";
+import { ChristmasGiftStrip } from "@/components/home/ChristmasGiftStrip";
 import { BookingPickerDynamic } from "@/components/booking/BookingPickerDynamic";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Footer } from "@/components/layout/Footer";
@@ -53,6 +54,7 @@ export default async function HomePage({ params }: PageProps) {
         <BenefitsSection />
         <ProcessStoryboardDynamic />
         <ServicesSection />
+        <ChristmasGiftStrip locale={locale} />
         <TrustSection />
         <ServiceAreaSection />
         <ReviewsSection />
