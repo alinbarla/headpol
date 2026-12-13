@@ -83,7 +83,7 @@ export const LOCATION_PAGES: ClusterDoc[] = [
       {
         heading: "Arenastaden och kontor",
         paragraphs: [
-          "Många bokar efter 16 vid kontoret. Mall of Scandinavia och Friends-området har korttids- och garage-P som sällan är bra arbetsytor. En tjänstebilsplats utomhus på gården, eller hemma i Huvudsta, är bättre. Flera bilar samma kväll: boka en tid per bil i kalendern.",
+          "Många bokar efter 16 vid kontoret. Mall of Scandinavia och området runt Strawberry Arena har korttids- och garage-P som sällan är bra arbetsytor. En tjänstebilsplats utomhus på gården, eller hemma i Huvudsta, är bättre. Flera bilar samma kväll: boka en tid per bil i kalendern.",
         ],
       },
       {
@@ -383,7 +383,7 @@ export const LOCATION_PAGES: ClusterDoc[] = [
     slug: "stralkastarpolering-tumba",
     kind: "location",
     title: "Polera strålkastare i Tumba – 899 kr/par, 12 mån garanti",
-    description: "Polera strålkastare i Tumba och Botkyrka: villa och radhus runt Hågelbyvägen och centrum. Fast pris 899 kr/par, UV-skydd och 12 månaders garanti.",
+    description: "Polera strålkastare i Tumba och Botkyrka: villa och radhus runt Hågelbyleden och centrum. Fast pris 899 kr/par, UV-skydd och 12 månaders garanti.",
     h1: "Polera strålkastare i Tumba",
     lead: "Vill du polera strålkastare i Tumba? Tumba är Botkyrka: villaområden, radhus och en del arbetsplatser runt centrum — inte Södermalms gator. Vi tar jobbet hemma hos dig om bilen står ute och nosen är fri.",
     locationName: "Tumba",

@@ -13,7 +13,7 @@ export const LOCALITY_PAGES: ClusterDoc[] = [
     description:
       "Polera strålkastare i Arenastaden, Solna. Jobbparkering, tjänstebil och gård utomhus. Fast pris 899 kr/par, UV-skydd och 12 månaders garanti. Vi kommer till dig efter 16.",
     h1: "Polera strålkastare i Arenastaden",
-    lead: "Vill du polera strålkastare i Arenastaden? Arenastaden är Solnas kontors- och eventkvarter: Friends, Mall of Scandinavia och många tjänstebilar. Här styr platsen mer än kilometrarna från city — bilen behöver stå ute en timme.",
+    lead: "Vill du polera strålkastare i Arenastaden? Arenastaden är Solnas kontors- och eventkvarter: Strawberry Arena, Mall of Scandinavia och många tjänstebilar. Här styr platsen mer än kilometrarna från city — bilen behöver stå ute en timme.",
     locationName: "Arenastaden",
     sections: [
       {
@@ -67,20 +67,20 @@ export const LOCALITY_PAGES: ClusterDoc[] = [
     description:
       "Polera strålkastare i Sickla, Nacka. Bostadsgård, villa och arbetsplats utomhus. Fast pris 899 kr/par, UV-skydd och 12 månaders garanti. Undvik köpcentrumets korttids-P.",
     h1: "Polera strålkastare i Sickla",
-    lead: "Vill du polera strålkastare i Sickla? Sickla är Nackas täta port mot stan: nybygge, Nacka Forum och mycket garage. Vi tar jobbet när bilen står ute på gård, uppfart eller tjänsteplats — inte i köpcentrumets angöring.",
+    lead: "Vill du polera strålkastare i Sickla? Sickla är Nackas täta port mot stan: nybygge, Sickla köpkvarter och mycket garage. Vi tar jobbet när bilen står ute på gård, uppfart eller tjänsteplats — inte i köpcentrumets angöring.",
     locationName: "Sickla",
     sections: [
       {
         heading: "Gård, villa och Forum",
         paragraphs: [
-          "Sickla köpkvarter och Nacka Forum har korttids-P och genomfart som sällan räcker en timme. Boka hellre föreningens utomhusplats, en villaadress mot Plania/Finnberget eller en tjänsteruta ni får använda.",
+          "Sickla köpkvarter har korttids-P och genomfart som sällan räcker en timme. Boka hellre föreningens utomhusplats, en villaadress mot Plania/Finnberget eller en tjänsteruta ni får använda.",
           "Nyare kvarter har ofta garage under huset. Behöver ni bilen ut på gården innan vi kommer. Reservera två rutor så vi kommer åt båda glasen.",
         ],
       },
       {
-        heading: "Värmdöleden och Skurubron",
+        heading: "Södra länken och Värmdöleden",
         paragraphs: [
-          "Infart via Värmdöleden. Rusning mot Nacka efter 16 kan äta restid — söndag är mer förutsägbart. Bom och portkod: skriv i bokningen.",
+          "Infart via Södra länken och Värmdöleden. Rusning mot Nacka efter 16 kan äta restid — söndag är mer förutsägbart. Bom och portkod: skriv i bokningen.",
         ],
       },
       {
@@ -100,7 +100,7 @@ export const LOCALITY_PAGES: ClusterDoc[] = [
       {
         question: "Är Sickla samma som Nacka?",
         answer:
-          "Sickla är en tätort i Nacka kommun. Egen sida för sökningen — samma pris. Se också Nacka, Älta och Saltsjöbaden.",
+          "Sickla är ett område i Nacka kommun. Egen sida för sökningen — samma pris. Se också Nacka, Älta och Saltsjöbaden.",
       },
       {
         question: "Sickla köpkvarter som mötesplats?",
@@ -118,16 +118,16 @@ export const LOCALITY_PAGES: ClusterDoc[] = [
     kind: "location",
     title: "Polera strålkastare i Älta – 899 kr/par, 12 mån garanti",
     description:
-      "Polera strålkastare i Älta, Nacka. Radhusgård, villauppfart och Fisksätra-nära adresser. Fast pris 899 kr/par, UV-skydd och 12 månaders garanti. Vi kommer till dig.",
+      "Polera strålkastare i Älta, Nacka. Radhusgård, villauppfart och adresser mot Skarpnäck och Tyresö. Fast pris 899 kr/par, UV-skydd och 12 månaders garanti. Vi kommer till dig.",
     h1: "Polera strålkastare i Älta",
     lead: "Vill du polera strålkastare i Älta? Älta ligger i Nacka mellan Sickla och Tyresö: radhus, lamellhus och villa. Vi tar jobbet på uppfart eller gårdsplats utomhus till samma 899 kr/par.",
     locationName: "Älta",
     sections: [
       {
-        heading: "Radhus, villa och Fisksätra-hållet",
+        heading: "Radhus, villa och grannområdena",
         paragraphs: [
           "Vanligast är asfalterad uppfart eller två reserverade rutor på radhusgården. Älta centrum är sämre arbetsyta (korttid) än en bostadsadress en minut bort.",
-          "Mot Fisksätra och Orminge gäller samma sak: bilen ute, nosen fri, plats att stå en timme. Portkod och bom skrivs i bokningen.",
+          "Mot Skarpnäck och Tyresö gäller samma sak: bilen ute, nosen fri, plats att stå en timme. Portkod och bom skrivs i bokningen.",
         ],
       },
       {
@@ -172,7 +172,7 @@ export const LOCALITY_PAGES: ClusterDoc[] = [
     kind: "location",
     title: "Polera strålkastare i Saltsjöbaden – 899 kr/par, 12 mån garanti",
     description:
-      "Polera strålkastare i Saltsjöbaden, Nacka. Villauppfarter mot sjön, Boo-hållet och längre slinga från stan. Fast pris 899 kr/par, UV-skydd och 12 månaders garanti.",
+      "Polera strålkastare i Saltsjöbaden, Nacka. Villauppfarter mot sjön, Neglinge, Solsidan och längre slinga från stan. Fast pris 899 kr/par, UV-skydd och 12 månaders garanti.",
     h1: "Polera strålkastare i Saltsjöbaden",
     lead: "Vill du polera strålkastare i Saltsjöbaden? Saltsjöbaden är Nackas sjönära villaområden — längre slinga från stan, samma pris. Uppfarten är arbetsytan; brygga och båtplats är det inte.",
     locationName: "Saltsjöbaden",
@@ -181,13 +181,13 @@ export const LOCALITY_PAGES: ClusterDoc[] = [
         heading: "Villa mot vattnet",
         paragraphs: [
           "Vanligast är långa eller branta uppfarter. Ställ bilen så båda strålkastarna nås utan att vi blockerar grannens utfart. Centrumparkering och station är sämre än hemadress.",
-          "Boo och Igelboda tar vi samma villkor. Söndag är oftast smidigare över Skurubron än vardagskväll.",
+          "Igelboda, Tattby och Solsidan tar vi på samma villkor. Söndag är oftast smidigare på Saltsjöbadsleden än en vardagskväll.",
         ],
       },
       {
         heading: "Saltsjöbadsleden och broar",
         paragraphs: [
-          "Restiden styrs av Värmdöleden/Skurubron mer än kilometrarna. Bom och grindkod: skriv i bokningen så vi inte står vid grinden halva slotten.",
+          "Restiden styrs av Saltsjöbadsleden mer än kilometrarna. Bom och grindkod: skriv i bokningen så vi inte står vid grinden halva slotten.",
         ],
       },
       {
@@ -227,7 +227,7 @@ export const LOCALITY_PAGES: ClusterDoc[] = [
     description:
       "Polera strålkastare i Tureberg, Sollentuna, hemma eller på kontorets P utomhus. Fast pris 899 kr/par, UV-skydd och 12 månaders garanti.",
     h1: "Polera strålkastare i Tureberg",
-    lead: "Vill du polera strålkastare i Tureberg? Tureberg är Sollentunas tätort längs E4: centrum, kontor och bostäder. Vi tar jobbet hemma eller på en utomhusplats ni får använda en timme — inte på korttids-P vid gallerian.",
+    lead: "Vill du polera strålkastare i Tureberg? Tureberg är Sollentunas centrum längs E4: centrum, kontor och bostäder. Vi tar jobbet hemma eller på en utomhusplats ni får använda en timme — inte på korttids-P vid gallerian.",
     locationName: "Tureberg",
     sections: [
       {
@@ -260,7 +260,7 @@ export const LOCALITY_PAGES: ClusterDoc[] = [
       {
         question: "Är Tureberg samma som Sollentuna?",
         answer:
-          "Tureberg är tätorten i Sollentuna kommun. Egen sida — samma pris. Mer om Edsberg, Helenelund och Sjöberg på Sollentuna-sidan.",
+          "Tureberg är centrumdelen av Sollentuna kommun. Egen sida — samma pris. Mer om Edsberg, Helenelund och Sjöberg på Sollentuna-sidan.",
       },
       {
         question: "Kan ni ta bilen vid kontoret i Tureberg?",
