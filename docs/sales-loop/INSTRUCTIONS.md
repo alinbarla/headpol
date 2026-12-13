@@ -98,7 +98,8 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    emails, chat, automations: anything. Big items in slices. For each slice: write it, run the gates, review the diff
    with a fresh-context reviewer agent (`ecc:code-reviewer`, plus `ecc:security-reviewer` for input/auth/data), fix,
    commit, push, wait for the Vercel deploy, verify on the live site. After a content change is live, run
-   `node scripts/indexnow.mjs <paths>` (Bing's index feeds ChatGPT search and Copilot). Write code with the
+   `MSYS_NO_PATHCONV=1 node scripts/indexnow.mjs <paths>` in Git Bash (without it Bash turns `/page` into a
+   Windows path and IndexNow answers 422) (Bing's index feeds ChatGPT search and Copilot). Write code with the
    Write/Edit tools only: a shell heredoc stripped the backslashes from regexes in run 5. Check every place or
    street name in local copy against a real source before shipping it. Use parallel agents for independent items.
    If another session has uncommitted changes in the checkout, work in a separate git worktree from `origin/master`
