@@ -15,9 +15,9 @@ export const GUIDE_PAGES: ClusterDoc[] = [
   {
     slug: "gula-stralkastare",
     kind: "other",
-    title: "Gula strålkastare? Orsak och åtgärd – polering 899 kr/par",
+    title: "Gula strålkastare och framlyktor? Så fixas det – 899 kr/par",
     description:
-      "Därför blir strålkastare gula, matta och mjölkiga, vad det gör med ljuset och besiktningen, och hur gulnaden tas bort för gott. 899 kr/par på din adress.",
+      "Gula, matta framlyktor är oxiderad plast. Så påverkar det ljuset och besiktningen, och så tas gulnaden bort för gott: 899 kr/par, vi kommer till din adress.",
     h1: "Gula strålkastare",
     lead: "Gula, matta eller mjölkiga strålkastare är nästan alltid oxiderad plast på utsidan, inte smuts på insidan. Det går att slipa bort, polera klart och skydda — utan att byta hela enheten.",
     sections: [
