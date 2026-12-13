@@ -40,7 +40,8 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
    owner/team visits inflate the baseline; flag known internal visitors (admin cookie → `is_internal`) so
    conversion rates are true. Metric: honest denominator.
 
-6. **Admin "Bokningssteg" card.** Source: run 2. Hypothesis: Teo (and the loop) sees where visitors stop (seen →
+6. **NEXT RUN, second build item** (gate met: rows since 12-08; but ~1 booking_seen a day means the card shows
+    tiny numbers, so build it compact, 30 d by step × device). **Admin "Bokningssteg" card.** Source: run 2. Hypothesis: Teo (and the loop) sees where visitors stop (seen →
    date → time → details → submit, by device/channel, 7 and 30 d) on the admin home, so fixes target the real
    leak. Metric: decisions backed by the counts. Build after item 1's table has a few days of rows.
 7. **DONE (found in run 4): already shipped in b53cf01.** chat_opened, chat_message_sent, callback_sent,
@@ -60,14 +61,14 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
    already on target, so it's a ranking problem. Hypothesis: stronger internal links with that anchor from the
    cluster pages and a short "Vad är strålkastarpolering?" block on "/" lift it into the top 3. Metric: GSC
    position and clicks for the query (use `seo-pro`).
-9. **ON HOLD 2026-12-11: the owner paused the Search campaign (09:04, mobile app).** Full days 12-09/12-10 ran at
+9. **DROPPED 2026-12-13: Ads account closed by the owner (12-11).** Old: **ON HOLD 2026-12-11: the owner paused the Search campaign (09:04, mobile app).** Full days 12-09/12-10 ran at
    12.3–12.9 kr CPC, so a ceiling cut would change little. Revisit only if the owner restarts the ads.
    **Ads: more clicks per 60 kr.** Source: Ads 12-05 (full day) 7 clicks at 11.5 kr vs 12-07 evening 3 at 19 kr
    under a 20 kr max-CPC ceiling. Hypothesis: a lower ceiling (≈ 12–14 kr) buys more ad visits a day while there
    are no conversions to bid on. Decide in the Ads review once there are 3 full days after the 12-07 restart.
    Metric: ad sessions/day and paid bookings.
 
-10. **Slice 1 SHIPPED 2026-12-08 (cd32b88): the sticky bar sends `sticky_book_click` to GA4.** Next: mark the
+10. **Slice 2 DROPPED 2026-12-13 (no Ads account).** Slice 1 SHIPPED 2026-12-08 (cd32b88): the sticky bar sends `sticky_book_click` to GA4. Next was: mark the
     useful GA4 events (date picked, callback, chat) as Ads secondary conversions once they show in GA4 (from 12-09).
     Original: **Send the sales-path counts to GA4 too.** Source: run 3 (the other session's `trackSiteEvent`, 5d7f582).
     Hypothesis: `sticky_book_clicked` and the other funnel steps as GA4 events (and later as Ads secondary
@@ -142,14 +143,20 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     from Bing's index. All 54 sitemap URLs submitted (202). Run it after any content change (pass paths to submit
     only those). Owner: add the site in Bing Webmaster Tools (import from Search Console) to see Bing's numbers.
     Metric: ai_assistant sessions/week (baseline ≈ 3/week since 11-18), Bing referral sessions.
-21. **Fact-check every location page (open).** Source: run 5: the Vallentuna description named "Oroust" (Orust is an
+21. **SHIPPED 2026-12-13 (71868cd): ~125 names checked, 9 fixed.** Still unconfirmed (likely right, no source
+    found yet): "Avfart Tumba/Hågelby" off E4/E20 (locations.ts ~401, 455; localities.ts ~618), Smedby (Upplands
+    Väsby), Viby (Sollentuna), Aspnäs (Järfälla). Next run: confirm on Lantmäteriet/Trafikverket or reword.
+    Original: **Fact-check every location page (open).** Source: run 5: the Vallentuna description named "Oroust" (Orust is an
     island in Bohuslän), on the very page ChatGPT sent a customer to. Hypothesis: invented place names hurt trust
     and AI citations. Check every `lib/content/locations.ts` area/street name against a map source (Lantmäteriet /
     Wikipedia); fix or remove anything not verifiable. Metric: zero unverifiable names; ai_assistant sessions.
-22. **IndexNow on deploy (open, small).** Source: run 5. Hypothesis: pinging changed URLs automatically (e.g. a
+22. **DECIDED 2026-12-13: stays manual.** A deploy hook would need a Vercel env/secret change (owner only); the
+    loop pings changed paths after each content push (`MSYS_NO_PATHCONV=1`, see INSTRUCTIONS). Old:
+    **IndexNow on deploy (open, small).** Source: run 5. Hypothesis: pinging changed URLs automatically (e.g. a
     post-deploy step or the loop running the script after content commits) keeps Bing/ChatGPT fresh. Metric: Bing
     crawl dates once the owner adds Bing Webmaster Tools.
-23. **Pages ChatGPT sends people to answer the basics on the first screen (open).** Source: run 5. ChatGPT sent visitors to
+23. **NEXT RUN, first build item** (run 6 went to the Christmas window and the fact check, both time- or
+    trust-critical). **Pages ChatGPT sends people to answer the basics on the first screen (open).** Source: run 5. ChatGPT sent visitors to
     /, /priser, /stralkastarpolering and the Järfälla, Täby, Vallentuna pages. Hypothesis: those pages answer the
     questions an assistant summarises (price, area, time on site, guarantee, payment after the job) in the first
     screen; check each at 375 px and add a short fact box where missing. Metric: ai_assistant booking_seen → submit.
@@ -172,8 +179,9 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     (Google Business Profile) and Bing/ChatGPT are the cheapest replacements. Owner actions: weekly GBP post with
     a before/after photo, add Bing Webmaster Tools (import from GSC). Loop actions: keep IndexNow after every
     content change; read GBP-sourced sessions (utm or referrer maps.google) if any. Metric: organic + AI
-    sessions/week (last 7 d: organic 36, AI 0).
-27. **Besiktning partnership (open, needs owner for contact).** Source: /stralkastare-besiktning gets 200
+    sessions/week (last 7 d: organic 36, AI 2).
+27. **WAITING on the owner** to name a partner (asked in the run 6 report); then the loop makes the A6 card +
+    utm link the same run. **Besiktning partnership (open, needs owner for contact).** Source: /stralkastare-besiktning gets 200
     impressions in 28 d: people fail inspection on headlights. Hypothesis: a besiktning station or a garage
     near Teo hands out a card ("Underkänd på strålkastarna? Vi kommer till dig, 899 kr"). The loop can make a
     printable A6 card (PDF) with a page-specific `?utm_source=besiktning` link; the owner picks the partner.

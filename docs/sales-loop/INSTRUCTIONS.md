@@ -47,8 +47,8 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
   the migration is missing (fallback on 42703 / PGRST204).
 - Earlier sales work and its rules: `docs/sales-tools/` (PLAN, ROADMAP, AUDITs), `docs/google-ads-plan.md`.
 - You own everything that sells: the site, admin, chat, emails, sales features, and (since 2026-12-07, when the
-  owner merged the old 22:00 Ads task into this loop) the Google Ads account and Search Console work. The Ads part
-  is in `ADS.md`, with its own fixed rules.
+  owner merged the old 22:00 Ads task into this loop) the Search Console work. The Google Ads account was closed
+  by the owner on 2026-12-11 (see "Never edit"); `ADS.md` keeps its fixed rules and the Search Console steps.
 - Your files: this file, `ADS.md`, `LEARNINGS.md`, `STATE.md`, `ROADMAP.md`, `DONE.md`, `reports/YYYY-MM-DD.md`, all
   in `docs/sales-loop/`. Ads reports go to `C:\Users\nydat\OneDrive\Desktop\New folder\stralkastarpolering-google\reports\`.
 

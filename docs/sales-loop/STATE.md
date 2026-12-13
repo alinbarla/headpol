@@ -118,8 +118,9 @@ sticky_book_clicked 2 (1 real, ads mobile 12-09), chat_opened 2, phone_clicked 1
   judge GSC "strålkastarpolering" on "/" (6.7) in the 28 d to 2027-01-06.
 
 - Funnel counters (b53cf01): migration applied 2026-12-08 (0 rows at apply time). Check next run: `select step, device, channel, sum(n) from funnel_counts group by 1,2,3`.
-- Ads max-CPC ceiling: decide after 3 full days since the 12-07 restart (12-08..12-10).
+- /presentkort and home Christmas copy: first run after 12-25 checks it is gone (title back to "Presentkort på
+  strålkastarpolering i Stockholm", no strip on "/"). Read giftcard_requested 12-13..12-24.
+- (Closed 12-13: Ads max-CPC and Ads conversion items; the account was closed 12-11.)
 
 - Mobile picker assist (0be03b8): judge when ≥ 60 mobile sessions reach the booking zone after deploy (≈ 10 weeks
   now that scroll data is consent-gated), or sooner once ROADMAP 1 counts the steps without consent.
-- Ads: 0 conversions since launch 12-04 (176 kr spent); bidding is the loop's call (no plan limits since 2026-12-08).
