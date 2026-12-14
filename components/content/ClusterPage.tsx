@@ -14,7 +14,7 @@ import { Container } from "@/components/ui/Container";
 import type { ClusterDoc } from "@/lib/content/types";
 import { isAdLandingSlug } from "@/lib/content/slugs";
 import { CONTACT_PHONE_DISPLAY } from "@/lib/booking";
-import { bookingUrl, type ProductId } from "@/lib/products";
+import { bookingUrl, PRODUCTS, type ProductId } from "@/lib/products";
 import { PpfYoutubeEmbed } from "@/components/media/PpfYoutubeEmbed";
 import { SendPhotoButton } from "@/components/chat/SendPhotoButton";
 
@@ -79,6 +79,45 @@ export async function ClusterPage({
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-text-secondary">
             {page.lead}
           </p>
+
+          {page.kind === "location" && !page.offerStrip ? (
+            // The first screen answers what an assistant or a searcher asks
+            // first: price, where, how long, when you pay, guarantee.
+            <aside
+              className="mt-6 max-w-3xl rounded-2xl border border-beam/25 bg-beam/5 p-5"
+              aria-label={t("factsLabel")}
+            >
+              <ul className="grid gap-2 text-sm text-text-secondary sm:grid-cols-2">
+                {[
+                  t("factPrice", {
+                    price: Math.round(PRODUCTS.polering.priceOre / 100),
+                  }),
+                  t("factMobile"),
+                  t("factTime"),
+                  t("factPayAfter"),
+                  t("factGuarantee"),
+                ].map((item) => (
+                  <li key={item} className="flex gap-2">
+                    <span className="text-beam" aria-hidden="true">
+                      ✓
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <PageCtaButton
+                  href={ctaBookingHref(page.kind)}
+                  bookingOnPage={bookingOnPage}
+                >
+                  {t("ctaBook")}
+                </PageCtaButton>
+                <PhoneCallButton variant="outline">
+                  {t("ctaCall")} · {CONTACT_PHONE_DISPLAY}
+                </PhoneCallButton>
+              </div>
+            </aside>
+          ) : null}
 
           {page.notice ? (
             <aside
