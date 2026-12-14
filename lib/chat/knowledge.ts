@@ -26,6 +26,7 @@ import {
   withSupabaseTimeout,
 } from "@/lib/supabase/server";
 import { addDaysToDateKey, formatDateKey, slotIsPast, stockholmDateKey } from "@/lib/time";
+import { formatOpeningHours } from "@/lib/openingHours";
 
 /**
  * What the assistant may say, built from the same sources the website renders
@@ -35,10 +36,6 @@ import { addDaysToDateKey, formatDateKey, slotIsPast, stockholmDateKey } from "@
 
 function kr(ore: number): string {
   return `${Math.round(ore / 100)} kr`;
-}
-
-function hh(hour: number): string {
-  return `${String(hour).padStart(2, "0")}:00`;
 }
 
 const DAY_NAMES: Record<number, string> = {
@@ -135,7 +132,7 @@ ${sv.serviceArea.note}
 Vid bokning anger kunden postnummer; utanför området går det inte att boka online.
 
 ## Öppettider för bokning
-Dagar: ${days}. Måndag–fredag ${hh(rules.startHour)}–${hh(rules.endHour)}. Lördag ${hh(rules.saturdayStartHour)}–${hh(rules.saturdayEndHour)}. Söndag ${hh(rules.sundayStartHour)}–${hh(rules.sundayEndHour)}.
+Dagar: ${days}. Tider: ${formatOpeningHours(rules, "sv")} (sista starttid en timme före stängning). Dagar som inte står här är stängda.
 Bokning sker online på webbplatsen: välj tjänst, datum och tid, fyll i namn, e-post, telefon, adress och postnummer. Bekräftelse kommer på e-post.
 
 ## Därför väljer kunder oss

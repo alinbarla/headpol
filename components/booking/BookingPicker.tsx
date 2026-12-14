@@ -51,6 +51,7 @@ import { PpfAddOn } from "@/components/booking/PpfAddOn";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { trackSiteEvent } from "@/lib/analytics/siteEvent";
+import { formatOpeningHours, timeGridFor } from "@/lib/openingHours";
 import "react-day-picker/style.css";
 
 type BookingStatus = "idle" | "submitting" | "error" | "success";
@@ -136,6 +137,8 @@ export function BookingPicker({
   const [bookedSlots, setBookedSlots] = useState<Set<string>>(new Set());
   const [availability, setAvailability] = useState<AvailabilityMap>({});
   const [rules, setRules] = useState<BookingRules>(DEFAULT_BOOKING_RULES);
+  // The hours note waits for the live rules: the defaults still list Saturday.
+  const [rulesLoaded, setRulesLoaded] = useState(false);
   const [slotsLoading, setSlotsLoading] = useState(true);
   const [status, setStatus] = useState<BookingStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -216,7 +219,10 @@ export function BookingPicker({
 
       setBookedSlots(new Set(data.slots ?? []));
       if (data.availability) setAvailability(data.availability);
-      if (data.rules) setRules(data.rules);
+      if (data.rules) {
+        setRules(data.rules);
+        setRulesLoaded(true);
+      }
       return true;
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : t("loadError"));
@@ -327,7 +333,10 @@ export function BookingPicker({
 
         setBookedSlots(new Set(data.slots ?? []));
         setAvailability(data.availability ?? {});
-        if (data.rules) setRules(data.rules);
+        if (data.rules) {
+          setRules(data.rules);
+          setRulesLoaded(true);
+        }
       } catch (error) {
         if (cancelled) return;
         setErrorMessage(error instanceof Error ? error.message : t("loadError"));
@@ -351,15 +360,11 @@ export function BookingPicker({
     [availability, selectedKey]
   );
 
-  /** Fixed 08:00–20:00 grid so every hour is visible regardless of the day's schedule. */
-  const displayTimes = useMemo(
-    () =>
-      Array.from({ length: 12 }, (_, index) => {
-        const hour = 8 + index;
-        return `${String(hour).padStart(2, "0")}:00`;
-      }),
-    []
-  );
+  /**
+   * Fixed 08:00–19:00 grid so every hour is visible, plus any later open slot
+   * the server offers that day (weekdays can run to 20:00).
+   */
+  const displayTimes = useMemo(() => timeGridFor(openTimes), [openTimes]);
 
   const nowDate = mounted ? stockholmDateKey() : null;
   const nowTime = mounted ? stockholmTime() : null;
@@ -692,8 +697,12 @@ export function BookingPicker({
                 />
               )}
             </div>
-            <p className="mt-3 text-xs text-text-muted">
-              {t("availabilityNote")}
+            <p className="mt-3 min-h-4 text-xs text-text-muted">
+              {rulesLoaded
+                ? t("availabilityNote", {
+                    hours: formatOpeningHours(rules, locale === "sv" ? "sv" : "en"),
+                  })
+                : null}
             </p>
 
             <h3 className="mt-8 text-sm font-semibold uppercase tracking-wider text-beam">

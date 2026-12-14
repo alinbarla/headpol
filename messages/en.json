@@ -290,7 +290,7 @@
       },
       {
         "question": "How do I book?",
-        "answer": "Pick a date and time in the booking calendar on this page, or call us directly. We're open Saturday and Sunday 08:00–20:00, and Monday to Friday 16:00–20:00."
+        "answer": "Pick a date and time in the booking calendar on this page, or call us directly. We're open Monday to Friday 16:00–21:00 and Sunday 08:00–20:00."
       },
       {
         "question": "Can you polish cloudy headlights?",
@@ -344,7 +344,7 @@
     "checkPhone": "Enter a phone number with at least 8 digits.",
     "checkAddress": "Enter the full address: street and number.",
     "acceptTerms": "Tick the box about the withdrawal period to book.",
-    "availabilityNote": "Open Sat–Sun 08:00–20:00 · Mon–Fri 16:00–20:00. Booked slots are greyed out.",
+    "availabilityNote": "Open {hours}. Booked slots are greyed out.",
     "slotBooked": "{time} is already booked",
     "slotTaken": "That slot was just taken. Please choose another time.",
     "loadingSlots": "Loading available slots…",
@@ -458,7 +458,7 @@
     "phone": "076-344 11 68",
     "email": "teo@stralkastarpolering.se",
     "area": "We come to you",
-    "hours": "Open Sat–Sun 08:00–20:00, Mon–Fri 16:00–20:00",
+    "hours": "Open Mon–Fri 16:00–21:00, Sun 08:00–20:00",
     "call": "Call now",
     "emailAction": "Send email"
   },

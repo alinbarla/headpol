@@ -73,7 +73,11 @@ export const NAP = {
   currency: "SEK",
 } as const;
 
-/** Schema.org opening hours. Sat–Sun is a longer window than Mon–Fri. */
+/**
+ * Schema.org opening hours, matching the booking rules in admin: Saturday is
+ * switched off there, and the last weekday slot starts at 20:00. Update this
+ * (and the hours copy in messages/*.json) when the rules change.
+ */
 export const OPENING_HOURS = {
   weekdays: {
     days: [
@@ -84,12 +88,7 @@ export const OPENING_HOURS = {
       "https://schema.org/Friday",
     ],
     opens: "16:00",
-    closes: "20:00",
-  },
-  saturday: {
-    days: ["https://schema.org/Saturday"],
-    opens: "08:00",
-    closes: "20:00",
+    closes: "21:00",
   },
   sunday: {
     days: ["https://schema.org/Sunday"],

@@ -312,7 +312,7 @@
       },
       {
         "question": "Hur bokar jag tid?",
-        "answer": "Välj datum och tid i bokningskalendern här på sidan, eller ring oss direkt. Vi har öppet lördag och söndag 08:00–20:00 och måndag till fredag 16:00–20:00."
+        "answer": "Välj datum och tid i bokningskalendern här på sidan, eller ring oss direkt. Vi har öppet måndag till fredag 16:00–21:00 och söndag 08:00–20:00."
       },
       {
         "question": "Kan man polera matta strålkastare?",
@@ -372,7 +372,7 @@
     "checkPhone": "Ange ett telefonnummer med minst 8 siffror.",
     "checkAddress": "Skriv hela adressen: gata och nummer.",
     "acceptTerms": "Kryssa i rutan om ångerfristen för att boka.",
-    "availabilityNote": "Öppet lör–sön 08:00–20:00 · mån–fre 16:00–20:00. Upptagna tider är utgråade.",
+    "availabilityNote": "Öppet {hours}. Upptagna tider är utgråade.",
     "slotBooked": "{time} är redan bokad",
     "slotTaken": "Den här tiden hann bokas av någon annan. Välj en annan tid.",
     "loadingSlots": "Hämtar tillgängliga tider…",
@@ -486,7 +486,7 @@
     "phone": "076-344 11 68",
     "email": "teo@stralkastarpolering.se",
     "area": "Stockholms län (inte Norrtälje, inte Sigtuna kommun)",
-    "hours": "Öppet lör–sön 08:00–20:00, mån–fre 16:00–20:00",
+    "hours": "Öppet mån–fre 16:00–21:00, sön 08:00–20:00",
     "call": "Ring nu",
     "emailAction": "Skicka e-post"
   },
