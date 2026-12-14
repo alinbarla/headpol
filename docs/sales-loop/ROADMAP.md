@@ -162,8 +162,10 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     kr/par fast pris, vi kommer till din adress, 45–60 min, du betalar efter jobbet, 12 månaders garanti) with
     Boka tid + Ring buttons; before, price and a book button sat below the before/after slider. "/", /priser
     and /stralkastarpolering already had price + CTA on the first screen (hub has an offer strip). Judge:
-    booking_seen and submit_clicked per location page, 12-14..2027-01-11 vs the 28 d before. Next slice only
-    if location booking_seen stays flat. Old: **Pages ChatGPT sends people to answer the basics on the first screen (open).** Source: run 5. ChatGPT sent visitors to
+    the box's "Boka tid" goes to /#booking, so its steps count on "/", not on the location page. Judge on
+    bookings and analytics_sessions whose landing_path is a location page (sessions → bookings, and
+    location-landing visitors who reach "/" in the same visit), 12-14..2027-01-11 vs the 28 d before.
+    Next slice if needed: count the box's button as its own funnel step (needs the migration's step list). Old: **Pages ChatGPT sends people to answer the basics on the first screen (open).** Source: run 5. ChatGPT sent visitors to
     /, /priser, /stralkastarpolering and the Järfälla, Täby, Vallentuna pages. Hypothesis: those pages answer the
     questions an assistant summarises (price, area, time on site, guarantee, payment after the job) in the first
     screen; check each at 375 px and add a short fact box where missing. Metric: ai_assistant booking_seen → submit.
@@ -205,7 +207,9 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     lib/seo.ts), the footer/FAQ copy and llms.txt are still hand-synced with the admin rules; if Teo re-ticks
     Saturday they drift again. Hypothesis: build them from `getBookingRules()` server-side (ISR) so a rule
     change updates the whole site. Metric: zero mismatches between the admin rules and the site's hours.
-    Until then: every run compares `/api/bookings` rules with the copy (legal pass).
+    Until then: every run compares `/api/bookings` rules with the copy (legal pass). **Waits (run 7):** the
+    footer sits in every page's layout, so reading the rules there adds a database read to every ISR render;
+    worth it only if the rules change again. Build it the first run the rules differ from the copy.
 30. **Picker: show the day's real hours first (open, test).** Source: run 7: a 12 min organic-mobile visit on
     /stralkastarpolering-sodertalje (12-13) picked a date, tapped in the left time column (crossed-out
     08–15 hours on a weekday), focused the details and left without a time. One visit is an anecdote.

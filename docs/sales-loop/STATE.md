@@ -48,6 +48,8 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
 
 - 2026-12-14 ~09:29 UTC: Playwright at 375 px, scroll only, no taps/typing/consent: /stralkastarpolering-vallentuna
   (one session) and "/" scrolled to #booking (one session; adds booking_seen mobile direct "/" on 12-14).
+  ~09:36 UTC: "/" again, scrolled to #booking and tapped Tue 15 Dec once (adds booking_seen + date_picked,
+  mobile direct "/" on 12-14). No time tapped, no typing.
 
 - 2026-12-13 ~09:25–09:30 UTC: funnel health check on /priser. Added funnel_counts 12-13 booking_seen
   desktop direct /priser 1 (a direct POST) and mobile direct /priser 1 (Playwright scroll at 375 px), plus two
@@ -137,6 +139,13 @@ sticky_book_clicked 2 (1 real, ads mobile 12-09), chat_opened 2, phone_clicked 1
   until the funnel is measurable (ROADMAP 1).
 
 ## Waiting on data
+
+- Hours + 20:00 slot (afb2fb1, live 12-14 ~10:45 CET; 20:00 seen in the live grid for Tue 15 Dec): weekday
+  20:00 bookings and mobile time_picked ÷ date_picked; first read 12-28. ROADMAP 30 builds if that ratio
+  stays < 60 % over ≥ 10 date picks.
+- Location fact box (f3a074b): sessions landing on location pages → bookings, 12-14..2027-01-11 vs the 28 d
+  before (the box's button counts on "/").
+- Admin step card (89365d6): no metric; check next run that it renders (owner sees it).
 
 - Sticky mobile bar (1e64a0d, live 2026-12-08 ~11:10): compare mobile booking_seen, date_picked and bookings
   for the 14 days after with the 14 days before (bookings) / with sticky_book_clicked share. First read 12-15.
