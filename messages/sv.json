@@ -11,6 +11,7 @@
     "process": "Process",
     "services": "Priser",
     "polishing": "Polering",
+    "polishingLong": "Polera strålkastare",
     "ppf": "PPF",
     "combo": "Polering+PPF",
     "restoration": "Renovering",
@@ -166,7 +167,8 @@
         "description": "Slipning, polering och UV-keramiskt skydd för båda strålkastarna. Vi kommer till dig.",
         "price": "899kr",
         "href": "/stralkastarpolering",
-        "badge": "Mest bokad"
+        "badge": "Mest bokad",
+        "readMoreHidden": "om hur det går till att polera strålkastare"
       },
       {
         "id": "ppf",

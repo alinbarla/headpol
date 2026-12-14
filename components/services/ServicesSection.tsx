@@ -64,6 +64,8 @@ type ServiceItem = {
   price: string;
   href: string;
   badge?: string;
+  /** Rest of the link text for screen readers and search, after "Läs mer". */
+  readMoreHidden?: string;
 };
 
 export async function ServicesSection() {
@@ -168,6 +170,9 @@ export async function ServicesSection() {
                     className="w-full px-5 sm:flex-1"
                   >
                     {t("readMoreLabel")}
+                    {item.readMoreHidden ? (
+                      <span className="sr-only"> {item.readMoreHidden}</span>
+                    ) : null}
                   </Button>
                   <BookServiceButton
                     productId={productId}

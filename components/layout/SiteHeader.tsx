@@ -25,16 +25,20 @@ export function visiblePath(pathname: string): string {
 type NavItem = {
   href: string;
   label: string;
+  /** Longer label for the phone menu, where there is room for it. */
+  longLabel?: string;
 };
 
 function NavLinks({
   items,
   pathname,
   className,
+  long = false,
 }: {
   items: NavItem[];
   pathname: string;
   className?: string;
+  long?: boolean;
 }) {
   return (
     <ul className={className}>
@@ -54,7 +58,7 @@ function NavLinks({
           <li key={item.href}>
             {item.href.includes("#") ? (
               <a href={item.href} className={itemClass}>
-                {item.label}
+                {long ? (item.longLabel ?? item.label) : item.label}
               </a>
             ) : (
               <Link
@@ -62,7 +66,7 @@ function NavLinks({
                 aria-current={active ? "page" : undefined}
                 className={itemClass}
               >
-                {item.label}
+                {long ? (item.longLabel ?? item.label) : item.label}
               </Link>
             )}
           </li>
@@ -82,7 +86,11 @@ export function SiteHeader() {
   const bookingHref = bookingOnPage ? "#booking" : "/#booking";
 
   const items: NavItem[] = [
-    { href: "/stralkastarpolering", label: t("polishing") },
+    {
+      href: "/stralkastarpolering",
+      label: t("polishing"),
+      longLabel: t("polishingLong"),
+    },
     { href: "/ppf", label: t("ppf") },
     { href: "/polering-ppf", label: t("combo") },
     { href: "/priser", label: t("services") },
@@ -127,6 +135,7 @@ export function SiteHeader() {
                 items={items}
                 pathname={pathname}
                 className="flex flex-col gap-3"
+                long
               />
             </nav>
           </details>

@@ -5,11 +5,11 @@ export const HUB_PAGES: ClusterDoc[] = [
   {
     slug: "stralkastarpolering",
     kind: "service-polering",
-    title: "Polera strålkastare Stockholm – 899 kr/par, 12 mån garanti",
+    title: "Polera strålkastare: guide och proffspolering för 899 kr",
     description:
-      "Gula eller matta strålkastare? Vi polerar hos dig i Stockholm för 899 kr/par med UV-skydd och 12 mån garanti. Se när DIY räcker – och när proffs lönar sig.",
-    h1: "Polera strålkastare – blanka glas för 899 kr/par",
-    lead: "Gula eller mjölkiga strålkastare är oxidation i polykarbonatet — inte smuts. Vi slipar, polerar och lägger nytt UV-skydd på din adress i Stockholms län. Fast pris 899 kr/par, cirka en timme, 12 månaders garanti.",
+      "Så polerar du strålkastare så att det håller: varför glaset gulnar, vad tandkräm och kit klarar och när proffs lönar sig. Vi gör det hos dig för 899 kr/par.",
+    h1: "Polera strålkastare så att resultatet håller",
+    lead: "Att polera strålkastare tar bort det gula, matta lagret av oxiderad plast så att ljuset når vägen igen. Det avgörande är inte poleringen utan skyddet efteråt: utan nytt UV-skikt kommer gulheten tillbaka. Här går vi igenom hur det går till, vad tandkräm, Autosol och kit faktiskt klarar och när det lönar sig att låta proffs göra jobbet. Vill du slippa själv kommer vi till din adress i Stockholms län: 899 kr/par med UV-keramiskt skydd och 12 månaders garanti.",
     offerStrip: {
       priceLine: "899 kr/par · PPF 1899 kr · paket 2599 kr",
       proofLine: "UV-keramiskt skydd · 12 mån garanti · vi kommer till dig",
@@ -353,7 +353,7 @@ export const HUB_PAGES: ClusterDoc[] = [
         href: bookingUrl("polering"),
         cta: "Boka tid",
         moreHref: `/${PRODUCTS.polering.slug}`,
-        moreCta: "Läs mer",
+        moreCta: "Polera strålkastare: så gör vi",
       },
       {
         title: PRODUCTS.ppf.nameSv,
