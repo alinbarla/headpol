@@ -30,4 +30,9 @@ One line per item: date · shipped / decided / dropped / reverted · what · met
 - 2026-12-13 · shipped · ROADMAP 21 location fact check: ~125 names checked, 9 fixes (Strawberry Arena, Sickla köpkvarter, Södra länken, Älta/Saltsjöbaden neighbours, Saltsjöbadsleden, Hågelbyleden, two tätort labels) · trust on local pages · 71868cd
 - 2026-12-13 · decided · ChatGPT booking of 12-11 was cancelled on the job day; ChatGPT = 13 sessions / 0 kept bookings · — · docs
 - 2026-12-13 · decided · Ads part retired from the run (account closed 12-11, API now CUSTOMER_NOT_ENABLED); new 24–27 · — · docs
+- 2026-12-14 · shipped · hours follow the booking rules: picker shows the weekday 20:00 slot the server offers (grid was fixed 08–19), calendar note from live rules, Saturday (closed in admin, never booked) removed from FAQ/footer/location copy/schema.org/llms.txt, weekdays 16–21; Lumi states open days only · weekday 20:00 bookings; legal (no promised day that can't be booked) · afb2fb1
+- 2026-12-14 · shipped · fact box on all 42 location pages under the lead (899 kr/par, we come to you, 45–60 min, pay after the job, 12-month guarantee) + Boka tid / Ring buttons (ROADMAP 23) · booking_seen and submit per location page · f3a074b
+- 2026-12-14 · shipped · admin home "Booking steps" card (funnel_counts by step × device, 7/30 d, "could not load" state) (ROADMAP 6) · decisions on real leaks · 89365d6
+- 2026-12-14 · shipped · location fact check closed: Smedby, Viby confirmed; "avfart Tumba/Hågelby" and Aspnäs (Järfälla) unverified → reworded/removed (ROADMAP 21) · trust on local pages · 8c5607e
+- 2026-12-14 · decided · ROADMAP 32 (details-step callback line) waits a run so the picker change of today can be read on its own · — · docs
 - 2026-12-09 · decided · ROADMAP 17 waits until 2027-01-06 (28 d after this run's link and title changes), then decide which page owns "polera strålkastare" · — · docs

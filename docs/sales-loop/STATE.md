@@ -1,13 +1,16 @@
 # Sales loop: state
 
-- Runs so far: 6.
-- Last run: 2026-12-13 (run 6; no run on 12-12). Angle: Ads gone → organic only; seasonal gift cards
-  (Christmas), snippet CTR on guides with impressions and no clicks, location fact check (ROADMAP 21), funnel
-  health check. Next angles, in order: ROADMAP 23 (AI landing pages at 375 px), chat/Lumi quality, /priser and
-  /byta-stralkastare-pris snippets, partnerships (besiktning stations, garages), Google Business Profile posts
-  (owner), Bing Webmaster (owner).
+- Runs so far: 7.
+- Last run: 2026-12-14 (run 7). Angle: one real drop-off session read end to end (12-13 Södertälje,
+  date → details, no time) → booking rules vs site copy (Saturday closed in admin but promised on the
+  site; 20:00 weekday slot hidden), first screen of location pages (ROADMAP 23), admin step card (6), last
+  place names (21). Next angles, in order: chat/Lumi quality (read recent chats, aggregates), ROADMAP 30/32
+  once picks exist, 29 (one source for hours), /priser snippet, partnerships (27, owner), competitor booking
+  flows (Reco-listed firms).
 
 Previous:
+- Run 6: 2026-12-13. Angle: Ads gone → organic only; seasonal gift cards, guide snippet CTR, location fact
+  check, funnel health check.
 - Run 5: 2026-12-11 (scheduled 10:07, started 16:46; no run on 12-10).
 - Run 5 angle: AI referrals (the day's booking came from ChatGPT) + Ads status (owner paused Search 12-11 09:04).
   Next angles, in order: ROADMAP 21 (location fact check), 23 (AI landing pages at 375 px), chat/Lumi quality,
@@ -43,6 +46,9 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
 
 ## Own audit visits (exclude from counts)
 
+- 2026-12-14 ~09:29 UTC: Playwright at 375 px, scroll only, no taps/typing/consent: /stralkastarpolering-vallentuna
+  (one session) and "/" scrolled to #booking (one session; adds booking_seen mobile direct "/" on 12-14).
+
 - 2026-12-13 ~09:25–09:30 UTC: funnel health check on /priser. Added funnel_counts 12-13 booking_seen
   desktop direct /priser 1 (a direct POST) and mobile direct /priser 1 (Playwright scroll at 375 px), plus two
   analytics_sessions on /priser (built-in browser at 1024 px, Playwright 375 px). Tap/scroll only, no typing,
@@ -76,7 +82,27 @@ sticky_book_clicked 2 (1 real, ads mobile 12-09), chat_opened 2, phone_clicked 1
   none reached a booking form). Endpoint and client checked on 12-13 (rows land; see audit visits), so zero
   means no one got there, not broken tracking.
 
+## funnel_counts 12-12..12-14 (morning)
+- 12-12: none. 12-13 real: organic mobile booking_seen 2, date_picked 1, details_started 1, no time_picked,
+  no submit (one 12-min /stralkastarpolering-sodertalje visit, consent given; tapped the left time column
+  then focused a field, typed nothing). The desktop/mobile direct /priser rows on 12-13 were the loop's.
+
+## Sessions (bots + owner IP out), last 7 d to 12-14 10:20 vs 7 d before
+- All 101 vs 103. Organic mobile 19 (15 visitors) vs 28 (18); organic desktop 10 vs 15; direct desktop 30 vs
+  29; direct mobile 16 vs 15; Ads tail 24 vs 14 (stops now); AI 0 tagged this week.
+- Bookings: none kept since 12-07 (12-11 ChatGPT one cancelled). Dec kept: 4 397 kr (3 jobs).
+
+## Booking rules seen live (2026-12-14, /api/bookings)
+- weekdays [Mon–Fri, Sun] (Saturday off), Mon–Fri 16–21 (last start 20:00), Sun 08–20, horizon 90 d,
+  max 2 bookings weekdays / 4 weekend. 12-24, 12-25, 12-31 are bookable. Re-read each run and compare with
+  the hours copy (site, schema, llms.txt) until ROADMAP 29 makes them one source.
+
 ## Decisions
+
+- 2026-12-14 run 7: the site's hours copy follows the admin rules (Saturday off), not the other way round:
+  opening Saturday is Teo's call, and promising a day the calendar won't take is misleading. The 20:00
+  weekday slot is shown because the server already offers it. ROADMAP 32 waits one run so today's picker
+  change is read alone.
 
 - 2026-12-13 run 6: Christmas wording on /presentkort runs 1–24 Dec every year via a date switch (no follow-up
   needed). Ads steps retired until the owner reopens Ads. ChatGPT no longer called the best channel.

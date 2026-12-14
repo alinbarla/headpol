@@ -74,6 +74,11 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    `status` of every booking you name (bookings get cancelled later) and treat one booking as an anecdote, not a
    channel verdict, until a channel has ≥ 3 kept bookings. Compare with the previous period and with the numbers each shipped change was meant to move (in
    `DONE.md`). Judge your past changes: kept, improved or reverted.
+   When a day has a real visitor who got into the form and stopped, read that one session end to end
+   (`funnel_counts` steps, then `analytics_events` types, click y and viewport height; no `value` text): run 7
+   found two real bugs this way. Also fetch `/api/bookings?from=<today>&to=<+30d>` with a phone user agent
+   and compare its `rules` and `availability` with the hours the site states (picker note, FAQ, footer,
+   schema.org `OPENING_HOURS`, llms.txt, location copy) until ROADMAP 29 makes them one source.
    If `funnel_counts` has no rows for a day with real sessions, check before calling it broken: Playwright MCP at
    375 px on /priser, scroll `#booking` into view, then look for today's row (the built-in pane doesn't fire
    IntersectionObserver; Playwright doesn't list `sendBeacon`). Log the visit under "Own audit visits".
@@ -143,6 +148,11 @@ tools, switching your own features on or off, reverting your own changes. Record
 from); write the reason for any price change in the report.
 
 ## Changes to these instructions
+
+- 2026-12-14 (run 7): Measure reads one real drop-off session end to end and compares the live booking rules
+  (`/api/bookings`) with every place the site states hours. Why: that is how run 7 found the site promising
+  Saturday (closed in admin) and hiding the 20:00 weekday slot. ADS.md: gsc MCP failed with SSL again, so try
+  it once and then use the CLI.
 
 - 2026-12-13 (run 6): Measure no longer calls ChatGPT the best source (its one booking was cancelled), re-reads
   booking status and needs ≥ 3 kept bookings before a channel verdict; adds the funnel health-check recipe

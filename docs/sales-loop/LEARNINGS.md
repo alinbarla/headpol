@@ -110,3 +110,18 @@ What worked, what didn't, and why. Read at the start of every run; append at the
   not just "does X exist".
 - Seasonal copy can switch itself off: an ISR page (`revalidate`) re-runs a date check in both the page and
   `generateMetadata`, so time-limited wording needs no follow-up commit.
+
+## Run 7 (2026-12-14)
+
+- Read one real drop-off session end to end before guessing: funnel_counts gave the steps, analytics_events
+  (consent given) gave click y-positions and the viewport shrinking to 369 px (keyboard open). That led to
+  the booking rules, where the real bugs were: the site promised Saturday (closed in admin, never booked)
+  and the time grid hid the 20:00 weekday slot the server offered. Compare `/api/bookings` rules with the
+  hours copy every run.
+- Hard-coded copy drifts from admin settings. Anything Teo can change in admin (hours, days, prices) should
+  be read from the source where the page can; where it can't yet, check it in the legal pass.
+- The gsc MCP tools failed again with an SSL error (12-14); the CLI `gsc-top` worked. Try the MCP once, then
+  go straight to the CLI.
+- `preview_start` for the local build was refused again on an unattended run; verifying with Playwright on
+  the live site after the deploy (scroll and read text only) worked and is logged as an audit visit.
+- A deploy took ~1 minute after push; polling the live HTML for a new string is the quickest check.

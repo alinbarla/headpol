@@ -40,8 +40,9 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
    owner/team visits inflate the baseline; flag known internal visitors (admin cookie → `is_internal`) so
    conversion rates are true. Metric: honest denominator.
 
-6. **NEXT RUN, second build item** (gate met: rows since 12-08; but ~1 booking_seen a day means the card shows
-    tiny numbers, so build it compact, 30 d by step × device). **Admin "Bokningssteg" card.** Source: run 2. Hypothesis: Teo (and the loop) sees where visitors stop (seen →
+6. **SHIPPED 2026-12-14 (run 7): admin home "Booking steps" card** (7/30 d, step × device, rate vs the step
+    before, plus phone/chat/callback/gift-card/quote/sticky rows; follows the page's 7/30 switch). Next slice
+    only if Teo uses it: a per-page split. Old: **Admin "Bokningssteg" card.** Source: run 2. Hypothesis: Teo (and the loop) sees where visitors stop (seen →
    date → time → details → submit, by device/channel, 7 and 30 d) on the admin home, so fixes target the real
    leak. Metric: decisions backed by the counts. Build after item 1's table has a few days of rows.
 7. **DONE (found in run 4): already shipped in b53cf01.** chat_opened, chat_message_sent, callback_sent,
@@ -143,7 +144,9 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     from Bing's index. All 54 sitemap URLs submitted (202). Run it after any content change (pass paths to submit
     only those). Owner: add the site in Bing Webmaster Tools (import from Search Console) to see Bing's numbers.
     Metric: ai_assistant sessions/week (baseline ≈ 3/week since 11-18), Bing referral sessions.
-21. **SHIPPED 2026-12-13 (71868cd): ~125 names checked, 9 fixed.** Still unconfirmed (likely right, no source
+21. **CLOSED 2026-12-14 (8c5607e):** Smedby (Väsby) and Viby (Sollentuna) confirmed; the "avfart
+    Tumba/Hågelby" exit and Aspnäs in Järfälla found no source, so reworded ("via E4/E20 … mot Tumba") or
+    removed. **SHIPPED 2026-12-13 (71868cd): ~125 names checked, 9 fixed.** Still unconfirmed (likely right, no source
     found yet): "Avfart Tumba/Hågelby" off E4/E20 (locations.ts ~401, 455; localities.ts ~618), Smedby (Upplands
     Väsby), Viby (Sollentuna), Aspnäs (Järfälla). Next run: confirm on Lantmäteriet/Trafikverket or reword.
     Original: **Fact-check every location page (open).** Source: run 5: the Vallentuna description named "Oroust" (Orust is an
@@ -155,8 +158,12 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     **IndexNow on deploy (open, small).** Source: run 5. Hypothesis: pinging changed URLs automatically (e.g. a
     post-deploy step or the loop running the script after content commits) keeps Bing/ChatGPT fresh. Metric: Bing
     crawl dates once the owner adds Bing Webmaster Tools.
-23. **NEXT RUN, first build item** (run 6 went to the Christmas window and the fact check, both time- or
-    trust-critical). **Pages ChatGPT sends people to answer the basics on the first screen (open).** Source: run 5. ChatGPT sent visitors to
+23. **Slice 1 SHIPPED 2026-12-14 (f3a074b): every location page (42) shows a fact box under the lead** (899
+    kr/par fast pris, vi kommer till din adress, 45–60 min, du betalar efter jobbet, 12 månaders garanti) with
+    Boka tid + Ring buttons; before, price and a book button sat below the before/after slider. "/", /priser
+    and /stralkastarpolering already had price + CTA on the first screen (hub has an offer strip). Judge:
+    booking_seen and submit_clicked per location page, 12-14..2027-01-11 vs the 28 d before. Next slice only
+    if location booking_seen stays flat. Old: **Pages ChatGPT sends people to answer the basics on the first screen (open).** Source: run 5. ChatGPT sent visitors to
     /, /priser, /stralkastarpolering and the Järfälla, Täby, Vallentuna pages. Hypothesis: those pages answer the
     questions an assistant summarises (price, area, time on site, guarantee, payment after the job) in the first
     screen; check each at 375 px and add a short fact box where missing. Metric: ai_assistant booking_seen → submit.
@@ -186,6 +193,33 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     near Teo hands out a card ("Underkänd på strålkastarna? Vi kommer till dig, 899 kr"). The loop can make a
     printable A6 card (PDF) with a page-specific `?utm_source=besiktning` link; the owner picks the partner.
     Metric: sessions with utm_source=besiktning and their bookings.
+
+28. **SHIPPED 2026-12-14 (afb2fb1): hours follow the booking rules.** Source: run 7. The live rules (admin)
+    have Saturday switched off (no Saturday booking ever) and weekdays to 21:00 (last start 20:00), but the
+    site said "lör–sön 08–20, mån–fre 16–20" in the calendar note, FAQ, footer, two location texts, schema.org
+    and llms.txt, and the picker grid (fixed 08–19) never showed the 20:00 weekday slot the server offers. Now:
+    grid = 08–19 + the day's open times (lib/openingHours.ts, tested), the calendar note is built from the live
+    rules (shown once they load), Lumi states only open days, static copy and schema say mån–fre 16–21, sön
+    08–20. Metric: weekday 20:00 bookings (0 possible before), time_picked ÷ date_picked.
+29. **One source for opening hours (open, medium).** Source: run 7 review. Schema.org (`OPENING_HOURS` in
+    lib/seo.ts), the footer/FAQ copy and llms.txt are still hand-synced with the admin rules; if Teo re-ticks
+    Saturday they drift again. Hypothesis: build them from `getBookingRules()` server-side (ISR) so a rule
+    change updates the whole site. Metric: zero mismatches between the admin rules and the site's hours.
+    Until then: every run compares `/api/bookings` rules with the copy (legal pass).
+30. **Picker: show the day's real hours first (open, test).** Source: run 7: a 12 min organic-mobile visit on
+    /stralkastarpolering-sodertalje (12-13) picked a date, tapped in the left time column (crossed-out
+    08–15 hours on a weekday), focused the details and left without a time. One visit is an anecdote.
+    Hypothesis: on weekdays 8 of 13 buttons are crossed out; listing open hours first (or collapsing closed
+    hours) gets more people from date to time. Judge first on funnel_counts: if time_picked ÷ date_picked
+    stays < 60 % over ≥ 10 date picks, build it. Metric: time_picked ÷ date_picked (mobile).
+31. **Holidays bookable (owner).** Source: run 7: /api/bookings offers 12-24, 12-25 and 12-31 16–21 like any
+    weekday. If Teo isn't working then, a customer can book a slot nobody comes to. Owner closes those days in
+    admin → Availability (or says he works). Metric: no holiday booking cancelled by us.
+32. **Rescue the visitor who stops in the details step (open).** Source: run 7 (the Södertälje visit sat 9 min
+    after focusing a field). Hypothesis: when a visitor has picked a date and focused the details for ≥ 60 s
+    without typing, a quiet inline line "Hellre att vi ringer? Ring mig upp" (the existing callback form, no
+    popup, no pressure) catches people who don't want to type their address. Metric: callback_sent from the
+    booking section, submit_clicked unchanged. Needs no consent (no typing read).
 
 ## Shipped
 
