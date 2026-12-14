@@ -501,7 +501,7 @@ export const LOCALITY_PAGES: ClusterDoc[] = [
         heading: "Nybygge, handel och bostad",
         paragraphs: [
           "Barkarby handelsområde har korttid och trafik som sällan funkar en timme. Nyare kvarter har ofta garage — bilen behöver stå ute på gård eller gästplats.",
-          "Jakobsberg centrum är sämre arbetsyta än en bostadsadress. Viksjö, Aspnäs och Kallhäll är ofta villa och radhus där uppfarten är standard.",
+          "Jakobsberg centrum är sämre arbetsyta än en bostadsadress. Viksjö och Kallhäll är ofta villa och radhus där uppfarten är standard.",
         ],
       },
       {
@@ -613,9 +613,9 @@ export const LOCALITY_PAGES: ClusterDoc[] = [
         ],
       },
       {
-        heading: "E4/E20 och Hågelby",
+        heading: "Vägen hit",
         paragraphs: [
-          "Vanlig infart är E4/E20 mot Fittja eller avfart Tumba/Hågelby. Vardag 16–18 kan Södertäljevägen ta tid — söndag är mer förutsägbart.",
+          "Vanlig väg är E4/E20 och sedan vidare mot Tumba. Vardag 16–18 kan Södertäljevägen ta tid — söndag är mer förutsägbart.",
         ],
       },
       {

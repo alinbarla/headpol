@@ -398,7 +398,7 @@ export const LOCATION_PAGES: ClusterDoc[] = [
       {
         heading: "Hitta hit",
         paragraphs: [
-          "Från E4/E20 är det avfart mot Tumba/Hågelby eller via Huddinge. Söndag förmiddag är ofta den lugnaste vägen. Ange port, parkeringsnummer eller ‘uppfarten mot gatan’ i adressen så vi inte letar bakom huset.",
+          "Vi kommer via E4/E20 eller via Huddinge. Söndag förmiddag är ofta den lugnaste vägen. Ange port, parkeringsnummer eller ‘uppfarten mot gatan’ i adressen så vi inte letar bakom huset.",
         ],
       },
       {
@@ -450,9 +450,9 @@ export const LOCATION_PAGES: ClusterDoc[] = [
         ],
       },
       {
-        heading: "E4/E20 och Hågelby",
+        heading: "Vägen hit",
         paragraphs: [
-          "Vanlig infart är E4/E20 mot Fittja eller avfart Tumba/Hågelby. Vardag 16–18 kan Södertäljevägen ta tid — söndag är mer förutsägbart. Bom och portkod: skriv i bokningen så vi inte bränner halvtimmen vid grinden.",
+          "Vanlig väg är E4/E20 och sedan vidare mot Tumba. Vardag 16–18 kan Södertäljevägen ta tid — söndag är mer förutsägbart. Bom och portkod: skriv i bokningen så vi inte bränner halvtimmen vid grinden.",
         ],
       },
       {
@@ -608,7 +608,7 @@ export const LOCATION_PAGES: ClusterDoc[] = [
         heading: "Barkarby, Jakobsberg och Viksjö",
         paragraphs: [
           "Barkarby handelsområde och nyare kvarter har mycket garage — bilen behöver stå ute. Jakobsberg centrum är sämre som arbetsyta än en bostadsadress i närområdet.",
-          "Viksjö, Aspnäs och Kallhäll är ofta villa och radhus. Uppfarten är den vanliga platsen. Reservera plats om föreningen har snål gård.",
+          "Viksjö och Kallhäll är ofta villa och radhus. Uppfarten är den vanliga platsen. Reservera plats om föreningen har snål gård.",
         ],
       },
       {
