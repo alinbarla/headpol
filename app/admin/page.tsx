@@ -6,6 +6,7 @@ import { phoneHref, whenLabelEn } from "@/lib/callbacks/shared";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getDashboardData } from "@/lib/admin/data";
 import { getAcquisitionFunnel } from "@/lib/admin/funnel";
+import { getBookingSteps } from "@/lib/admin/bookingSteps";
 import { engagementStrength } from "@/lib/admin/recordsRows";
 import { ADMIN_LOCALE } from "@/lib/admin/labels";
 import { listRecentDroppedVisitors } from "@/lib/analytics/droppedVisitors";
@@ -14,6 +15,7 @@ import { formatOre } from "@/lib/booking";
 import { describeLocation } from "@/lib/geo";
 import { formatDateKey, formatTimestamp } from "@/lib/time";
 import { AcquisitionFunnelCard } from "@/components/admin/AcquisitionFunnelCard";
+import { BookingStepsCard } from "@/components/admin/BookingStepsCard";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { BookingCard } from "@/components/admin/BookingCard";
 import { CsvDownloadButton } from "@/components/admin/CsvDownloadButton";
@@ -43,7 +45,10 @@ export default async function AdminTodayPage({
   const insightRaw = Array.isArray(params.insight) ? params.insight[0] : params.insight;
   const insightDays: 7 | 30 = insightRaw === "7" ? 7 : 30;
   const data = await getDashboardData();
-  const funnel = await getAcquisitionFunnel(insightDays);
+  const [funnel, bookingSteps] = await Promise.all([
+    getAcquisitionFunnel(insightDays),
+    getBookingSteps(insightDays),
+  ]);
   const insightSessions = await listRecentSessions({
     fromIso: daysAgoIso(insightDays),
     device: "all",
@@ -370,6 +375,10 @@ export default async function AdminTodayPage({
 
       <div className="mt-6">
         <AcquisitionFunnelCard data={funnel} />
+      </div>
+
+      <div className="mt-6">
+        <BookingStepsCard data={bookingSteps} />
       </div>
 
     </AdminShell>
