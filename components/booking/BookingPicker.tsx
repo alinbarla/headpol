@@ -91,7 +91,21 @@ function revealNextStep(el: HTMLElement | null, mode: "whole" | "top") {
   if (!el) return;
   const headerOffset = 80; // fixed site header (~59 px) plus breathing room
   const rect = el.getBoundingClientRect();
-  const viewH = window.innerHeight;
+  // A fixed overlay at the bottom (the cookie banner on a first visit) hides
+  // what sits under it, so the usable screen ends where it starts. Sales loop
+  // run 8: at 375 px the whole time grid landed under the banner.
+  let viewH = window.innerHeight;
+  for (const overlay of document.querySelectorAll<HTMLElement>("[data-bottom-overlay]")) {
+    const box = overlay.getBoundingClientRect();
+    if (
+      box.height > 0 &&
+      box.width > window.innerWidth * 0.6 &&
+      box.bottom >= window.innerHeight - 40 &&
+      box.top > headerOffset + 40
+    ) {
+      viewH = Math.min(viewH, box.top);
+    }
+  }
   let delta = 0;
   if (mode === "whole") {
     if (rect.bottom <= viewH - 8 && rect.top >= headerOffset) return;

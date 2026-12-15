@@ -182,6 +182,8 @@ const CookiePanel = (props: CookiePanelProps) => {
       role="dialog"
       aria-live="polite"
       aria-label="Cookie consent"
+      // The booking picker scrolls its next step above anything marked like this.
+      data-bottom-overlay=""
       className={cn(
         "fixed right-4 bottom-4 md:right-6 md:bottom-6",
         "z-50 w-[360px] max-w-[90vw]"
