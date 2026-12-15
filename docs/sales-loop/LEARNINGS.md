@@ -125,3 +125,21 @@ What worked, what didn't, and why. Read at the start of every run; append at the
 - `preview_start` for the local build was refused again on an unattended run; verifying with Playwright on
   the live site after the deploy (scroll and read text only) worked and is logged as an audit visit.
 - A deploy took ~1 minute after push; polling the live HTML for a new string is the quickest check.
+
+## Run 8 (2026-12-15)
+
+- Look at the screen before waiting for a threshold. ROADMAP 30 was set to wait for ≥ 10 mobile date picks,
+  but one Playwright tap at 375 px showed the cause right away: after a weekday date tap the visible grid
+  was six crossed-out morning hours with the cookie banner over the open ones. When a funnel step reads 0,
+  reproduce it at 375 px the same run (tap only) instead of waiting for volume.
+- Fix one screen problem, then look again: after the grid showed only open hours, the second screenshot
+  showed all five open times under the cookie banner (every first visit). Fixed with a `data-bottom-overlay`
+  marker the reveal scroll respects. Mobile date → time was 0 of 2 real before; read after 10 picks.
+- The `claude_readonly` role never had access to chats, callbacks or gift cards: `information_schema` only
+  lists tables the role can read. Check grants before planning a "read the chats" angle. Column-level grants
+  keep personal text out of reach.
+- The Supabase MCP lost project "rest" again (12-15; it was there 12-08). Migrations go to the owner when
+  that happens.
+- The gsc MCP worked today (no SSL error); the "try the MCP once, then CLI" rule still fits.
+- Another session changed the hub's SEO target on 12-14 (bb3b7ff) while ROADMAP 17 was "waiting". Read
+  `git log` for files a waiting item depends on and move its judge date.

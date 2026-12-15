@@ -1,7 +1,24 @@
 # Sales loop: state
 
-- Runs so far: 7.
-- Last run: 2026-12-14 (run 7). Angle: one real drop-off session read end to end (12-13 Södertälje,
+- Runs so far: 8.
+- Last run: 2026-12-15 (run 8). Angle: chat/Lumi quality was the plan, but the read-only role can't see
+  chats, callbacks or gift cards (never granted) and the Supabase MCP lost project "rest" again, so the
+  run shipped ROADMAP 32 (details-step callback line, 80bdc67), a column-level grant migration for the
+  owner, and ROADMAP 30 early (150d05e: only the day's open hours) after a 375 px tap showed a weekday
+  opening on six crossed-out hours. Next angles, in order: chat/Lumi aggregates once the grant is applied, ROADMAP 30 (mobile has
+  0 time_picked from 3 date picks since 12-08), competitor booking flows (Reco-listed firms), partnerships.
+
+## Sessions (bots, owner IP, test gclids out), 7 d to 2026-12-15 ~10:30 vs 7 d before
+- All 87 vs 122. Organic mobile 21 (17 visitors) vs 27 (19); organic desktop 8 vs 19; direct desktop 21
+  vs 37; direct mobile 15 vs 19; Ads tail 21 vs 18 (only 2 gclid sessions after 12-11). No new bookings
+  (last kept 12-07). funnel_counts 12-14: real organic mobile /stralkastarpolering seen 1, direct mobile
+  /stralkastarpolering seen 1, organic desktop /priser seen 1 (the "/" mobile rows were the loop's);
+  12-15 morning: organic mobile /priser seen 1.
+- funnel_counts since 12-08 (incl. a few loop rows): mobile seen 15 → date 3 → time 0; desktop seen 12 →
+  date 1 → time 1 → submit 1. sticky_book_clicked 2 (1 real).
+- Booking rules 12-15 = 12-14 (Saturday off, Mon–Fri 16–21, Sun 08–20): matches the copy.
+
+Run 7 (2026-12-14): Angle: one real drop-off session read end to end (12-13 Södertälje,
   date → details, no time) → booking rules vs site copy (Saturday closed in admin but promised on the
   site; 20:00 weekday slot hidden), first screen of location pages (ROADMAP 23), admin step card (6), last
   place names (21). Next angles, in order: chat/Lumi quality (read recent chats, aggregates), ROADMAP 30/32
@@ -45,6 +62,12 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
 (30 d, same as 60 d): 8, of which 4 booked. Both are consent-gated from 2026-12-07, so later windows see fewer.
 
 ## Own audit visits (exclude from counts)
+
+- 2026-12-15 ~09:24 UTC: Playwright 375 px on /priser, scrolled to #booking, tapped Wed 16 Dec (adds
+  booking_seen + date_picked, mobile direct /priser, 12-15). No time tapped, no typing, banner untouched.
+  Same check three more times (~09:27 before the deploy, ~09:28 after 150d05e, ~09:31 after 59debe1): each
+  adds booking_seen + date_picked, mobile direct /priser, 12-15 (4 of each in total from the loop today).
+  Plus curl (bot) on /api/bookings and "/".
 
 - 2026-12-14 ~09:29 UTC: Playwright at 375 px, scroll only, no taps/typing/consent: /stralkastarpolering-vallentuna
   (one session) and "/" scrolled to #booking (one session; adds booking_seen mobile direct "/" on 12-14).
@@ -101,6 +124,13 @@ sticky_book_clicked 2 (1 real, ads mobile 12-09), chat_opened 2, phone_clicked 1
 
 ## Decisions
 
+- 2026-12-15 run 8: ROADMAP 32 shipped now (not judged against afb2fb1's metric: it fires only after the
+  details step, so time_picked ÷ date_picked stays clean). Sticky bar first read (due 12-15): kept. 1 real
+  tap in 7 days, and the 0 bookings after vs 3 in the 14 d before follow the traffic drop (Ads off,
+  December), not the bar. Re-read 12-29 with 3 weeks of rows. ROADMAP 17: another session (bb3b7ff, 12-14)
+  aimed /stralkastarpolering at "polera strålkastare" and took "Stockholm" out of its title, so the hub owns
+  the term. Judge on 2027-01-11 (28 d after that change), not 01-06.
+
 - 2026-12-14 run 7: the site's hours copy follows the admin rules (Saturday off), not the other way round:
   opening Saturday is Teo's call, and promising a day the calendar won't take is misleading. The 20:00
   weekday slot is shown because the server already offers it. ROADMAP 32 waits one run so today's picker
@@ -139,6 +169,11 @@ sticky_book_clicked 2 (1 real, ads mobile 12-09), chat_opened 2, phone_clicked 1
   until the funnel is measurable (ROADMAP 1).
 
 ## Waiting on data
+
+- Picker run 8 (150d05e only open hours, 59debe1 grid above the banner, 80bdc67 callback line, all live
+  12-15 ~10:30 CET): mobile time_picked ÷ date_picked (0 of 2 real since 12-08; the loop's 4 date picks on
+  12-15 /priser mobile direct are not real) and callback_sent on booking pages. Read once ≥ 10 real
+  mobile date picks; mention the count every run.
 
 - Hours + 20:00 slot (afb2fb1, live 12-14 ~10:45 CET; 20:00 seen in the live grid for Tue 15 Dec): weekday
   20:00 bookings and mobile time_picked ÷ date_picked; first read 12-28. ROADMAP 30 builds if that ratio

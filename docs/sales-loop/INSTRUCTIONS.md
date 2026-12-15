@@ -76,7 +76,10 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    `DONE.md`). Judge your past changes: kept, improved or reverted.
    When a day has a real visitor who got into the form and stopped, read that one session end to end
    (`funnel_counts` steps, then `analytics_events` types, click y and viewport height; no `value` text): run 7
-   found two real bugs this way. Also fetch `/api/bookings?from=<today>&to=<+30d>` with a phone user agent
+   found two real bugs this way. When a mobile step stays at 0 (run 8: date → time was 0 of 2), don't wait
+   for volume: reproduce it the same run with Playwright at 375 px, taps only, cookie banner left up (that is
+   what every first visit sees), and screenshot each step; run 8 found the time grid hidden under the banner.
+   The readonly role sees only granted tables (`information_schema.tables` lists what it can read). Also fetch `/api/bookings?from=<today>&to=<+30d>` with a phone user agent
    and compare its `rules` and `availability` with the hours the site states (picker note, FAQ, footer,
    schema.org `OPENING_HOURS`, llms.txt, location copy) until ROADMAP 29 makes them one source.
    If `funnel_counts` has no rows for a day with real sessions, check before calling it broken: Playwright MCP at
@@ -148,6 +151,12 @@ tools, switching your own features on or off, reverting your own changes. Record
 from); write the reason for any price change in the report.
 
 ## Changes to these instructions
+
+- 2026-12-15 (run 8): Measure reproduces any mobile step stuck at 0 the same run at 375 px with the cookie
+  banner left up, instead of waiting for a data threshold, and notes that the readonly role only sees
+  granted tables. Why: ROADMAP 30 was waiting for 10 date picks while one screenshot showed the cause (a
+  wall of crossed-out hours, then the grid under the banner); the planned chat review hit a role with no
+  access to chats.
 
 - 2026-12-14 (run 7): Measure reads one real drop-off session end to end and compares the live booking rules
   (`/api/bookings`) with every place the site states hours. Why: that is how run 7 found the site promising

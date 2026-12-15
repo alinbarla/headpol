@@ -72,7 +72,7 @@
 7. Recommendations: apply the ones that help, dismiss the rest with a reason. Broad match, AI Max and other AI
    features are your call. (The tools can't switch on auto-apply.)
 8. Search Console (28 days vs previous 28; try the MCP `gsc_search_analytics` once (dimensions query+page with
-   a query filter splits a query by page; it failed with an SSL error again on 2026-12-14), then go straight to
+   a query filter splits a query by page; it failed with an SSL error on 2026-12-14 and worked on 2026-12-15), then go straight to
    the CLI `cli.py gsc-top --dimension page|query --days 28`): top queries/pages, low-CTR pages with many impressions, queries at
    position 5–20 a page could win, indexing and sitemap problems, Core Web Vitals, ad landing pages indexed.
 9. Connect them: searches that convert in Ads with no strong organic page and the reverse; landing-page message match.

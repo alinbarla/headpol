@@ -36,3 +36,8 @@ One line per item: date · shipped / decided / dropped / reverted · what · met
 - 2026-12-14 · shipped · location fact check closed: Smedby, Viby confirmed; "avfart Tumba/Hågelby" and Aspnäs (Järfälla) unverified → reworded/removed (ROADMAP 21) · trust on local pages · 8c5607e
 - 2026-12-14 · decided · ROADMAP 32 (details-step callback line) waits a run so the picker change of today can be read on its own · — · docs
 - 2026-12-09 · decided · ROADMAP 17 waits until 2027-01-06 (28 d after this run's link and title changes), then decide which page owns "polera strålkastare" · — · docs
+- 2026-12-15 · shipped · booking form: quiet "Hellre att vi ringer upp?" + Ring mig upp after 45 s in an untouched details step (ROADMAP 32) · callback_sent on booking pages, submit_clicked unchanged · 80bdc67
+- 2026-12-15 · shipped · picker shows only the picked day's open hours, past hours today left out (ROADMAP 30, built early after a 375 px check showed a weekday opening on six crossed-out hours under the cookie banner) · mobile time_picked ÷ date_picked (was 0 of 2 real) · 150d05e
+- 2026-12-15 · shipped (owner applies) · migration 202612150001: read-only column grants for chats, chat_messages, callback_requests, gift_cards, no personal columns (ROADMAP 33) · chat/callback/gift-card conversion becomes measurable · 80bdc67
+- 2026-12-15 · decided · sticky bar kept (1 real tap in 7 d; the booking drop follows traffic); ROADMAP 17 judged 2027-01-11 after another session's bb3b7ff · — · docs
+- 2026-12-15 · shipped · after a date tap the time grid scrolls above the cookie banner (first visits: at 375 px the whole grid sat under it) (ROADMAP 35) · mobile time_picked ÷ date_picked · 59debe1

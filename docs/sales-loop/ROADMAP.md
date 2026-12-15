@@ -112,7 +112,11 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     to several firms. Hypothesis: a free profile brings quote requests and a trusted review page (reviews collected
     by Reco only; no review-request emails from us, per the Floor). Needs an account → "Only the owner can do".
     Metric: referral sessions from reco.se, quote requests.
-17. **Run 6 note:** with Ads closed, the hub /stralkastarpolering no longer needs ad message match, so either
+17. **Run 8 note:** another session decided this on 12-14 (bb3b7ff): /stralkastarpolering now targets
+    "polera strålkastare" (title, H1, intro, no "Stockholm"), the price and home cards and the phone menu link
+    to it with that anchor. The loop keeps that choice. **Judge on 2027-01-11** (28 d after): hub position for
+    "polera strålkastare" (19.8 overall, 28 d to 12-14) and whether "/" keeps "strålkastarpolering" (6.6).
+    **Run 6 note:** with Ads closed, the hub /stralkastarpolering no longer needs ad message match, so either
     page may take the term on 2027-01-06. **WAITING until 2027-01-06** (the 28 d after this run's breadcrumb and kit-guide changes). Then rerun
     `gsc_search_analytics` query × page for "polera strålkastare": if the hub is still past position 20 while "/"
     is near 12, point the guides' "Polera strålkastare" anchors at "/" (or the reverse if the hub has caught up).
@@ -210,7 +214,12 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     Until then: every run compares `/api/bookings` rules with the copy (legal pass). **Waits (run 7):** the
     footer sits in every page's layout, so reading the rules there adds a database read to every ISR render;
     worth it only if the rules change again. Build it the first run the rules differ from the copy.
-30. **Picker: show the day's real hours first (open, test).** Source: run 7: a 12 min organic-mobile visit on
+30. **SHIPPED 2026-12-15 (150d05e), early.** A run 8 tap at 375 px on /priser (Wed 16 Dec) showed the grid
+    after the auto-scroll: "Välj tid" and six crossed-out hours 08–13, the open 16–20 below them and under the
+    cookie banner. The day looked fully booked. Now the grid lists only the picked day's open hours (booked ones
+    crossed out), and hours already past today are left out; 08–19 greyed out before a date is picked. Judge:
+    mobile time_picked ÷ date_picked (0 of 2 real before) once ≥ 10 mobile date picks. Old text:
+    **Picker: show the day's real hours first (open, test).** Source: run 7: a 12 min organic-mobile visit on
     /stralkastarpolering-sodertalje (12-13) picked a date, tapped in the left time column (crossed-out
     08–15 hours on a weekday), focused the details and left without a time. One visit is an anecdote.
     Hypothesis: on weekdays 8 of 13 buttons are crossed out; listing open hours first (or collapsing closed
@@ -219,11 +228,36 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
 31. **Holidays bookable (owner).** Source: run 7: /api/bookings offers 12-24, 12-25 and 12-31 16–21 like any
     weekday. If Teo isn't working then, a customer can book a slot nobody comes to. Owner closes those days in
     admin → Availability (or says he works). Metric: no holiday booking cancelled by us.
-32. **Rescue the visitor who stops in the details step (open).** Source: run 7 (the Södertälje visit sat 9 min
+32. **SHIPPED 2026-12-15 (80bdc67).** 45 s after the first focus on a contact field, if the form is idle and
+    name, email, phone and address are all still empty, a line under "Dina uppgifter" says "Hellre att vi
+    ringer upp? Lämna bara ditt nummer, så bokar vi tiden ihop." next to the existing Ring mig upp button
+    (GA4 event `callback_open_booking`; the sent form counts as `callback_sent` on that page). It hides as soon
+    as anything is typed. Judge after ≥ 10 details_started: callback_sent on pages with details_started vs
+    submit_clicked (should not drop). Old text: **Rescue the visitor who stops in the details step (open).** Source: run 7 (the Södertälje visit sat 9 min
     after focusing a field). Hypothesis: when a visitor has picked a date and focused the details for ≥ 60 s
     without typing, a quiet inline line "Hellre att vi ringer? Ring mig upp" (the existing callback form, no
     popup, no pressure) catches people who don't want to type their address. Metric: callback_sent from the
     booking section, submit_clicked unchanged. Needs no consent (no typing read).
+
+33. **Read-only counts for chats, callbacks and gift cards (WAITING on the owner).** Source: run 8. The
+    reporting role has never been able to read `chats`, `chat_messages`, `callback_requests` or `gift_cards`,
+    so chat → booking, callback → booking and cards issued/redeemed (all named in Measure) were never measured,
+    and the Supabase MCP lost project "rest" again. Migration `202612150001_readonly_sales_counts.sql` grants
+    only non-personal columns (ids, times, status, page, role, kind, value), no text, names, phones, emails or
+    codes. Owner runs it in the SQL Editor. Metric: the loop reports chat/callback/gift-card conversion.
+34. **"polera strålkastare verkstad" lands on "/" with 0 clicks (open, watch).** Source: GSC 28 d to 12-14:
+    32 impressions at 4.3 on "/", 0 clicks; /priser gets 8 at 2.1 with 1 click. People want a workshop; the
+    home snippet sells the mobile service. Hypothesis: a short FAQ on /priser or the hub, "Behöver jag åka
+    till en verkstad?" (no, we come to you, same result, 45–60 min), lets /priser take the query (its CTR is
+    7.9 %). Don't touch the "/" title. Build when the query passes 60 impressions in 28 d. Metric: clicks.
+35. **SHIPPED 2026-12-15 (59debe1).** After 150d05e the 5 open times landed at y 576–724 on a 740 px screen,
+    all under the cookie banner (top 524), on every first visit. `revealNextStep` now treats any fixed bottom
+    overlay marked `data-bottom-overlay` (the banner, ≥ 60 % of the width) as the screen's end; verified live
+    at 375 px: times end at y 508, banner at 524. Same metric as 30. Old text:
+    **Mobile never picks a time (watch, feeds 30).** Source: run 8: since 12-08 mobile went booking_seen 15 →
+    date_picked 3 → time_picked 0 (desktop 1 → 1). With 1 loop pick in the 3, it's 0 of 2 real. If the next
+    2 real mobile date picks also end without a time, build ROADMAP 30 without waiting for 10 picks, and
+    first check the grid at 375 px for a tap-target or scroll problem (Playwright, date tap only).
 
 ## Shipped
 
