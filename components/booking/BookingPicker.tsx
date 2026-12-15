@@ -49,12 +49,16 @@ import {
 } from "@/components/booking/giftCode";
 import { PpfAddOn } from "@/components/booking/PpfAddOn";
 import { Button } from "@/components/ui/Button";
+import { CallbackButton } from "@/components/chat/CallbackButton";
 import { Container } from "@/components/ui/Container";
 import { trackSiteEvent } from "@/lib/analytics/siteEvent";
 import { formatOpeningHours, timeGridFor } from "@/lib/openingHours";
 import "react-day-picker/style.css";
 
 type BookingStatus = "idle" | "submitting" | "error" | "success";
+
+/** How long the details step sits untouched before the callback line shows. */
+const CALLBACK_OFFER_DELAY_MS = 45_000;
 
 /** The server's answer for one code + attempt (with the discount for every service). */
 type GiftResult = {
@@ -164,6 +168,13 @@ export function BookingPicker({
   const [giftCandidate, setGiftCandidate] = useState<string | null>(null);
   const [giftAttempt, setGiftAttempt] = useState(0);
   const [giftResult, setGiftResult] = useState<GiftResult | null>(null);
+  // Quiet "we can call you instead" line for visitors who open the details
+  // step and then sit there without typing (sales loop run 8, ROADMAP 32).
+  const [callbackOffer, setCallbackOffer] = useState(false);
+  const callbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (callbackTimerRef.current) clearTimeout(callbackTimerRef.current);
+  }, []);
 
   const giftKey =
     !isSmootherly && giftCandidate
@@ -774,6 +785,12 @@ export function BookingPicker({
               const field = event.target as HTMLElement;
               if (!isSmootherly && field.tagName === "INPUT" && field.hasAttribute("autocomplete")) {
                 countFunnelStep("details_started");
+                if (!callbackTimerRef.current) {
+                  callbackTimerRef.current = setTimeout(
+                    () => setCallbackOffer(true),
+                    CALLBACK_OFFER_DELAY_MS
+                  );
+                }
               }
             }}
           >
@@ -781,6 +798,12 @@ export function BookingPicker({
               <h3 className="text-sm font-semibold uppercase tracking-wider text-beam">
                 {t("yourDetails")}
               </h3>
+              {callbackOffer && status === "idle" && !name.trim() && !email.trim() && !phone.trim() && !address.trim() ? (
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-white/10 px-4 py-3">
+                  <p className="text-sm text-text-secondary">{t("callbackOffer")}</p>
+                  <CallbackButton variant="outline" className="px-4! py-2!" eventName="callback_open_booking" />
+                </div>
+              ) : null}
               <div className="mt-4 space-y-3">
                 <label className="block text-xs text-text-muted">
                   {t("name")}

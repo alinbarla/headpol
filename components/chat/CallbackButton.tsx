@@ -18,9 +18,12 @@ const CallbackDialog = dynamic(
 export function CallbackButton({
   variant = "ghost",
   className,
+  eventName = "callback_open",
 }: {
   variant?: "primary" | "ghost" | "outline" | "dark";
   className?: string;
+  /** GA4 event name, so a button in the booking form can be told apart. */
+  eventName?: string;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -32,7 +35,7 @@ export function CallbackButton({
         className={className}
         aria-haspopup="dialog"
         onClick={() => {
-          trackSiteEvent("callback_open");
+          trackSiteEvent(eventName);
           setOpen(true);
         }}
       >
