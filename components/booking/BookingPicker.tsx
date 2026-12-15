@@ -372,13 +372,22 @@ export function BookingPicker({
   );
 
   /**
-   * Fixed 08:00–19:00 grid so every hour is visible, plus any later open slot
-   * the server offers that day (weekdays can run to 20:00).
+   * Only the picked day's open hours (booked ones crossed out), so a weekday
+   * doesn't open on a wall of closed morning hours; 08–19 before a day is picked.
    */
-  const displayTimes = useMemo(() => timeGridFor(openTimes), [openTimes]);
-
   const nowDate = mounted ? stockholmDateKey() : null;
   const nowTime = mounted ? stockholmTime() : null;
+
+  // Today's hours that have already passed are left out too (not crossed out).
+  const displayTimes = useMemo(
+    () =>
+      timeGridFor(
+        selectedKey && nowDate && nowTime
+          ? openTimes.filter((time) => !slotIsPast(selectedKey, time, nowDate, nowTime))
+          : openTimes
+      ),
+    [openTimes, selectedKey, nowDate, nowTime]
+  );
 
   /** Days with no open slots at all, or where every open slot is taken. */
   const closedDates = useMemo(() => {

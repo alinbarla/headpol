@@ -82,9 +82,14 @@ export const BASE_TIME_GRID: readonly string[] = Array.from({ length: 12 }, (_, 
 );
 
 /**
- * The fixed grid plus every open time the server offers for the day, sorted,
- * so a slot outside 08–19 (e.g. a weekday 20:00) is never hidden.
+ * The times shown for the picked day: only the hours that day is open (booked
+ * ones stay in the list, crossed out by the picker). Before a day is picked,
+ * or on a day with nothing open, the fixed 08–19 grid is shown greyed out.
+ * Sales loop run 8: the full 08–19 grid on a weekday showed eight crossed-out
+ * hours first, so on a phone the day looked fully booked (0 mobile time picks
+ * from the first date picks).
  */
 export function timeGridFor(openTimes: readonly string[]): string[] {
-  return [...new Set([...BASE_TIME_GRID, ...openTimes])].sort();
+  if (openTimes.length === 0) return [...BASE_TIME_GRID];
+  return [...new Set(openTimes)].sort();
 }

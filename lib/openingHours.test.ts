@@ -28,10 +28,14 @@ test("hours text splits a gap in the week", () => {
   assert.equal(formatOpeningHours(gap, "sv"), "mån, tis 16:00–21:00 · tor, fre 16:00–21:00");
 });
 
-test("time grid keeps 08–19 and adds the day's later slots", () => {
-  const grid = timeGridFor(["16:00", "17:00", "18:00", "19:00", "20:00"]);
+test("time grid shows only the day's open hours, incl. a weekday 20:00", () => {
+  const grid = timeGridFor(["20:00", "16:00", "17:00", "18:00", "19:00", "17:00"]);
+  assert.deepEqual(grid, ["16:00", "17:00", "18:00", "19:00", "20:00"]);
+});
+
+test("time grid falls back to 08–19 before a day is picked", () => {
+  const grid = timeGridFor([]);
+  assert.equal(grid.length, 12);
   assert.equal(grid[0], "08:00");
-  assert.equal(grid[grid.length - 1], "20:00");
-  assert.equal(grid.length, 13);
-  assert.equal(timeGridFor([]).length, 12);
+  assert.equal(grid[11], "19:00");
 });
