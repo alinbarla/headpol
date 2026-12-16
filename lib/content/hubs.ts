@@ -1,4 +1,5 @@
 import type { ClusterDoc } from "@/lib/content/types";
+import { quickOffer } from "@/lib/content/quickOffer";
 import { bookingUrl, PRODUCTS } from "@/lib/products";
 
 export const HUB_PAGES: ClusterDoc[] = [
@@ -225,6 +226,7 @@ export const HUB_PAGES: ClusterDoc[] = [
       "Strålkastarrenovering i Stockholm: 899 kr/par, UV-keramiskt skydd och 12 månaders garanti. Slipning, polering och när det inte fungerar.",
     h1: "Strålkastarrenovering",
     lead: "En strålkastarrenovering är hela återställningen — mer än att bara polera strålkastare till tillfällig glans. Slipning, polering och nytt UV-skydd räknas. Här är processen, materialen och gränserna för vad som går att rädda.",
+    offerStrip: quickOffer("polering"),
     sections: [
       {
         heading: "Restaurering är samma sak",
@@ -333,6 +335,7 @@ export const HUB_PAGES: ClusterDoc[] = [
       "Vad kostar det att polera strålkastare? 899 kr/par inkl. moms, UV-skydd och 12 mån garanti. PPF-folie 1899 kr, paket 2599 kr. Ingen zonavgift i Stockholms län.",
     h1: "Pris för att polera strålkastare",
     lead: "Tre fasta priser per par, inklusive moms. Polering 899 kr, PPF-folie 1899 kr, paketet 2599 kr. Samma pris i hela Stockholmsområdet.",
+    offerStrip: quickOffer("polering"),
     compareSlider: true,
     priceTiers: [
       {
@@ -450,6 +453,7 @@ export const HUB_PAGES: ClusterDoc[] = [
       "PPF-folie på strålkastare i Stockholms län: 1899 kr/par. TPU-skydd mot stenskott och ny UV-skada. Vi kommer till din adress.",
     h1: "PPF-folie för strålkastare",
     lead: "PPF är en klar TPU-folie som sitter på strålkastarglaset. Den tar stenskott och ny UV-belastning så att polykarbonatet under inte oxiderar om. Det är inte samma sak som UV-keramiskt skydd efter polering — folien är ett fysiskt skikt, inte en beläggning.",
+    offerStrip: quickOffer("ppf"),
     sections: [
       {
         heading: "Vad PPF gör på en strålkastare",
@@ -527,6 +531,7 @@ export const HUB_PAGES: ClusterDoc[] = [
       "Polera strålkastare och lägg PPF-folie samma besök i Stockholm: 2599 kr/par. Sparar 199 kr mot att boka var för sig.",
     h1: "Polering + PPF för strålkastare",
     lead: "Paketet är ett besök: vi tar bort oxidationen, polerar till klar yta och lägger PPF-folie ovanpå. Du betalar 2599 kr för paret — 199 kr mindre än 899 + 1899 om du bokar jobben separat.",
+    offerStrip: quickOffer("polering-ppf"),
     sections: [
       {
         heading: "Varför samma besök",
