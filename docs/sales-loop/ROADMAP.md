@@ -258,6 +258,23 @@ Ranked by expected sales impact ÷ effort. Each item: source, hypothesis, metric
     date_picked 3 → time_picked 0 (desktop 1 → 1). With 1 loop pick in the 3, it's 0 of 2 real. If the next
     2 real mobile date picks also end without a time, build ROADMAP 30 without waiting for 10 picks, and
     first check the grid at 375 px for a tap-target or scroll problem (Playwright, date tap only).
+36. **SHIPPED 2026-12-16 (b5283f2): first-screen offer strip on six search pages.** Source: run 9, 375 px
+    screenshot of /priser (40 of 96 GSC clicks in 28 d, "polera strålkastare pris" at 2.5): H1, stars,
+    the price sentence, then a before/after slider; first "Boka tid" at y 1368, calendar at 4715. /ppf,
+    /polering-ppf, /stralkastarrenovering, /gula-stralkastare and /byta-stralkastare-pris had the same gap
+    (run 7 wrongly listed /priser as having a first-screen CTA). `quickOffer(id)` in
+    lib/content/quickOffer.ts: "<tjänst> <pris>/par · betala efter jobbet", "Vi kommer till din adress ·
+    12 mån garanti · moms ingår", Välj tid (in-page on ad-landing slugs, preselects the service), Ring mig
+    upp, Ring. Live at 375 px: Välj tid at y 575–621; while the cookie banner is up (top 524) it covers the
+    buttons. Metric: booking_seen ÷ sessions landing on these pages, bookings; first read 12-30.
+37. **Strip buttons above the cookie banner (open, test).** Source: run 9 live check. On a first visit the
+    banner (top 524) covers the strip's buttons (575+). Hypothesis: a one-line price line and no "Ring mig
+    upp" in the quickOffer strip (`callback={false}` on PageCtaButton) lift Välj tid to ≈ 500. Build if
+    item 36's pages still show booking_seen ÷ sessions under 15 % on mobile by 12-30. Metric: same as 36.
+38. **/priser strip names only Polering (open, small).** Source: run 9 review. The page sells three
+    prices; the strip shows 899 kr only (the lead above names all three). Hypothesis: neutral, since 899
+    is "Mest bokad"; revisit if PPF/package bookings from /priser stay at 0 while polering ones come.
+    Metric: service mix of bookings landing on /priser.
 
 ## Shipped
 

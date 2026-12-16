@@ -1,7 +1,21 @@
 # Sales loop: state
 
-- Runs so far: 8.
-- Last run: 2026-12-15 (run 8). Angle: chat/Lumi quality was the plan, but the read-only role can't see
+- Runs so far: 9.
+- Last run: 2026-12-16 (run 9). Angle: first screen at 375 px of the pages Google sends people to. /priser
+  (40 of 96 GSC clicks in 28 d) had no booking button until y 1368 and the calendar at y 4715; five more
+  search pages had the same gap. Shipped b5283f2: a compact offer strip (price, Välj tid, Ring mig upp,
+  Ring) under the lead on /priser, /ppf, /polering-ppf, /stralkastarrenovering, /gula-stralkastare,
+  /byta-stralkastare-pris. Competitor search again found no mobile fixed-price rival. Supabase MCP still
+  has no "rest" project and 202612150001 is still unapplied (no chats/callback/gift-card counts).
+  Next angles, in order: chat/Lumi once the grant is applied, ROADMAP 37 if the strip pages still show
+  low booking_seen, /priser three-price strip (38), partnerships (27, owner).
+- Run 9 numbers (bots, owner IP, test gclids out), 7 d to 2026-12-16 10:20 vs 7 d before: all 66 vs 142.
+  Organic mobile 16 (12 visitors) vs 29; organic desktop 8 vs 19; direct desktop 15 vs 42; direct mobile
+  12 vs 25; Ads tail 14 vs 25. GSC per day matches (2–4 clicks/day), so tracking is fine: traffic really
+  fell. funnel_counts since 12-15: no real rows except organic mobile /priser booking_seen 1 (12-15).
+  No bookings since 12-07. Booking rules unchanged (Sat off, Mon–Fri 16–21, Sun 08–20); 12-24, 12-25,
+  12-31 and 01-01 still bookable.
+- Previous: run 8, 2026-12-15. Angle: chat/Lumi quality was the plan, but the read-only role can't see
   chats, callbacks or gift cards (never granted) and the Supabase MCP lost project "rest" again, so the
   run shipped ROADMAP 32 (details-step callback line, 80bdc67), a column-level grant migration for the
   owner, and ROADMAP 30 early (150d05e: only the day's open hours) after a 375 px tap showed a weekday
@@ -62,6 +76,10 @@ Mobile "/" sessions reaching the booking zone (≥55 % scroll): 50 / 130 (30 d).
 (30 d, same as 60 d): 8, of which 4 booked. Both are consent-gated from 2026-12-07, so later windows see fewer.
 
 ## Own audit visits (exclude from counts)
+
+- 2026-12-16 ~09:21 and ~09:25 UTC: Playwright 375 px loads of /priser (two sessions, mobile direct),
+  no scroll to #booking, no taps, no typing, banner untouched. In-page fetch() of /ppf, /polering-ppf,
+  /gula-stralkastare, /byta-stralkastare-pris, /stralkastarrenovering (HTML only). Curl (bot UA) polls.
 
 - 2026-12-15 ~09:24 UTC: Playwright 375 px on /priser, scrolled to #booking, tapped Wed 16 Dec (adds
   booking_seen + date_picked, mobile direct /priser, 12-15). No time tapped, no typing, banner untouched.
@@ -169,6 +187,10 @@ sticky_book_clicked 2 (1 real, ads mobile 12-09), chat_opened 2, phone_clicked 1
   until the funnel is measurable (ROADMAP 1).
 
 ## Waiting on data
+
+- First-screen strip (b5283f2, live 2026-12-16 ~10:25 CET) on /priser, /ppf, /polering-ppf,
+  /stralkastarrenovering, /gula-stralkastare, /byta-stralkastare-pris: booking_seen ÷ sessions landing
+  on those pages and their bookings, 12-16..2027-01-13 vs the 28 d before. Read first on 12-30.
 
 - Picker run 8 (150d05e only open hours, 59debe1 grid above the banner, 80bdc67 callback line, all live
   12-15 ~10:30 CET): mobile time_picked ÷ date_picked (0 of 2 real since 12-08; the loop's 4 date picks on

@@ -82,6 +82,11 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    The readonly role sees only granted tables (`information_schema.tables` lists what it can read). Also fetch `/api/bookings?from=<today>&to=<+30d>` with a phone user agent
    and compare its `rules` and `availability` with the hours the site states (picker note, FAQ, footer,
    schema.org `OPENING_HOURS`, llms.txt, location copy) until ROADMAP 29 makes them one source.
+   When sessions look too low, first compare Search Console clicks per day (`dimensions: ["date"]`) with
+   organic sessions: if they match, traffic really fell and tracking is fine (run 9).
+   Every run, screenshot the first screen (375 × 740, cookie banner up) of the 3 pages with the most GSC
+   clicks and note where the first booking button sits; never rely on an earlier run's description of a
+   page (run 7 said /priser had a first-screen button; it had none until y 1368).
    If `funnel_counts` has no rows for a day with real sessions, check before calling it broken: Playwright MCP at
    375 px on /priser, scroll `#booking` into view, then look for today's row (the built-in pane doesn't fire
    IntersectionObserver; Playwright doesn't list `sendBeacon`). Log the visit under "Own audit visits".
@@ -108,7 +113,8 @@ customers, fewer lost leads. A report, ping or plan alone does not count as prog
    commit, push, wait for the Vercel deploy, verify on the live site. After a content change is live, run
    `MSYS_NO_PATHCONV=1 node scripts/indexnow.mjs <paths>` in Git Bash (without it Bash turns `/page` into a
    Windows path and IndexNow answers 422) (Bing's index feeds ChatGPT search and Copilot). Write code with the
-   Write/Edit tools only: a shell heredoc stripped the backslashes from regexes in run 5. Check every place or
+   Write/Edit tools only: a shell heredoc stripped the backslashes from regexes in run 5. The content
+   files (`lib/content/*.ts`) use CRLF line endings: a patch script must match and write `\r\n`. Check every place or
    street name in local copy against a real source before shipping it. Use parallel agents for independent items.
    If another session has uncommitted changes in the checkout, work in a separate git worktree from `origin/master`
    and push `HEAD:master`; never overwrite changes you didn't make.
@@ -151,6 +157,12 @@ tools, switching your own features on or off, reverting your own changes. Record
 from); write the reason for any price change in the report.
 
 ## Changes to these instructions
+
+- 2026-12-16 (run 9): Measure compares GSC clicks per day with organic sessions before suspecting
+  tracking, and screenshots the first screen of the top 3 GSC landing pages every run. Build notes that
+  lib/content/*.ts are CRLF (patch scripts must keep the file's line ending). Why: a 24 h dip looked like
+  broken tracking but matched GSC; /priser had no first-screen booking button although run 7 said it did;
+  a patch's import silently failed on CRLF.
 
 - 2026-12-15 (run 8): Measure reproduces any mobile step stuck at 0 the same run at 375 px with the cookie
   banner left up, instead of waiting for a data threshold, and notes that the readonly role only sees

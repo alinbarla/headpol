@@ -143,3 +143,10 @@ What worked, what didn't, and why. Read at the start of every run; append at the
 - The gsc MCP worked today (no SSL error); the "try the MCP once, then CLI" rule still fits.
 - Another session changed the hub's SEO target on 12-14 (bb3b7ff) while ROADMAP 17 was "waiting". Read
   `git log` for files a waiting item depends on and move its judge date.
+
+## Run 9 (2026-12-16)
+- Check first screens on a phone, not from memory: run 7 listed /priser as having price + CTA on the first screen; a 375 px screenshot showed no button until y 1368 on the page that gets 40 % of Google clicks. Five more search pages had the same gap.
+- A sudden low count (2 real sessions in 24 h) is not a tracking bug when Search Console clicks per day match it (2 on 12-15). Compare GSC daily clicks before probing endpoints.
+- Traffic is the bottleneck now: 66 real sessions in 7 d (142 the week before), about 3 Google clicks a day, no bookings since 12-07. Page fixes only pay off on that small flow; the owner-only levers (Google Business Profile posts, Bing Webmaster Tools, a besiktning partner) matter more than ever.
+- Content files (lib/content/*.ts) are CRLF: a node patch that inserts \n lines and matches imports with \n fails silently. Normalise to the file`s line ending.
+- The gsc MCP failed with SSL again (12-16); the CLI worked first time.

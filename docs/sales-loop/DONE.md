@@ -41,3 +41,5 @@ One line per item: date · shipped / decided / dropped / reverted · what · met
 - 2026-12-15 · shipped (owner applies) · migration 202612150001: read-only column grants for chats, chat_messages, callback_requests, gift_cards, no personal columns (ROADMAP 33) · chat/callback/gift-card conversion becomes measurable · 80bdc67
 - 2026-12-15 · decided · sticky bar kept (1 real tap in 7 d; the booking drop follows traffic); ROADMAP 17 judged 2027-01-11 after another session's bb3b7ff · — · docs
 - 2026-12-15 · shipped · after a date tap the time grid scrolls above the cookie banner (first visits: at 375 px the whole grid sat under it) (ROADMAP 35) · mobile time_picked ÷ date_picked · 59debe1
+- 2026-12-16 · shipped · first-screen offer strip (price, Välj tid, Ring mig upp, Ring) on /priser, /ppf, /polering-ppf, /stralkastarrenovering, /gula-stralkastare, /byta-stralkastare-pris (ROADMAP 36) · booking_seen ÷ landing sessions on those pages, bookings · b5283f2
+- 2026-12-16 · decided · strip left under the cookie banner on first visits for now (ROADMAP 37 tests a shorter strip if booking_seen stays < 15 %); competitor search: still no mobile fixed-price rival · — · docs
